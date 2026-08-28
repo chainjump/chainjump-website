@@ -3,13 +3,13 @@
 set -euo pipefail
 
 readonly repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-readonly public_root="${repository_root}/public"
-readonly content_file="${public_root}/index.md"
+readonly content_root="${repository_root}/content"
+readonly content_file="${content_root}/index.md"
 
-mapfile -d '' public_files < <(find "${public_root}" -type f -print0)
+mapfile -d '' content_files < <(find "${content_root}" -type f -print0)
 
-if [[ "${#public_files[@]}" -ne 1 || "${public_files[0]}" != "${content_file}" ]]; then
-    echo "public/ must contain exactly one file: public/index.md" >&2
+if [[ "${#content_files[@]}" -ne 1 || "${content_files[0]}" != "${content_file}" ]]; then
+    echo "content/ must contain exactly one file: content/index.md" >&2
     exit 1
 fi
 
@@ -20,9 +20,17 @@ fi
 
 bash -n "${repository_root}/deploy/deploy.sh"
 
-grep -Fq 'root /srv/chainjump-website/public;' \
-    "${repository_root}/deploy/nginx/chainjump.conf"
-grep -Fq 'text/markdown md;' \
+python3 -c 'import pathlib, sys; compile(pathlib.Path(sys.argv[1]).read_text(), sys.argv[1], "exec")' \
+    "${repository_root}/deploy/render.py"
+
+temporary_directory="$(mktemp -d)"
+trap 'rm -rf "${temporary_directory}"' EXIT
+python3 "${repository_root}/deploy/render.py" \
+    "${content_file}" "${temporary_directory}/index.html"
+grep -Fq '<!doctype html>' "${temporary_directory}/index.html"
+grep -Fq '<main>' "${temporary_directory}/index.html"
+
+grep -Fq 'root /srv/chainjump-website/build;' \
     "${repository_root}/deploy/nginx/chainjump.conf"
 grep -Fq 'include /srv/chainjump-website/deploy/nginx/tls.conf;' \
     "${repository_root}/deploy/nginx/chainjump.conf"

@@ -8,6 +8,7 @@ readonly nginx_link="/etc/nginx/sites-enabled/chainjump-website"
 readonly legacy_link="/etc/nginx/sites-enabled/chainjump.st"
 readonly production_config="${deploy_root}/deploy/nginx/chainjump.conf"
 readonly bootstrap_config="${deploy_root}/deploy/nginx/bootstrap.conf"
+readonly build_root="${deploy_root}/build"
 readonly acme_webroot="/var/lib/letsencrypt"
 readonly org_certificate="/etc/letsencrypt/live/chainjump.org/fullchain.pem"
 readonly st_certificate="/etc/letsencrypt/live/chainjump.st/fullchain.pem"
@@ -29,10 +30,13 @@ if [[ "${EUID}" -ne 0 ]]; then
     fail "run this script as root"
 fi
 
-for required_command in certbot nginx rsync systemctl; do
+for required_command in certbot nginx python3 rsync systemctl; do
     command -v "${required_command}" >/dev/null \
         || fail "required command not found: ${required_command}"
 done
+
+python3 -c 'import markdown_it' \
+    || fail "required Python package not found: markdown-it-py"
 
 "${source_root}/deploy/validate.sh"
 
@@ -44,6 +48,12 @@ if [[ "${source_root}" != "${deploy_root}" ]]; then
     rsync --archive --delete --exclude='.git/' \
         "${source_root}/" "${deploy_root}/"
 fi
+
+install -d -o root -g root -m 0755 "${build_root}"
+find "${build_root}" -mindepth 1 -delete
+python3 "${deploy_root}/deploy/render.py" \
+    "${deploy_root}/content/index.md" \
+    "${build_root}/index.html"
 
 if [[ -e "${legacy_link}" && ! -L "${legacy_link}" ]]; then
     fail "refusing to replace non-symlink ${legacy_link}"
