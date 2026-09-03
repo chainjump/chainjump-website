@@ -14,7 +14,7 @@ if [[ "${#content_files[@]}" -ne 1 || "${content_files[0]}" != "${content_file}"
 fi
 
 if [[ ! -s "${content_file}" ]]; then
-    echo "public/index.md must not be empty" >&2
+    echo "content/index.md must not be empty" >&2
     exit 1
 fi
 
@@ -30,9 +30,29 @@ python3 "${repository_root}/deploy/render.py" \
 grep -Fq '<!doctype html>' "${temporary_directory}/index.html"
 grep -Fq '<main>' "${temporary_directory}/index.html"
 
+grep -Fq 'server_name chainjump.org;' \
+    "${repository_root}/deploy/nginx/chainjump.conf"
+grep -Fq 'root /srv/chainjump-website/dist;' \
+    "${repository_root}/deploy/nginx/chainjump.conf"
+grep -Fq 'server_name docs.chainjump.org;' \
+    "${repository_root}/deploy/nginx/chainjump.conf"
 grep -Fq 'root /srv/chainjump-website/build;' \
     "${repository_root}/deploy/nginx/chainjump.conf"
 grep -Fq 'include /srv/chainjump-website/deploy/nginx/tls.conf;' \
     "${repository_root}/deploy/nginx/chainjump.conf"
+grep -Fq 'try_files $uri $uri/ /index.html;' \
+    "${repository_root}/deploy/nginx/chainjump.conf"
+
+for rpc_origin in \
+    https://mainnet.gateway.tenderly.co \
+    https://eth.drpc.org \
+    https://rpc.mevblocker.io \
+    https://chad.fiatfaucet.com \
+    https://xmr.cryptostorm.is \
+    https://xmr.surveillance.monster \
+    https://xmr4.doggett.tech:18089 \
+    https://xmr-node.cakewallet.com:18081; do
+    grep -Fq "${rpc_origin}" "${repository_root}/deploy/nginx/chainjump.conf"
+done
 
 echo "Repository validation passed."

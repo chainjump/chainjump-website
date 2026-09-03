@@ -25,48 +25,93 @@ def render_document(markdown: str) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{title}</title>
+  <meta name="description" content="Chainjump protocol documentation">
+  <meta name="theme-color" content="#f1f0e8">
+  <title>{title} — Chainjump docs</title>
   <style>
     :root {{
-      color-scheme: light dark;
+      color-scheme: light;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
         "Segoe UI", sans-serif;
+      color: #171a17;
+      background: #eeede4;
     }}
+    * {{ box-sizing: border-box; }}
     body {{
       margin: 0;
-      background: #fff;
-      color: #171717;
+      background: #eeede4;
+      color: #171a17;
+    }}
+    .site-header {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: min(calc(100% - 3rem), 72rem);
+      height: 5.25rem;
+      margin: 0 auto;
+      border-bottom: 1px solid rgba(23, 26, 23, 0.14);
+    }}
+    .brand {{
+      color: inherit;
+      font-size: 1.15rem;
+      font-weight: 750;
+      letter-spacing: -0.04em;
+      text-decoration: none;
+    }}
+    .brand-mark {{
+      display: inline-grid;
+      width: 1.75rem;
+      height: 1.75rem;
+      margin-right: 0.5rem;
+      place-items: center;
+      border-radius: 0.45rem;
+      background: #171a17;
+      color: #d8ff55;
+      font-size: 0.9rem;
+    }}
+    .docs-label {{
+      color: #62675f;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
     }}
     main {{
-      box-sizing: border-box;
-      width: min(100%, 48rem);
+      width: min(calc(100% - 3rem), 52rem);
       margin: 0 auto;
-      padding: 4rem 1.5rem;
-      line-height: 1.65;
+      padding: 5rem 0 8rem;
+      line-height: 1.7;
     }}
     h1, h2, h3, h4, h5, h6 {{
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
       line-height: 1.25;
+      letter-spacing: -0.035em;
     }}
-    a {{ color: #075cc9; }}
+    h1 {{ margin-top: 0; font-size: clamp(3rem, 9vw, 5.5rem); }}
+    h2 {{ margin-top: 2.5rem; font-size: 2rem; }}
+    a {{ color: #385b00; text-underline-offset: 0.18em; }}
     img {{ max-width: 100%; }}
     pre {{ overflow-x: auto; padding: 1rem; }}
-    pre, code {{ background: #f3f4f6; border-radius: 0.25rem; }}
+    pre, code {{ background: #deddd3; border-radius: 0.3rem; }}
     :not(pre) > code {{ padding: 0.125rem 0.3rem; }}
     blockquote {{
       margin-left: 0;
       padding-left: 1rem;
-      border-left: 0.25rem solid #d1d5db;
-      color: #525252;
+      border-left: 0.25rem solid #a9df16;
+      color: #52574f;
     }}
-    @media (prefers-color-scheme: dark) {{
-      body {{ background: #111; color: #eee; }}
-      a {{ color: #75b7ff; }}
-      pre, code {{ background: #262626; }}
-      blockquote {{ color: #c4c4c4; border-color: #525252; }}
+    @media (max-width: 40rem) {{
+      .site-header, main {{ width: min(calc(100% - 1.5rem), 52rem); }}
+      main {{ padding-top: 3.5rem; }}
     }}
   </style>
 </head>
 <body>
+  <header class="site-header">
+    <a class="brand" href="https://chainjump.org"><span class="brand-mark">↗</span>chainjump</a>
+    <span class="docs-label">Documentation</span>
+  </header>
   <main>
 {rendered_markdown}  </main>
 </body>

@@ -8,14 +8,21 @@ readonly nginx_link="/etc/nginx/sites-enabled/chainjump-website"
 readonly legacy_link="/etc/nginx/sites-enabled/chainjump.st"
 readonly production_config="${deploy_root}/deploy/nginx/chainjump.conf"
 readonly bootstrap_config="${deploy_root}/deploy/nginx/bootstrap.conf"
-readonly build_root="${deploy_root}/build"
 readonly acme_webroot="/var/lib/letsencrypt"
 readonly org_certificate="/etc/letsencrypt/live/chainjump.org/fullchain.pem"
 readonly st_certificate="/etc/letsencrypt/live/chainjump.st/fullchain.pem"
 
+staging_root=""
+
 fail() {
     echo "Deployment failed: $*" >&2
     exit 1
+}
+
+cleanup() {
+    if [[ -n "${staging_root}" && -d "${staging_root}" ]]; then
+        rm -rf -- "${staging_root}"
+    fi
 }
 
 activate_config() {
@@ -26,60 +33,132 @@ activate_config() {
     mv -Tf "${pending_link}" "${nginx_link}"
 }
 
+remove_legacy_config() {
+    if [[ -L "${legacy_link}" ]]; then
+        unlink "${legacy_link}"
+    fi
+}
+
+certificate_has_host() {
+    local certificate="$1"
+    local hostname="$2"
+    [[ -f "${certificate}" ]] \
+        && openssl x509 -in "${certificate}" -noout -checkhost "${hostname}" >/dev/null 2>&1
+}
+
+docs_points_to_origin() {
+    local origin_addresses
+    local docs_addresses
+    local address
+
+    origin_addresses="$(getent ahosts chainjump.org 2>/dev/null | awk '{print $1}' | sort -u || true)"
+    docs_addresses="$(getent ahosts docs.chainjump.org 2>/dev/null | awk '{print $1}' | sort -u || true)"
+    [[ -n "${origin_addresses}" && -n "${docs_addresses}" ]] || return 1
+
+    while IFS= read -r address; do
+        if grep -Fxq "${address}" <<<"${origin_addresses}"; then
+            return 0
+        fi
+    done <<<"${docs_addresses}"
+    return 1
+}
+
 if [[ "${EUID}" -ne 0 ]]; then
     fail "run this script as root"
 fi
+if [[ "${source_root}" == "${deploy_root}" ]]; then
+    fail "run this script from a source checkout, not ${deploy_root}"
+fi
 
-for required_command in certbot nginx python3 rsync systemctl; do
+for required_command in certbot getent nginx node npm openssl python3 rsync systemctl; do
     command -v "${required_command}" >/dev/null \
         || fail "required command not found: ${required_command}"
 done
 
+node -e 'const major = Number(process.versions.node.split(".")[0]); process.exit(major >= 22 ? 0 : 1)' \
+    || fail "Node.js 22 or newer is required"
 python3 -c 'import markdown_it' \
     || fail "required Python package not found: markdown-it-py"
-
-"${source_root}/deploy/validate.sh"
-
-install -d -o root -g root -m 0755 \
-    "${deploy_root}" \
-    "${acme_webroot}/.well-known/acme-challenge"
-
-if [[ "${source_root}" != "${deploy_root}" ]]; then
-    rsync --archive --delete --exclude='.git/' \
-        "${source_root}/" "${deploy_root}/"
-fi
-
-install -d -o root -g root -m 0755 "${build_root}"
-find "${build_root}" -mindepth 1 -delete
-python3 "${deploy_root}/deploy/render.py" \
-    "${deploy_root}/content/index.md" \
-    "${build_root}/index.html"
 
 if [[ -e "${legacy_link}" && ! -L "${legacy_link}" ]]; then
     fail "refusing to replace non-symlink ${legacy_link}"
 fi
-
 if [[ -e "${nginx_link}" && ! -L "${nginx_link}" ]]; then
     fail "refusing to replace non-symlink ${nginx_link}"
 fi
 
+(
+    cd "${source_root}"
+    npm ci --no-audit --no-fund
+    npm run validate
+)
+
+staging_root="$(mktemp -d /tmp/chainjump-deploy.XXXXXX)"
+trap cleanup EXIT
+
+rsync --archive --delete \
+    --exclude='.git/' \
+    --exclude='node_modules/' \
+    --exclude='dist/' \
+    --exclude='build/' \
+    --exclude='test-results/' \
+    --exclude='playwright-report/' \
+    --exclude='.playwright/' \
+    --exclude='*.log' \
+    --exclude='.DS_Store' \
+    "${source_root}/" "${staging_root}/"
+
+install -d -m 0755 "${staging_root}/dist" "${staging_root}/build"
+rsync --archive --delete "${source_root}/dist/" "${staging_root}/dist/"
+python3 "${source_root}/deploy/render.py" \
+    "${source_root}/content/index.md" \
+    "${staging_root}/build/index.html"
+
+install -d -o root -g root -m 0755 \
+    "${deploy_root}" \
+    "${acme_webroot}/.well-known/acme-challenge"
+rsync --archive --delete --chown=root:root "${staging_root}/" "${deploy_root}/"
+
+docs_dns_ready=false
+if docs_points_to_origin; then
+    docs_dns_ready=true
+fi
+
+needs_certificate_bootstrap=false
 if [[ ! -f "${org_certificate}" || ! -f "${st_certificate}" ]]; then
+    needs_certificate_bootstrap=true
+elif [[ "${docs_dns_ready}" == true ]] \
+    && ! certificate_has_host "${org_certificate}" docs.chainjump.org; then
+    needs_certificate_bootstrap=true
+fi
+
+if [[ "${needs_certificate_bootstrap}" == true ]]; then
     letsencrypt_email="${LETSENCRYPT_EMAIL:-}"
-    if [[ -z "${letsencrypt_email}" ]]; then
+    if [[ (! -f "${org_certificate}" || ! -f "${st_certificate}") \
+        && -z "${letsencrypt_email}" ]]; then
         fail "set LETSENCRYPT_EMAIL to obtain missing TLS certificates"
     fi
 
     activate_config "${bootstrap_config}"
-    rm -f "${legacy_link}"
+    remove_legacy_config
     nginx -t
     systemctl enable --now nginx
     systemctl reload nginx
 
     if [[ ! -f "${org_certificate}" ]]; then
+        org_domains=(-d chainjump.org -d www.chainjump.org)
+        if [[ "${docs_dns_ready}" == true ]]; then
+            org_domains+=(-d docs.chainjump.org)
+        fi
         certbot certonly --webroot --webroot-path "${acme_webroot}" \
             --non-interactive --agree-tos --email "${letsencrypt_email}" \
+            --cert-name chainjump.org "${org_domains[@]}"
+    elif [[ "${docs_dns_ready}" == true ]] \
+        && ! certificate_has_host "${org_certificate}" docs.chainjump.org; then
+        certbot certonly --webroot --webroot-path "${acme_webroot}" \
+            --non-interactive --agree-tos --expand \
             --cert-name chainjump.org \
-            -d chainjump.org -d www.chainjump.org
+            -d chainjump.org -d www.chainjump.org -d docs.chainjump.org
     fi
 
     if [[ ! -f "${st_certificate}" ]]; then
@@ -90,12 +169,22 @@ if [[ ! -f "${org_certificate}" || ! -f "${st_certificate}" ]]; then
     fi
 fi
 
+[[ -f "${org_certificate}" ]] || fail "chainjump.org TLS certificate is missing"
+[[ -f "${st_certificate}" ]] || fail "chainjump.st TLS certificate is missing"
+if [[ "${docs_dns_ready}" == true ]]; then
+    certificate_has_host "${org_certificate}" docs.chainjump.org \
+        || fail "chainjump.org TLS certificate does not cover docs.chainjump.org"
+fi
+
 activate_config "${production_config}"
-rm -f "${legacy_link}"
+remove_legacy_config
 
 nginx -t
 systemctl enable --now nginx
 systemctl reload nginx
 systemctl enable --now certbot.timer
 
-echo "Deployed chainjump.org from ${source_root}."
+echo "Deployed the Chainjump app and documentation from ${source_root}."
+if [[ "${docs_dns_ready}" != true ]]; then
+    echo "Warning: docs.chainjump.org does not resolve to the chainjump.org origin; its TLS certificate was not requested." >&2
+fi
