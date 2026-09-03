@@ -257,6 +257,13 @@ summary:focus-visible {
   padding: 58px 20px 72px;
 }
 
+.main-content {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  gap: 48px;
+}
+
 .widget-frame {
   min-width: 0;
   width: min(100%, 560px);
@@ -264,6 +271,51 @@ summary:focus-visible {
 
 .widget-frame.history-frame {
   width: min(100%, 720px);
+}
+
+.benefits {
+  display: grid;
+  gap: 27px;
+  width: min(100%, 560px);
+  padding: 0 6px;
+}
+
+.benefit {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 15px;
+  align-items: center;
+}
+
+.benefit-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid #cfe0d6;
+  border-radius: 13px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.benefit-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.benefit h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.benefit p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .intent-card,
@@ -1255,20 +1307,16 @@ summary:focus-visible {
   border-top: 1px solid var(--line);
 }
 
-.docs-prompt span {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 .docs-prompt h2 {
   margin: 0;
   font-size: 17px;
   letter-spacing: -0.02em;
+}
+
+.resource-links {
+  display: flex;
+  gap: 22px;
+  align-items: center;
 }
 
 .docs-prompt a {
@@ -1331,6 +1379,8 @@ summary:focus-visible {
   .site-tabs { padding: 3px; }
   .site-tabs button, .site-tabs a { height: 32px; padding: 0 10px; font-size: 12px; }
   .app-main { padding: 36px 12px 48px; }
+  .main-content { gap: 40px; }
+  .benefits { gap: 24px; padding: 0 5px; }
   .intent-card, .history-panel { border-radius: 20px; }
   .intent-card, .history-panel { padding: 20px; }
   .card-heading { margin-bottom: 19px; }

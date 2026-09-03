@@ -95,6 +95,43 @@ export function MoneroIcon(props: IconProps) {
   );
 }
 
+export function NetworkGraphIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <path
+        d="M5 7 17 5M17 5l2 11M19 16 9 19M9 19l-5-5M4 14 5 7M5 7l14 9M17 5 9 19"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+      <circle cx="5" cy="7" r="2" fill="currentColor" />
+      <circle cx="17" cy="5" r="2" fill="currentColor" />
+      <circle cx="19" cy="16" r="2" fill="currentColor" />
+      <circle cx="9" cy="19" r="2" fill="currentColor" />
+      <circle cx="4" cy="14" r="2" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function ZeroPercentIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <text
+        x="12"
+        y="15.3"
+        fill="currentColor"
+        fontFamily="inherit"
+        fontSize="10"
+        fontWeight="850"
+        textAnchor="middle"
+      >
+        0%
+      </text>
+    </svg>
+  );
+}
+
 export function ShieldIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 18 18" aria-hidden="true" {...props}>

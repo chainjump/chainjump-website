@@ -3,7 +3,13 @@ import type { Hash, Hex } from "viem";
 
 import { Brand } from "./components/Brand";
 import { History } from "./components/History";
-import { ArrowUpRightIcon, CheckIcon } from "./components/Icons";
+import {
+  ArrowUpRightIcon,
+  CheckIcon,
+  NetworkGraphIcon,
+  ShieldIcon,
+  ZeroPercentIcon,
+} from "./components/Icons";
 import { IntentForm } from "./components/IntentForm";
 import { WalletButton } from "./components/WalletButton";
 import { useWallet } from "./hooks/useWallet";
@@ -219,50 +225,76 @@ export default function App() {
       </header>
 
       <main className="app-main">
-        <div className={activeTab === "history" ? "widget-frame history-frame" : "widget-frame"}>
-          {activeTab === "swap" ? (
-            <IntentForm
-              account={wallet.account}
-              chainId={wallet.chainId}
-              provider={wallet.provider}
-              balance={balance}
-              contractReady={contractReady}
-              systemError={deploymentError ?? wallet.error}
-              network={network}
-              networkLoading={networkLoading}
-              networkError={networkError}
-              quote={quote}
-              quoteLoading={quoteLoading}
-              quoteError={quoteError}
-              refreshNetwork={refreshNetwork}
-              refreshQuote={refreshQuote}
-              connectWallet={wallet.connect}
-              switchNetwork={wallet.switchToMainnet}
-              onCreated={handleCreated}
-            />
-          ) : (
-            <History
-              account={wallet.account}
-              swaps={swaps}
-              loading={historyLoading}
-              error={historyError}
-              nowSeconds={nowSeconds}
-              expiringSwapId={expiringSwapId}
-              onConnect={() => void wallet.connect()}
-              onRefresh={() => void refreshHistory()}
-              onExpire={(swap) => void expireSwap(swap)}
-              onCreate={() => selectTab("swap")}
-            />
-          )}
+        <div className="main-content">
+          <div className={activeTab === "history" ? "widget-frame history-frame" : "widget-frame"}>
+            {activeTab === "swap" ? (
+              <IntentForm
+                account={wallet.account}
+                chainId={wallet.chainId}
+                provider={wallet.provider}
+                balance={balance}
+                contractReady={contractReady}
+                systemError={deploymentError ?? wallet.error}
+                network={network}
+                networkLoading={networkLoading}
+                networkError={networkError}
+                quote={quote}
+                quoteLoading={quoteLoading}
+                quoteError={quoteError}
+                refreshNetwork={refreshNetwork}
+                refreshQuote={refreshQuote}
+                connectWallet={wallet.connect}
+                switchNetwork={wallet.switchToMainnet}
+                onCreated={handleCreated}
+              />
+            ) : (
+              <History
+                account={wallet.account}
+                swaps={swaps}
+                loading={historyLoading}
+                error={historyError}
+                nowSeconds={nowSeconds}
+                expiringSwapId={expiringSwapId}
+                onConnect={() => void wallet.connect()}
+                onRefresh={() => void refreshHistory()}
+                onExpire={(swap) => void expireSwap(swap)}
+                onCreate={() => selectTab("swap")}
+              />
+            )}
+          </div>
+
+          <section className="benefits" aria-label="Why Chainjump">
+            <div className="benefit">
+              <span className="benefit-icon"><NetworkGraphIcon /></span>
+              <div>
+                <h2>Decentralized</h2>
+                <p>Swaps occur entirely on-chain and are enforced by smart contracts.</p>
+              </div>
+            </div>
+            <div className="benefit">
+              <span className="benefit-icon"><ZeroPercentIcon /></span>
+              <div>
+                <h2>Fast and free</h2>
+                <p>Receive XMR in just two minutes with ZERO protocol fees.</p>
+              </div>
+            </div>
+            <div className="benefit">
+              <span className="benefit-icon"><ShieldIcon /></span>
+              <div>
+                <h2>No freezes</h2>
+                <p>Architecturally impossible for ANYONE to hold your funds hostage.</p>
+              </div>
+            </div>
+          </section>
         </div>
       </main>
 
       <section className="docs-prompt" aria-labelledby="docs-prompt-title">
-        <div>
-          <span>Before you swap</span>
-          <h2 id="docs-prompt-title">Understand how Chainjump works.</h2>
+        <h2 id="docs-prompt-title">Learn how it works</h2>
+        <div className="resource-links">
+          <a href="https://docs.chainjump.org" target="_blank" rel="noreferrer">Docs <ArrowUpRightIcon /></a>
+          <a href="https://github.com/chainjumper" target="_blank" rel="noreferrer">GitHub <ArrowUpRightIcon /></a>
         </div>
-        <a href="https://docs.chainjump.org" target="_blank" rel="noreferrer">Read the docs <ArrowUpRightIcon /></a>
       </section>
 
       {notice ? (

@@ -108,7 +108,18 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
   await expect(page.getByRole("navigation").getByRole("button", { name: "Swap" })).toBeVisible();
   await expect(page.getByRole("navigation").getByRole("button", { name: "History" })).toBeVisible();
   await expect(page.getByRole("navigation").getByRole("link", { name: /Docs/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Understand how Chainjump works." })).toBeVisible();
+  const benefits = page.getByRole("region", { name: "Why Chainjump" });
+  await expect(benefits.getByRole("heading", { name: "Decentralized" })).toBeVisible();
+  await expect(benefits.getByText("Swaps occur entirely on-chain and are enforced by smart contracts.")).toBeVisible();
+  await expect(benefits.getByRole("heading", { name: "Fast and free" })).toBeVisible();
+  await expect(benefits.getByText("Receive XMR in just two minutes with ZERO protocol fees.")).toBeVisible();
+  await expect(benefits.getByRole("heading", { name: "No freezes" })).toBeVisible();
+  await expect(benefits.getByText("Architecturally impossible for ANYONE to hold your funds hostage.")).toBeVisible();
+
+  const docsPrompt = page.locator(".docs-prompt");
+  await expect(docsPrompt.getByRole("heading", { name: "Learn how it works" })).toBeVisible();
+  await expect(docsPrompt.getByRole("link", { name: /Docs/ })).toHaveAttribute("href", "https://docs.chainjump.org");
+  await expect(docsPrompt.getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", "https://github.com/chainjumper");
   await expect(page.getByLabel("Minimum XMR received")).toHaveJSProperty("tagName", "OUTPUT");
   await expect(page.getByText("From open rails", { exact: false })).toHaveCount(0);
   await expect(page.getByText("Use a fresh subaddress for privacy")).toHaveCount(0);
@@ -183,7 +194,7 @@ test("connects an injected wallet without a hosted account service", async ({ pa
   await connectButton.click();
   await expect(walletButton).toContainText("0x1111…1111");
   await page.getByRole("navigation").getByRole("button", { name: "History" }).click();
-  await expect(page.getByRole("heading", { name: "History" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "History", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Refresh" })).toBeVisible();
 });
 
