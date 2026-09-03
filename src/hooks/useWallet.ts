@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getAddress, type Address } from "viem";
 
 import {
@@ -21,14 +21,36 @@ const EMPTY_WALLET: WalletState = {
   connecting: false,
   error: null,
 };
+const LOCALLY_DISCONNECTED_KEY = "chainjump.wallet.disconnected";
+
+function wasLocallyDisconnected(): boolean {
+  try {
+    return window.localStorage.getItem(LOCALLY_DISCONNECTED_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function rememberLocalDisconnect(disconnected: boolean): void {
+  try {
+    if (disconnected) {
+      window.localStorage.setItem(LOCALLY_DISCONNECTED_KEY, "true");
+    } else {
+      window.localStorage.removeItem(LOCALLY_DISCONNECTED_KEY);
+    }
+  } catch {
+    // Wallet connectivity still works when browser storage is unavailable.
+  }
+}
 
 export function useWallet() {
   const [state, setState] = useState<WalletState>(EMPTY_WALLET);
+  const locallyDisconnected = useRef(wasLocallyDisconnected());
   const provider = window.ethereum;
   const isMetaMaskAvailable = Boolean(provider?.isMetaMask);
 
   const refresh = useCallback(async () => {
-    if (!provider) {
+    if (!provider || locallyDisconnected.current) {
       setState(EMPTY_WALLET);
       return;
     }
@@ -37,8 +59,13 @@ export function useWallet() {
         currentWalletAccount(provider),
         walletChainId(provider),
       ]);
+      if (locallyDisconnected.current) {
+        setState(EMPTY_WALLET);
+        return;
+      }
       setState({ account, chainId, connecting: false, error: null });
     } catch (error) {
+      if (locallyDisconnected.current) return;
       setState((current) => ({
         ...current,
         connecting: false,
@@ -52,6 +79,7 @@ export function useWallet() {
     if (!provider?.on) return;
 
     const handleAccounts = (...parameters: unknown[]) => {
+      if (locallyDisconnected.current) return;
       const accounts = parameters[0];
       const account = Array.isArray(accounts) && typeof accounts[0] === "string"
         ? getAddress(accounts[0])
@@ -59,6 +87,7 @@ export function useWallet() {
       setState((current) => ({ ...current, account, error: null }));
     };
     const handleChain = (...parameters: unknown[]) => {
+      if (locallyDisconnected.current) return;
       const chain = parameters[0];
       const chainId = typeof chain === "string" ? Number.parseInt(chain, 16) : null;
       setState((current) => ({ ...current, chainId, error: null }));
@@ -80,6 +109,8 @@ export function useWallet() {
     setState((current) => ({ ...current, connecting: true, error: null }));
     try {
       const account = await requestWalletAccount(provider);
+      locallyDisconnected.current = false;
+      rememberLocalDisconnect(false);
       let chainId = await walletChainId(provider);
       if (chainId !== 1) {
         await switchWalletToMainnet(provider);
@@ -94,6 +125,22 @@ export function useWallet() {
         error: readableWalletError(error),
       }));
       return null;
+    }
+  }, [provider]);
+
+  const disconnect = useCallback(async (): Promise<void> => {
+    locallyDisconnected.current = true;
+    rememberLocalDisconnect(true);
+    setState(EMPTY_WALLET);
+
+    if (!provider) return;
+    try {
+      await provider.request({
+        method: "wallet_revokePermissions",
+        params: [{ eth_accounts: {} }],
+      });
+    } catch {
+      // Permission revocation is not universal; the local disconnect still applies.
     }
   }, [provider]);
 
@@ -119,6 +166,7 @@ export function useWallet() {
     provider,
     isMetaMaskAvailable,
     connect,
+    disconnect,
     refresh,
     switchToMainnet,
   };

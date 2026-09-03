@@ -213,6 +213,7 @@ export default function App() {
           chainId={wallet.chainId}
           connecting={wallet.connecting}
           onConnect={() => void wallet.connect()}
+          onDisconnect={() => void wallet.disconnect()}
           onSwitchNetwork={() => void wallet.switchToMainnet()}
         />
       </header>

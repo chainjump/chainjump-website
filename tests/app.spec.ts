@@ -21,6 +21,11 @@ async function installMetaMaskStub(page: Page) {
         }
         if (method === "eth_chainId") return "0x1";
         if (method === "wallet_switchEthereumChain") return null;
+        if (method === "wallet_revokePermissions") {
+          connected = false;
+          listeners.get("accountsChanged")?.([]);
+          return null;
+        }
         throw new Error(`Unexpected wallet method: ${method}`);
       },
       on: (event: string, listener: (...parameters: unknown[]) => void) => listeners.set(event, listener),
@@ -167,7 +172,16 @@ test("connects an injected wallet without a hosted account service", async ({ pa
   await page.goto("/");
 
   await page.getByRole("button", { name: "Connect wallet" }).first().click();
-  await expect(page.locator(".wallet-button")).toContainText("0x1111…1111");
+  const walletButton = page.locator(".wallet-button");
+  await expect(walletButton).toContainText("0x1111…1111");
+  await expect(walletButton).toBeEnabled();
+  await walletButton.click();
+  await page.getByRole("menuitem", { name: "Disconnect" }).click();
+  const connectButton = page.getByRole("banner").getByRole("button", { name: "Connect wallet" });
+  await expect(connectButton).toBeVisible();
+
+  await connectButton.click();
+  await expect(walletButton).toContainText("0x1111…1111");
   await page.getByRole("navigation").getByRole("button", { name: "History" }).click();
   await expect(page.getByRole("heading", { name: "History" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Refresh" })).toBeVisible();
