@@ -42,8 +42,12 @@ remove_legacy_config() {
 certificate_has_host() {
     local certificate="$1"
     local hostname="$2"
-    [[ -f "${certificate}" ]] \
-        && openssl x509 -in "${certificate}" -noout -checkhost "${hostname}" >/dev/null 2>&1
+    local check_result
+
+    [[ -f "${certificate}" ]] || return 1
+    check_result="$(openssl x509 -in "${certificate}" -noout -checkhost "${hostname}" 2>/dev/null)" \
+        || return 1
+    grep -Fq "does match certificate" <<<"${check_result}"
 }
 
 docs_points_to_origin() {
