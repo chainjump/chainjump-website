@@ -203,6 +203,13 @@ test("keeps the complete interface inside a narrow mobile viewport", async ({ pa
   await expect(page.getByRole("navigation").getByRole("link", { name: /Docs/ })).toBeVisible();
 });
 
+test("does not show the no-JavaScript fallback before the application loads", async ({ page }) => {
+  await page.route("**/assets/*.js", (route) => route.abort("blockedbyclient"));
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: "JavaScript is disabled" })).toHaveCount(0);
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
