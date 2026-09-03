@@ -275,22 +275,24 @@ summary:focus-visible {
 
 .benefits {
   display: grid;
-  gap: 27px;
-  width: min(100%, 560px);
-  padding: 0 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 38px;
+  align-items: start;
+  width: min(100%, 960px);
 }
 
 .benefit {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  gap: 15px;
-  align-items: center;
+  min-width: 0;
+}
+
+.benefit > div {
+  margin-top: 15px;
 }
 
 .benefit-icon {
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   place-items: center;
   border: 1px solid #cfe0d6;
   border-radius: 13px;
@@ -299,23 +301,23 @@ summary:focus-visible {
 }
 
 .benefit-icon svg {
-  width: 24px;
-  height: 24px;
+  width: 27px;
+  height: 27px;
 }
 
 .benefit h2 {
   margin: 0;
   color: var(--ink);
-  font-size: 17px;
+  font-size: 21px;
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
 .benefit p {
-  margin: 4px 0 0;
+  margin: 7px 0 0;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 .intent-card,
@@ -1380,7 +1382,9 @@ summary:focus-visible {
   .site-tabs button, .site-tabs a { height: 32px; padding: 0 10px; font-size: 12px; }
   .app-main { padding: 36px 12px 48px; }
   .main-content { gap: 40px; }
-  .benefits { gap: 24px; padding: 0 5px; }
+  .benefits { grid-template-columns: 1fr; gap: 28px; width: min(100%, 560px); padding: 0 5px; }
+  .benefit { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .benefit > div { margin-top: 0; }
   .intent-card, .history-panel { border-radius: 20px; }
   .intent-card, .history-panel { padding: 20px; }
   .card-heading { margin-bottom: 19px; }

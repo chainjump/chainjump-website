@@ -112,9 +112,20 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
   await expect(benefits.getByRole("heading", { name: "Decentralized" })).toBeVisible();
   await expect(benefits.getByText("Swaps occur entirely on-chain and are enforced by smart contracts.")).toBeVisible();
   await expect(benefits.getByRole("heading", { name: "Fast and free" })).toBeVisible();
-  await expect(benefits.getByText("Receive XMR in just two minutes with ZERO protocol fees.")).toBeVisible();
+  await expect(benefits.getByText("Receive XMR in under two minutes with zero protocol fees")).toBeVisible();
   await expect(benefits.getByRole("heading", { name: "No freezes" })).toBeVisible();
-  await expect(benefits.getByText("Architecturally impossible for ANYONE to hold your funds hostage.")).toBeVisible();
+  await expect(benefits.getByText("Architecturally impossible for your funds to be held hostage")).toBeVisible();
+
+  const benefitPositions = await benefits.locator(".benefit").evaluateAll((items) =>
+    items.map((item) => {
+      const bounds = item.getBoundingClientRect();
+      return { x: Math.round(bounds.x), y: Math.round(bounds.y) };
+    }),
+  );
+  expect(benefitPositions).toHaveLength(3);
+  expect(new Set(benefitPositions.map(({ y }) => y)).size).toBe(1);
+  expect(benefitPositions[0]?.x).toBeLessThan(benefitPositions[1]?.x ?? 0);
+  expect(benefitPositions[1]?.x).toBeLessThan(benefitPositions[2]?.x ?? 0);
 
   await page.getByRole("navigation").getByRole("button", { name: "History" }).click();
   await expect(benefits).toHaveCount(0);
