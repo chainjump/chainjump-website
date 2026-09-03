@@ -263,29 +263,31 @@ export default function App() {
             )}
           </div>
 
-          <section className="benefits" aria-label="Why Chainjump">
-            <div className="benefit">
-              <span className="benefit-icon"><NetworkGraphIcon /></span>
-              <div>
-                <h2>Decentralized</h2>
-                <p>Swaps occur entirely on-chain and are enforced by smart contracts.</p>
+          {activeTab === "swap" ? (
+            <section className="benefits" aria-label="Why Chainjump">
+              <div className="benefit">
+                <span className="benefit-icon"><NetworkGraphIcon /></span>
+                <div>
+                  <h2>Decentralized</h2>
+                  <p>Swaps occur entirely on-chain and are enforced by smart contracts.</p>
+                </div>
               </div>
-            </div>
-            <div className="benefit">
-              <span className="benefit-icon"><ZeroPercentIcon /></span>
-              <div>
-                <h2>Fast and free</h2>
-                <p>Receive XMR in just two minutes with ZERO protocol fees.</p>
+              <div className="benefit">
+                <span className="benefit-icon"><ZeroPercentIcon /></span>
+                <div>
+                  <h2>Fast and free</h2>
+                  <p>Receive XMR in just two minutes with ZERO protocol fees.</p>
+                </div>
               </div>
-            </div>
-            <div className="benefit">
-              <span className="benefit-icon"><ShieldIcon /></span>
-              <div>
-                <h2>No freezes</h2>
-                <p>Architecturally impossible for ANYONE to hold your funds hostage.</p>
+              <div className="benefit">
+                <span className="benefit-icon"><ShieldIcon /></span>
+                <div>
+                  <h2>No freezes</h2>
+                  <p>Architecturally impossible for ANYONE to hold your funds hostage.</p>
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          ) : null}
         </div>
       </main>
 

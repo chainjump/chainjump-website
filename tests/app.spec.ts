@@ -116,6 +116,11 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
   await expect(benefits.getByRole("heading", { name: "No freezes" })).toBeVisible();
   await expect(benefits.getByText("Architecturally impossible for ANYONE to hold your funds hostage.")).toBeVisible();
 
+  await page.getByRole("navigation").getByRole("button", { name: "History" }).click();
+  await expect(benefits).toHaveCount(0);
+  await page.getByRole("navigation").getByRole("button", { name: "Swap" }).click();
+  await expect(benefits).toBeVisible();
+
   const docsPrompt = page.locator(".docs-prompt");
   await expect(docsPrompt.getByRole("heading", { name: "Learn how it works" })).toBeVisible();
   await expect(docsPrompt.getByRole("link", { name: /Docs/ })).toHaveAttribute("href", "https://docs.chainjump.org");
