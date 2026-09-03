@@ -44,7 +44,6 @@ grep -Fq 'try_files $uri $uri/ /index.html;' \
     "${repository_root}/deploy/nginx/chainjump.conf"
 
 for rpc_origin in \
-    https://api.coingecko.com \
     https://mainnet.gateway.tenderly.co \
     https://eth.drpc.org \
     https://rpc.mevblocker.io \
@@ -55,5 +54,14 @@ for rpc_origin in \
     https://xmr-node.cakewallet.com:18081; do
     grep -Fq "${rpc_origin}" "${repository_root}/deploy/nginx/chainjump.conf"
 done
+
+grep -Fq 'proxy_pass https://api.kucoin.com/api/v1/market/orderbook/level1?symbol=ETH-USDT;' \
+    "${repository_root}/deploy/nginx/chainjump.conf"
+grep -Fq 'proxy_pass https://api.kucoin.com/api/v1/market/orderbook/level1?symbol=XMR-USDT;' \
+    "${repository_root}/deploy/nginx/chainjump.conf"
+if grep -Fiq 'coingecko' "${repository_root}/deploy/nginx/chainjump.conf"; then
+    echo "CoinGecko must not be present in the production market path" >&2
+    exit 1
+fi
 
 echo "Repository validation passed."

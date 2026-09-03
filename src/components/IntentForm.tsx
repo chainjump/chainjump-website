@@ -19,10 +19,18 @@ import {
 import {
   calculateMinimumXmr,
   formatKucoinRate,
+  parseSlippageBps,
   quoteIsFresh,
   type KucoinQuote,
 } from "../lib/quote";
-import { ArrowRightIcon, CheckIcon, GearIcon, RefreshIcon } from "./Icons";
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  EthereumIcon,
+  GearIcon,
+  MoneroIcon,
+  RefreshIcon,
+} from "./Icons";
 
 const WINDOW_OPTIONS = [
   { value: 7_200, label: "2 hours" },
@@ -31,7 +39,6 @@ const WINDOW_OPTIONS = [
   { value: 86_400, label: "24 hours" },
 ] as const;
 
-const SLIPPAGE_OPTIONS = [50, 100, 200, 500] as const;
 const DIFFICULTY_OPTIONS = [1, 2, EXPECTED_DEPLOYMENT.maximumDifficultyMultiplier] as const;
 
 interface ReviewSnapshot {
@@ -85,7 +92,8 @@ function formatSlippage(basisPoints: number): string {
 }
 
 function SettingsDialog({
-  slippageBps,
+  slippageInput,
+  slippageError,
   settlementWindow,
   difficultyMultiplier,
   network,
@@ -97,13 +105,14 @@ function SettingsDialog({
   onRefreshNetwork,
   onClose,
 }: {
-  slippageBps: number;
+  slippageInput: string;
+  slippageError: string | null;
   settlementWindow: number;
   difficultyMultiplier: number;
   network: MoneroNetworkObservation | null;
   networkLoading: boolean;
   networkError: string | null;
-  onSlippage: (value: number) => void;
+  onSlippage: (value: string) => void;
   onSettlementWindow: (value: number) => void;
   onDifficultyMultiplier: (value: number) => void;
   onRefreshNetwork: () => void;
@@ -128,20 +137,18 @@ function SettingsDialog({
 
         <fieldset className="settings-group">
           <legend>Maximum slippage</legend>
-          <div className="segmented-options">
-            {SLIPPAGE_OPTIONS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={slippageBps === option}
-                className={slippageBps === option ? "active" : ""}
-                onClick={() => onSlippage(option)}
-              >
-                {formatSlippage(option)}
-              </button>
-            ))}
-          </div>
-          <p>The KuCoin market quote is reduced by this amount to set the contract minimum.</p>
+          <label className={slippageError ? "slippage-input error" : "slippage-input"}>
+            <input
+              inputMode="decimal"
+              autoComplete="off"
+              value={slippageInput}
+              onChange={(event) => onSlippage(event.target.value)}
+              aria-label="Custom slippage"
+              aria-invalid={Boolean(slippageError)}
+            />
+            <span>%</span>
+          </label>
+          <p>{slippageError ?? "Applied to the fair-market rate to calculate the onchain minimum."}</p>
         </fieldset>
 
         <fieldset className="settings-group">
@@ -252,7 +259,7 @@ function ReviewDialog({
         </div>
 
         <div className="review-quote">
-          <span>KuCoin market</span>
+          <span>KuCoin fair market</span>
           <strong>1 ETH = {formatKucoinRate(snapshot.quote)} XMR</strong>
           <span>{formatSlippage(snapshot.slippageBps)} slippage applied</span>
         </div>
@@ -314,8 +321,8 @@ export function IntentForm({
 }: IntentFormProps) {
   const [ethAmount, setEthAmount] = useState("");
   const [recipientAddress, setRecipientAddress] = useState("");
-  const [slippageBps, setSlippageBps] = useState(100);
-  const [settlementWindow, setSettlementWindow] = useState(7_200);
+  const [slippageInput, setSlippageInput] = useState("1.5");
+  const [settlementWindow, setSettlementWindow] = useState(86_400);
   const [difficultyMultiplier, setDifficultyMultiplier] = useState(1);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [reviewing, setReviewing] = useState(false);
@@ -341,17 +348,28 @@ export function IntentForm({
   }, [recipientAddress]);
   const parsedEth = !ethError && ethAmount ? parseEthAmount(ethAmount) : null;
   const insufficientBalance = parsedEth !== null && balance !== null && parsedEth > balance;
-  const minimumXmr = useMemo(() => {
-    if (!parsedEth || !quote) return null;
+  const slippage = useMemo(() => {
     try {
-      return calculateMinimumXmr(parsedEth, quote, slippageBps);
+      return { basisPoints: parseSlippageBps(slippageInput), error: null };
+    } catch (error) {
+      return {
+        basisPoints: null,
+        error: error instanceof Error ? error.message : "Invalid slippage.",
+      };
+    }
+  }, [slippageInput]);
+  const minimumXmr = useMemo(() => {
+    if (!parsedEth || !quote || slippage.basisPoints === null) return null;
+    try {
+      return calculateMinimumXmr(parsedEth, quote, slippage.basisPoints);
     } catch {
       return null;
     }
-  }, [parsedEth, quote, slippageBps]);
+  }, [parsedEth, quote, slippage.basisPoints]);
   const formValid = Boolean(
     parsedEth &&
       minimumXmr &&
+      slippage.basisPoints !== null &&
       recipientAddress &&
       !addressResult.error &&
       !insufficientBalance &&
@@ -380,7 +398,8 @@ export function IntentForm({
       const [freshNetwork, freshQuote] = await Promise.all([refreshNetwork(), refreshQuote()]);
       const validatedAddress = validateMoneroAddress(recipientAddress);
       const ethPrincipal = parseEthAmount(ethAmount);
-      const minimumXmrAmount = calculateMinimumXmr(ethPrincipal, freshQuote, slippageBps);
+      const configuredSlippage = parseSlippageBps(slippageInput);
+      const minimumXmrAmount = calculateMinimumXmr(ethPrincipal, freshQuote, configuredSlippage);
       if (balance !== null && ethPrincipal > balance) {
         throw new Error("The connected account does not have enough ETH for this escrow.");
       }
@@ -398,7 +417,7 @@ export function IntentForm({
         randomxDifficulty: freshNetwork.networkDifficulty * BigInt(difficultyMultiplier),
         difficultyMultiplier,
         settlementWindowSeconds: settlementWindow,
-        slippageBps,
+        slippageBps: configuredSlippage,
         networkObservedAt: freshNetwork.observedAt,
         networkSourceCount: freshNetwork.sources.length,
         quote: freshQuote,
@@ -513,7 +532,7 @@ export function IntentForm({
             onChange={(event) => setEthAmount(event.target.value)}
             aria-label="ETH to swap"
           />
-          <strong><i className="token-symbol eth">Ξ</i> ETH</strong>
+          <strong><EthereumIcon className="token-symbol" /> ETH</strong>
         </span>
       </label>
 
@@ -521,15 +540,15 @@ export function IntentForm({
 
       <div className="token-field output-field">
         <span className="field-label-row">
-          <span>You receive at least</span>
-          <small>{formatSlippage(slippageBps)} slippage</small>
+          <span>You receive</span>
         </span>
         <span className="token-value-row">
           <output aria-label="Minimum XMR received">
             {minimumXmr !== null ? formatXmrAmount(minimumXmr) : quoteLoading ? "Loading…" : "0"}
           </output>
-          <strong><i className="token-symbol xmr">ɱ</i> XMR</strong>
+          <strong><MoneroIcon className="token-symbol" /> XMR</strong>
         </span>
+        <small className="minimum-received">Min received</small>
       </div>
 
       <div className={quoteError ? "quote-line error" : "quote-line"}>
@@ -562,11 +581,9 @@ export function IntentForm({
           value={recipientAddress}
           onChange={(event) => setRecipientAddress(event.target.value)}
         />
-        <small>
-          {addressResult.kind
-            ? `Valid ${addressResult.kind === "subaddress" ? "subaddress" : "standard address"}`
-            : "Use a fresh subaddress for privacy"}
-        </small>
+        {addressResult.kind ? (
+          <small>Valid {addressResult.kind === "subaddress" ? "subaddress" : "standard address"}</small>
+        ) : null}
       </label>
       {addressResult.error ? <p className="inline-error">{addressResult.error}</p> : null}
 
@@ -582,19 +599,16 @@ export function IntentForm({
         {reviewing ? <span className="button-spinner" /> : <ArrowRightIcon />}
       </button>
 
-      <button className="settings-summary" type="button" onClick={() => setSettingsOpen(true)}>
-        {formatSlippage(slippageBps)} slippage <span>·</span> {settlementWindow / 3_600}h settlement <span>·</span> {difficultyMultiplier}× difficulty
-      </button>
-
       {settingsOpen ? (
         <SettingsDialog
-          slippageBps={slippageBps}
+          slippageInput={slippageInput}
+          slippageError={slippage.error}
           settlementWindow={settlementWindow}
           difficultyMultiplier={difficultyMultiplier}
           network={network}
           networkLoading={networkLoading}
           networkError={networkError}
-          onSlippage={setSlippageBps}
+          onSlippage={setSlippageInput}
           onSettlementWindow={setSettlementWindow}
           onDifficultyMultiplier={setDifficultyMultiplier}
           onRefreshNetwork={() => void refreshNetwork()}

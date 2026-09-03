@@ -3,8 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   calculateMinimumXmr,
   formatKucoinRate,
-  KUCOIN_MARKET_URL,
+  KUCOIN_ETH_MARKET_PATH,
+  KUCOIN_XMR_MARKET_PATH,
   observeKucoinQuote,
+  parseSlippageBps,
   quoteIsFresh,
 } from "./quote";
 
@@ -15,31 +17,8 @@ function installWindowTimers() {
   });
 }
 
-function response(lastFetchAt: string, overrides: Record<string, unknown> = {}) {
-  return {
-    name: "KuCoin",
-    tickers: [
-      {
-        base: "ETH",
-        target: "USDT",
-        last: 2_500,
-        last_fetch_at: lastFetchAt,
-        is_anomaly: false,
-        is_stale: false,
-        market: { identifier: "kucoin" },
-      },
-      {
-        base: "XMR",
-        target: "USDT",
-        last: 500,
-        last_fetch_at: lastFetchAt,
-        is_anomaly: false,
-        is_stale: false,
-        market: { identifier: "kucoin" },
-        ...overrides,
-      },
-    ],
-  };
+function ticker(price: string, time = Date.parse("2026-09-03T14:59:30Z")) {
+  return { code: "200000", data: { price, time } };
 }
 
 afterEach(() => {
@@ -48,19 +27,27 @@ afterEach(() => {
 });
 
 describe("KuCoin market quotes", () => {
-  it("reads fresh KuCoin tickers with a browser-safe request", async () => {
+  it("reads both fixed pass-through routes and validates KuCoin responses", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-09-03T15:00:00Z"));
     installWindowTimers();
-    const fetchMock = vi.fn(async () =>
-      new Response(JSON.stringify(response("2026-09-03T14:59:30Z")), { status: 200 }),
+    const fetchMock = vi.fn(async (input: string | URL | Request) =>
+      new Response(
+        JSON.stringify(String(input) === KUCOIN_ETH_MARKET_PATH ? ticker("2500") : ticker("500")),
+        { status: 200 },
+      ),
     );
     vi.stubGlobal("fetch", fetchMock);
 
     const quote = await observeKucoinQuote();
 
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock).toHaveBeenCalledWith(
-      KUCOIN_MARKET_URL,
+      KUCOIN_ETH_MARKET_PATH,
+      expect.objectContaining({ cache: "no-store" }),
+    );
+    expect(fetchMock).toHaveBeenCalledWith(
+      KUCOIN_XMR_MARKET_PATH,
       expect.objectContaining({ cache: "no-store" }),
     );
     expect(quote.ethUsdt).toBe(250_000_000_000n);
@@ -68,26 +55,39 @@ describe("KuCoin market quotes", () => {
     expect(quoteIsFresh(quote)).toBe(true);
   });
 
-  it("rejects stale or anomalous market entries", async () => {
+  it("rejects stale or malformed KuCoin responses", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-09-03T15:00:00Z"));
     installWindowTimers();
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () =>
+      vi.fn(async (input: string | URL | Request) =>
         new Response(
-          JSON.stringify(response("2026-09-03T14:59:30Z", { is_anomaly: true })),
+          JSON.stringify(
+            String(input) === KUCOIN_ETH_MARKET_PATH
+              ? ticker("2500", Date.parse("2026-09-03T14:50:00Z"))
+              : ticker("500", Date.parse("2026-09-03T14:50:00Z")),
+          ),
           { status: 200 },
         )),
     );
 
-    await expect(observeKucoinQuote()).rejects.toThrow("current KuCoin XMR/USDT");
+    await expect(observeKucoinQuote()).rejects.toThrow("stale");
   });
 
-  it("calculates and floors the minimum after slippage without floating point arithmetic", () => {
+  it("applies 1.5% slippage once and floors without floating point arithmetic", () => {
     const quote = { ethUsdt: 250_000_000_000n, xmrUsdt: 50_000_000_000n };
-    expect(calculateMinimumXmr(1_000_000_000_000_000_000n, quote, 100)).toBe(4_950_000_000_000n);
+    expect(calculateMinimumXmr(1_000_000_000_000_000_000n, quote, 150)).toBe(4_925_000_000_000n);
     expect(calculateMinimumXmr(500_000_000_000_000_000n, quote, 50)).toBe(2_487_500_000_000n);
     expect(formatKucoinRate(quote)).toBe("5");
+    expect(formatKucoinRate({ ethUsdt: 250_000_000_000n, xmrUsdt: 52_000_000_000n })).toBe("4.8076");
+  });
+
+  it("parses custom percentage slippage exactly into basis points", () => {
+    expect(parseSlippageBps("1.5")).toBe(150);
+    expect(parseSlippageBps("2.25")).toBe(225);
+    expect(parseSlippageBps("0")).toBe(0);
+    expect(() => parseSlippageBps("1.234")).toThrow("two decimal");
+    expect(() => parseSlippageBps("50.01")).toThrow("between 0% and 50%");
   });
 });

@@ -69,6 +69,32 @@ export function GearIcon(props: IconProps) {
   );
 }
 
+export function EthereumIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true" {...props}>
+      <circle cx="16" cy="16" r="16" fill="#627eea" />
+      <path d="m16.498 4 7.497 12.22-7.497-3.35V4Z" fill="#fff" fillOpacity=".602" />
+      <path d="m16.498 4-7.498 12.22 7.498-3.35V4Z" fill="#fff" />
+      <path d="M16.498 21.968v6.027L24 17.616l-7.502 4.352Z" fill="#fff" fillOpacity=".602" />
+      <path d="M16.498 27.995v-6.028L9 17.616l7.498 10.379Z" fill="#fff" />
+      <path d="m16.498 20.573 7.497-4.353-7.497-3.348v7.701Z" fill="#fff" fillOpacity=".2" />
+      <path d="m9 16.22 7.498 4.353v-7.701L9 16.22Z" fill="#fff" fillOpacity=".602" />
+    </svg>
+  );
+}
+
+export function MoneroIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true" {...props}>
+      <circle cx="16" cy="16" r="16" fill="#f60" />
+      <path
+        d="M15.97 5.235c5.985 0 10.825 4.84 10.825 10.824 0 1.2-.194 2.356-.558 3.432h-3.226v-9.094l-7.04 7.04-7.04-7.04v9.094H5.704a11.07 11.07 0 0 1-.557-3.432c0-5.984 4.84-10.824 10.824-10.824Zm-1.612 13.786L16 20.635l1.613-1.614 3.051-3.08v5.72h4.547a10.806 10.806 0 0 1-9.24 5.192c-3.902 0-7.334-2.082-9.24-5.192h4.546v-5.72l3.08 3.08Z"
+        fill="#fff"
+      />
+    </svg>
+  );
+}
+
 export function ShieldIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 18 18" aria-hidden="true" {...props}>

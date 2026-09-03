@@ -13,7 +13,8 @@ describe("decimal amount conversion", () => {
     expect(parseEthAmount("1.000000000000000001")).toBe(1_000_000_000_000_000_001n);
     expect(parseXmrAmount("12.345678901234")).toBe(12_345_678_901_234n);
     expect(formatEthAmount(1_250_000_000_000_000_000n)).toBe("1.25");
-    expect(formatXmrAmount(12_345_678_901_234n)).toBe("12.345678901234");
+    expect(formatXmrAmount(12_345_678_901_234n)).toBe("12.3456");
+    expect(formatXmrAmount(12_345_678_901_234n, 12)).toBe("12.345678901234");
   });
 
   it("rejects invalid, zero, over-precise, and overflowing values", () => {

@@ -378,23 +378,18 @@ summary:focus-visible {
 }
 
 .token-symbol {
-  display: grid;
+  display: block;
+  flex: 0 0 auto;
   width: 25px;
   height: 25px;
-  place-items: center;
-  border-radius: 50%;
-  color: white;
-  font-size: 15px;
-  font-style: normal;
-  font-weight: 750;
 }
 
-.token-symbol.eth {
-  background: #627eea;
-}
-
-.token-symbol.xmr {
-  background: #f26822;
+.minimum-received {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .swap-direction {
@@ -579,26 +574,6 @@ summary:focus-visible {
   border-color: #9aa69d;
 }
 
-.settings-summary {
-  display: block;
-  width: 100%;
-  margin-top: 12px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.settings-summary:hover {
-  color: var(--ink);
-}
-
-.settings-summary span {
-  margin: 0 3px;
-  color: #b0b7b2;
-}
-
 .form-message {
   margin: 13px 0 0;
   padding: 10px 12px;
@@ -678,6 +653,48 @@ summary:focus-visible {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.45;
+}
+
+.slippage-input {
+  display: flex;
+  align-items: center;
+  width: 150px;
+  height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--field);
+}
+
+.slippage-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(22, 91, 66, 0.09);
+}
+
+.slippage-input.error {
+  border-color: #e0a49e;
+  background: #fffafa;
+}
+
+.slippage-input.error + p {
+  color: var(--danger);
+}
+
+.slippage-input input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 720;
+}
+
+.slippage-input span {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .segmented-options {
@@ -1265,7 +1282,6 @@ summary:focus-visible {
   .token-value-row input, .token-value-row output { font-size: 26px; }
   .token-value-row strong { padding-right: 7px; font-size: 12px; }
   .quote-line { padding: 0 3px; }
-  .settings-summary { font-size: 10px; }
   .docs-prompt { gap: 14px; align-items: flex-start; flex-direction: column; }
 }
 

@@ -7,26 +7,17 @@ const ETH_WEI_SCALE = 1_000_000_000_000_000_000n;
 const BASIS_POINTS = 10_000n;
 const UINT64_MAX = (1n << 64n) - 1n;
 const QUOTE_TIMEOUT_MS = 12_000;
-// CoinGecko marks exchange tickers stale itself; this additional ceiling rejects
-// a feed that has stopped advancing while allowing its normal few-minute cache.
-const QUOTE_MAX_AGE_MS = 600_000;
+const QUOTE_MAX_AGE_MS = 120_000;
 
-export const KUCOIN_MARKET_URL =
-  "https://api.coingecko.com/api/v3/exchanges/kucoin/tickers?coin_ids=ethereum%2Cmonero&include_exchange_logo=false&page=1&depth=false";
+export const KUCOIN_ETH_MARKET_PATH = "/api/kucoin/eth-usdt";
+export const KUCOIN_XMR_MARKET_PATH = "/api/kucoin/xmr-usdt";
 
-interface MarketTicker {
-  base?: unknown;
-  target?: unknown;
-  last?: unknown;
-  last_fetch_at?: unknown;
-  is_anomaly?: unknown;
-  is_stale?: unknown;
-  market?: { identifier?: unknown };
-}
-
-interface MarketResponse {
-  name?: unknown;
-  tickers?: unknown;
+interface KucoinTickerResponse {
+  code?: unknown;
+  data?: {
+    time?: unknown;
+    price?: unknown;
+  };
 }
 
 export interface KucoinQuote {
@@ -37,11 +28,8 @@ export interface KucoinQuote {
 }
 
 function parseMarketPrice(value: unknown, symbol: string): bigint {
-  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
-    throw new Error(`KuCoin ${symbol} price is unavailable.`);
-  }
-  const normalized = value.toString();
-  const match = /^(\d+)(?:\.(\d+))?$/.exec(normalized);
+  if (typeof value !== "string") throw new Error(`KuCoin ${symbol} price is unavailable.`);
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(value);
   if (!match) throw new Error(`KuCoin ${symbol} price has an unsupported format.`);
   const whole = match[1] ?? "0";
   const fraction = (match[2] ?? "").slice(0, PRICE_DECIMALS).padEnd(PRICE_DECIMALS, "0");
@@ -50,48 +38,43 @@ function parseMarketPrice(value: unknown, symbol: string): bigint {
   return parsed;
 }
 
-function selectTicker(tickers: MarketTicker[], base: "ETH" | "XMR", now: number) {
-  const ticker = tickers.find(
-    (candidate) =>
-      candidate.base === base &&
-      candidate.target === "USDT" &&
-      candidate.market?.identifier === "kucoin",
-  );
-  if (!ticker || ticker.is_stale === true || ticker.is_anomaly === true) {
-    throw new Error(`A current KuCoin ${base}/USDT market price is unavailable.`);
+async function readTicker(
+  path: string,
+  symbol: "ETH/USDT" | "XMR/USDT",
+  signal: AbortSignal,
+): Promise<{ price: bigint; timestamp: number }> {
+  const response = await fetch(path, { cache: "no-store", signal });
+  if (!response.ok) throw new Error(`KuCoin ${symbol} request returned HTTP ${response.status}.`);
+  const payload = (await response.json()) as KucoinTickerResponse;
+  const timestamp = payload.data?.time;
+  if (
+    payload.code !== "200000" ||
+    typeof timestamp !== "number" ||
+    !Number.isSafeInteger(timestamp)
+  ) {
+    throw new Error(`KuCoin ${symbol} response is malformed.`);
   }
-  if (typeof ticker.last_fetch_at !== "string") {
-    throw new Error(`KuCoin ${base}/USDT price omitted its timestamp.`);
-  }
-  const timestamp = Date.parse(ticker.last_fetch_at);
-  if (!Number.isFinite(timestamp) || timestamp > now + 30_000 || now - timestamp > QUOTE_MAX_AGE_MS) {
-    throw new Error(`KuCoin ${base}/USDT price is stale.`);
-  }
-  return { price: parseMarketPrice(ticker.last, `${base}/USDT`), timestamp };
+  return { price: parseMarketPrice(payload.data?.price, symbol), timestamp };
 }
 
-/** Read KuCoin-market tickers through CoinGecko's browser-CORS endpoint. */
+/** Read the two fixed KuCoin spot tickers through the origin's restricted pass-through routes. */
 export async function observeKucoinQuote(): Promise<KucoinQuote> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), QUOTE_TIMEOUT_MS);
   try {
-    const response = await fetch(KUCOIN_MARKET_URL, {
-      cache: "no-store",
-      signal: controller.signal,
-    });
-    if (!response.ok) throw new Error(`KuCoin quote request returned HTTP ${response.status}.`);
-    const payload = (await response.json()) as MarketResponse;
-    if (payload.name !== "KuCoin" || !Array.isArray(payload.tickers)) {
-      throw new Error("KuCoin quote response is malformed.");
-    }
+    const [eth, xmr] = await Promise.all([
+      readTicker(KUCOIN_ETH_MARKET_PATH, "ETH/USDT", controller.signal),
+      readTicker(KUCOIN_XMR_MARKET_PATH, "XMR/USDT", controller.signal),
+    ]);
     const now = Date.now();
-    const tickers = payload.tickers as MarketTicker[];
-    const eth = selectTicker(tickers, "ETH", now);
-    const xmr = selectTicker(tickers, "XMR", now);
+    const marketTimestamp = Math.min(eth.timestamp, xmr.timestamp);
+    if (marketTimestamp > now + 30_000 || now - marketTimestamp > QUOTE_MAX_AGE_MS) {
+      throw new Error("KuCoin market prices are stale.");
+    }
     return {
       ethUsdt: eth.price,
       xmrUsdt: xmr.price,
-      marketTimestamp: Math.min(eth.timestamp, xmr.timestamp),
+      marketTimestamp,
       observedAt: now,
     };
   } catch (error) {
@@ -127,10 +110,23 @@ export function calculateMinimumXmr(
   return amount;
 }
 
+export function parseSlippageBps(value: string): number {
+  const normalized = value.trim();
+  const match = /^(?:0|[1-9]\d*)(?:\.(\d{1,2}))?$/.exec(normalized);
+  if (!match) throw new Error("Slippage must use at most two decimal places.");
+  const whole = Number.parseInt(normalized.split(".")[0] ?? "0", 10);
+  const fraction = Number.parseInt((match[1] ?? "").padEnd(2, "0") || "0", 10);
+  const basisPoints = whole * 100 + fraction;
+  if (!Number.isSafeInteger(basisPoints) || basisPoints > 5_000) {
+    throw new Error("Slippage must be between 0% and 50%.");
+  }
+  return basisPoints;
+}
+
 export function formatKucoinRate(quote: Pick<KucoinQuote, "ethUsdt" | "xmrUsdt">): string {
   const atomicXmr = (quote.ethUsdt * XMR_ATOMIC_SCALE) / quote.xmrUsdt;
   const decimal = formatUnits(atomicXmr, 12);
   const [whole = "0", fraction = ""] = decimal.split(".");
-  const compactFraction = fraction.slice(0, 6).replace(/0+$/, "");
+  const compactFraction = fraction.slice(0, 4).replace(/0+$/, "");
   return compactFraction ? `${whole}.${compactFraction}` : whole;
 }

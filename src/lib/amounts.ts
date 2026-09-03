@@ -41,7 +41,7 @@ export function formatEthAmount(value: bigint, maximumFractionDigits = 6): strin
   return compactDecimal(formatEther(value), maximumFractionDigits);
 }
 
-export function formatXmrAmount(value: bigint, maximumFractionDigits = 12): string {
+export function formatXmrAmount(value: bigint, maximumFractionDigits = 4): string {
   return compactDecimal(formatUnits(value, 12), maximumFractionDigits);
 }
 

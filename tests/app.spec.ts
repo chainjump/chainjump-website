@@ -30,36 +30,17 @@ async function installMetaMaskStub(page: Page) {
 }
 
 async function mockKucoinMarket(page: Page) {
-  await page.route("https://api.coingecko.com/api/v3/exchanges/kucoin/tickers**", async (route) => {
-    const lastFetch = new Date().toISOString();
+  await page.route("**/api/kucoin/*", async (route) => {
+    const price = route.request().url().endsWith("eth-usdt") ? "2500" : "500";
     await route.fulfill({
       contentType: "application/json",
       body: JSON.stringify({
-        name: "KuCoin",
-        tickers: [
-          {
-            base: "ETH",
-            target: "USDT",
-            last: 2500,
-            last_fetch_at: lastFetch,
-            is_anomaly: false,
-            is_stale: false,
-            market: { identifier: "kucoin" },
-          },
-          {
-            base: "XMR",
-            target: "USDT",
-            last: 500,
-            last_fetch_at: lastFetch,
-            is_anomaly: false,
-            is_stale: false,
-            market: { identifier: "kucoin" },
-          },
-        ],
+        code: "200000",
+        data: { price, time: Date.now() },
       }),
     });
   });
-  await page.route(/^https:\/\/(?!api\.coingecko\.com\/)/, (route) => route.abort("blockedbyclient"));
+  await page.route(/^https:\/\//, (route) => route.abort("blockedbyclient"));
 }
 
 test("renders only the tabbed swap widget and docs prompt when upstreams are unavailable", async ({ page }) => {
@@ -73,11 +54,15 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
   await expect(page.getByRole("heading", { name: "Understand how Chainjump works." })).toBeVisible();
   await expect(page.getByLabel("Minimum XMR received")).toHaveJSProperty("tagName", "OUTPUT");
   await expect(page.getByText("From open rails", { exact: false })).toHaveCount(0);
+  await expect(page.getByText("Use a fresh subaddress for privacy")).toHaveCount(0);
+  await expect(page.locator(".settings-summary")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Swap settings" }).click();
   await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
   await expect(page.getByText("Maximum slippage")).toBeVisible();
+  await expect(page.getByLabel("Custom slippage")).toHaveValue("1.5");
   await expect(page.getByText("Settlement time")).toBeVisible();
+  await expect(page.getByRole("button", { name: "24 hours" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("RandomX difficulty")).toBeVisible();
 });
 
@@ -87,10 +72,10 @@ test("calculates the minimum XMR from KuCoin prices and the selected slippage", 
 
   await expect(page.getByText("KuCoin market · 1 ETH = 5 XMR")).toBeVisible();
   await page.getByLabel("ETH to swap").fill("1");
-  await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.95");
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.925");
 
   await page.getByRole("button", { name: "Swap settings" }).click();
-  await page.getByRole("button", { name: "2%" }).click();
+  await page.getByLabel("Custom slippage").fill("2");
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.9");
 });
