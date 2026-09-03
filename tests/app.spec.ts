@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { encodeFunctionResult, multicall3Abi, toHex } from "viem";
 
 const TEST_ACCOUNT = "0x1111111111111111111111111111111111111111";
 
@@ -41,6 +42,54 @@ async function mockKucoinMarket(page: Page) {
     });
   });
   await page.route(/^https:\/\//, (route) => route.abort("blockedbyclient"));
+}
+
+async function mockEthereumForMaximumBalance(page: Page) {
+  const rpcHosts = new Set([
+    "eth.drpc.org",
+    "rpc.mevblocker.io",
+    "mainnet.gateway.tenderly.co",
+  ]);
+  await page.route(/^https:\/\//, async (route) => {
+    if (!rpcHosts.has(new URL(route.request().url()).hostname)) {
+      await route.abort("blockedbyclient");
+      return;
+    }
+
+    type RpcRequest = { id: number; method: string; params?: unknown[] };
+    const payload = JSON.parse(route.request().postData() ?? "{}") as
+      | RpcRequest
+      | RpcRequest[];
+    const respond = ({ id, method, params }: RpcRequest) => {
+      const results: Record<string, unknown> = {
+        eth_blockNumber: "0x18b18bc",
+        eth_call: "0x",
+        eth_chainId: "0x1",
+        eth_estimateGas: "0x186a0",
+        eth_gasPrice: "0x2540be400",
+        eth_getBalance: "0xde0b6b3a7640000",
+        eth_getCode: "0x",
+        eth_getLogs: [],
+      };
+      const isBalanceMulticall =
+        method === "eth_call" && JSON.stringify(params).includes("4d2301cc");
+      const result = isBalanceMulticall
+        ? encodeFunctionResult({
+            abi: multicall3Abi,
+            functionName: "aggregate3",
+            result: [{
+              success: true,
+              returnData: toHex(1_000_000_000_000_000_000n, { size: 32 }),
+            }],
+          })
+        : results[method] ?? "0x";
+      return { jsonrpc: "2.0", id, result };
+    };
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify(Array.isArray(payload) ? payload.map(respond) : respond(payload)),
+    });
+  });
 }
 
 test("renders only the tabbed swap widget and docs prompt when upstreams are unavailable", async ({ page }) => {
@@ -119,6 +168,18 @@ test("connects an injected wallet without a hosted account service", async ({ pa
   await expect(page.getByRole("button", { name: "Refresh" })).toBeVisible();
 });
 
+test("uses the connected balance minus twice the create-intent gas estimate", async ({ page }) => {
+  await installMetaMaskStub(page);
+  await mockEthereumForMaximumBalance(page);
+  await page.goto("/");
+
+  await page.getByRole("button", { name: "Connect wallet" }).first().click();
+  const maximumButton = page.getByRole("button", { name: "Use maximum balance" });
+  await expect(maximumButton).toHaveText("Balance 1");
+  await maximumButton.click();
+  await expect(page.getByLabel("ETH to swap")).toHaveValue("0.998");
+});
+
 test("keeps the complete interface inside a narrow mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await blockExternalRequests(page);
@@ -143,7 +204,10 @@ test.describe("without JavaScript", () => {
   test("renders a useful static shell instead of a blank page", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "JavaScript is disabled" })).toBeVisible();
-    await expect(page.getByText("Enable JavaScript to load live KuCoin and Monero data", { exact: false })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Read the docs" })).toBeVisible();
+    await expect(page.locator(".noscript-card p")).toHaveText(
+      "JavaScript is required to use the frontend. If you do not wish to use JavaScript, you can swap directly on-chain. Read the docs.",
+    );
+    const docsLink = page.locator(".noscript-card").getByRole("link", { name: "Read the docs." });
+    await expect(docsLink).toHaveAttribute("href", "https://docs.chainjump.org");
   });
 });

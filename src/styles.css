@@ -337,6 +337,26 @@ summary:focus-visible {
   font-weight: 550;
 }
 
+.balance-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.balance-button:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.balance-button:disabled {
+  color: var(--muted);
+  cursor: wait;
+}
+
 .token-value-row {
   display: flex;
   gap: 12px;
@@ -918,13 +938,6 @@ summary:focus-visible {
   margin-top: 16px;
 }
 
-.gas-note {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 10px;
-  text-align: center;
-}
-
 .button-spinner {
   width: 15px;
   height: 15px;
@@ -1270,6 +1283,7 @@ summary:focus-visible {
 
 .noscript-card h1 { margin: 0 0 10px; font-size: 24px; }
 .noscript-card p { max-width: 390px; margin: 0 auto; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.noscript-card p a { color: var(--accent); font-weight: 750; text-decoration: underline; text-underline-offset: 2px; }
 
 @media (max-width: 720px) {
   .site-shell { grid-template-rows: auto minmax(560px, 1fr) auto; }

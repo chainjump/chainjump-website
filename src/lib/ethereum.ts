@@ -6,6 +6,7 @@ import {
   getAddress,
   http,
   keccak256,
+  stringToHex,
   type Address,
   type EIP1193Provider,
 } from "viem";
@@ -23,6 +24,9 @@ const RPC_URLS = [
   "https://rpc.mevblocker.io",
   "https://mainnet.gateway.tenderly.co",
 ] as const;
+const GAS_ESTIMATE_RECIPIENT = "4".padEnd(95, "1");
+const GAS_RESERVE_BPS = 20_000n;
+const BASIS_POINTS = 10_000n;
 
 const attestationClients = RPC_URLS.map((url) =>
   createPublicClient({
@@ -40,6 +44,38 @@ export const publicClient = createPublicClient({
     { rank: false, retryCount: 0 },
   ),
 });
+
+export function maximumIntentValue(
+  balance: bigint,
+  estimatedGas: bigint,
+  feePerGas: bigint,
+): bigint {
+  if (balance <= 0n || estimatedGas <= 0n || feePerGas <= 0n) {
+    throw new Error("A positive balance and gas estimate are required.");
+  }
+  const estimatedFee = estimatedGas * feePerGas;
+  const gasReserve = (estimatedFee * GAS_RESERVE_BPS + BASIS_POINTS - 1n) / BASIS_POINTS;
+  if (gasReserve >= balance) {
+    throw new Error("The ETH balance is too low to cover the estimated transaction fee.");
+  }
+  return balance - gasReserve;
+}
+
+/** Reserve twice the estimated createIntent fee for fee and gas-limit movement. */
+export async function estimateMaximumIntentValue(account: Address, balance: bigint): Promise<bigint> {
+  const [estimatedGas, feePerGas] = await Promise.all([
+    publicClient.estimateContractGas({
+      account,
+      address: CONTRACT_ADDRESS,
+      abi: CHAINJUMP_ABI,
+      functionName: "createIntent",
+      args: [stringToHex(GAS_ESTIMATE_RECIPIENT), 2n, 1n, 1n, 86_400],
+      value: 1n,
+    }),
+    publicClient.getGasPrice(),
+  ]);
+  return maximumIntentValue(balance, estimatedGas, feePerGas);
+}
 
 export interface DeploymentAttestation {
   intentCounter: bigint;

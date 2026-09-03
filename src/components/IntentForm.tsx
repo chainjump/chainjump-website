@@ -9,7 +9,12 @@ import {
 
 import { formatEthAmount, formatInteger, formatXmrAmount, parseEthAmount } from "../lib/amounts";
 import { CHAINJUMP_ABI, CONTRACT_ADDRESS, EXPECTED_DEPLOYMENT } from "../lib/contract";
-import { browserWalletClient, publicClient, readableWalletError } from "../lib/ethereum";
+import {
+  browserWalletClient,
+  estimateMaximumIntentValue,
+  publicClient,
+  readableWalletError,
+} from "../lib/ethereum";
 import { validateMoneroAddress, type MoneroAddressKind } from "../lib/monero";
 import {
   moneroObservationIsFresh,
@@ -327,7 +332,6 @@ function ReviewDialog({
           {submitting ? (transactionHash ? "Confirming on Ethereum…" : "Confirm in wallet…") : `Create intent · ${formatEthAmount(snapshot.ethPrincipal, 18)} ETH`}
           {!submitting ? <ArrowRightIcon /> : <span className="button-spinner" />}
         </button>
-        <p className="gas-note">Ethereum gas is added by your wallet. Chainjump charges no frontend fee.</p>
       </section>
     </div>
   );
@@ -365,6 +369,8 @@ export function IntentForm({
   const [submitting, setSubmitting] = useState(false);
   const [transactionHash, setTransactionHash] = useState<Hash | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [maximumLoading, setMaximumLoading] = useState(false);
+  const [maximumError, setMaximumError] = useState<string | null>(null);
 
   const ethError = useMemo(
     () => (ethAmount ? validationError(() => parseEthAmount(ethAmount)) : null),
@@ -467,6 +473,24 @@ export function IntentForm({
     }
   }
 
+  async function useMaximumBalance() {
+    if (!account || balance === null || maximumLoading) return;
+    setMaximumLoading(true);
+    setMaximumError(null);
+    try {
+      const maximum = await estimateMaximumIntentValue(account, balance);
+      setEthAmount(formatEthAmount(maximum, 18));
+    } catch (error) {
+      setMaximumError(
+        error instanceof Error && error.message.includes("balance is too low")
+          ? error.message
+          : "Could not estimate Ethereum gas. Try again.",
+      );
+    } finally {
+      setMaximumLoading(false);
+    }
+  }
+
   async function submitIntent() {
     if (!reviewSnapshot || !account || !provider) return;
     setSubmitError(null);
@@ -554,23 +578,39 @@ export function IntentForm({
         </button>
       </div>
 
-      <label className={`token-field ${ethError || insufficientBalance ? "field-error" : ""}`}>
+      <div className={`token-field ${ethError || insufficientBalance || maximumError ? "field-error" : ""}`}>
         <span className="field-label-row">
-          <span>You pay</span>
-          <small>{balance === null ? "Ethereum" : `Balance ${formatEthAmount(balance, 5)}`}</small>
+          <label htmlFor="eth-amount">You pay</label>
+          {balance === null ? (
+            <small>Ethereum</small>
+          ) : (
+            <button
+              className="balance-button"
+              type="button"
+              disabled={maximumLoading}
+              onClick={() => void useMaximumBalance()}
+              aria-label="Use maximum balance"
+            >
+              {maximumLoading ? "Estimating gas…" : `Balance ${formatEthAmount(balance, 5)}`}
+            </button>
+          )}
         </span>
         <span className="token-value-row">
           <input
+            id="eth-amount"
             inputMode="decimal"
             autoComplete="off"
             placeholder="0"
             value={ethAmount}
-            onChange={(event) => setEthAmount(event.target.value)}
+            onChange={(event) => {
+              setEthAmount(event.target.value);
+              setMaximumError(null);
+            }}
             aria-label="ETH to swap"
           />
           <strong><EthereumIcon className="token-symbol" /> ETH</strong>
         </span>
-      </label>
+      </div>
 
       <div className="swap-direction" aria-hidden="true"><ArrowRightIcon /></div>
 
@@ -603,8 +643,10 @@ export function IntentForm({
         </button>
       </div>
 
-      {(ethError || insufficientBalance) ? (
-        <p className="inline-error">{ethError ?? "Amount exceeds the connected ETH balance."}</p>
+      {(ethError || insufficientBalance || maximumError) ? (
+        <p className="inline-error">
+          {ethError ?? (insufficientBalance ? "Amount exceeds the connected ETH balance." : maximumError)}
+        </p>
       ) : null}
 
       <label className={`address-input ${addressResult.error ? "field-error" : ""}`}>
