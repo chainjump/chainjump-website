@@ -1,0 +1,30 @@
+[Unit]
+Description=Chainjump KuCoin quote cache
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+Environment=KUCOIN_CACHE_PATH=/var/cache/chainjump/kucoin-quote.json
+ExecStart=/usr/bin/node /srv/chainjump-website/server/kucoin-quote-cache.mjs
+Restart=always
+RestartSec=3s
+CacheDirectory=chainjump
+CacheDirectoryMode=0755
+UMask=0022
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

@@ -30,14 +30,17 @@ async function installMetaMaskStub(page: Page) {
   }, TEST_ACCOUNT);
 }
 
-async function mockKucoinMarket(page: Page) {
-  await page.route("**/api/kucoin/*", async (route) => {
-    const price = route.request().url().endsWith("eth-usdt") ? "2500" : "500";
+async function mockKucoinMarket(page: Page, requests: string[] = []) {
+  await page.route("**/api/kucoin/**", async (route) => {
+    requests.push(new URL(route.request().url()).pathname);
     await route.fulfill({
       contentType: "application/json",
       body: JSON.stringify({
-        code: "200000",
-        data: { price, time: Date.now() },
+        source: "KuCoin",
+        ethUsdt: "2500",
+        xmrUsdt: "500",
+        marketTimestamp: Date.now(),
+        cachedAt: Date.now(),
       }),
     });
   });
@@ -123,10 +126,12 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
 });
 
 test("calculates the minimum XMR from KuCoin prices and the selected slippage", async ({ page }) => {
-  await mockKucoinMarket(page);
+  const kucoinRequests: string[] = [];
+  await mockKucoinMarket(page, kucoinRequests);
   await page.goto("/");
 
   await expect(page.getByText("KuCoin market · 1 ETH = 5 XMR")).toBeVisible();
+  expect(kucoinRequests).toEqual(["/api/kucoin/quote"]);
   await page.getByLabel("ETH to swap").fill(".5");
   await expect(page.getByLabel("XMR received preview")).toHaveText("2.475");
   await expect(page.getByLabel("Minimum XMR received")).toHaveText("2.4625");

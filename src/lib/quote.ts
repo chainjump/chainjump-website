@@ -10,15 +10,14 @@ const QUOTE_TIMEOUT_MS = 12_000;
 const QUOTE_MAX_AGE_MS = 120_000;
 const PREVIEW_DISCOUNT_BPS = 100;
 
-export const KUCOIN_ETH_MARKET_PATH = "/api/kucoin/eth-usdt";
-export const KUCOIN_XMR_MARKET_PATH = "/api/kucoin/xmr-usdt";
+export const KUCOIN_QUOTE_PATH = "/api/kucoin/quote";
 
-interface KucoinTickerResponse {
-  code?: unknown;
-  data?: {
-    time?: unknown;
-    price?: unknown;
-  };
+interface CachedKucoinQuoteResponse {
+  source?: unknown;
+  ethUsdt?: unknown;
+  xmrUsdt?: unknown;
+  marketTimestamp?: unknown;
+  cachedAt?: unknown;
 }
 
 export interface KucoinQuote {
@@ -39,44 +38,37 @@ function parseMarketPrice(value: unknown, symbol: string): bigint {
   return parsed;
 }
 
-async function readTicker(
-  path: string,
-  symbol: "ETH/USDT" | "XMR/USDT",
-  signal: AbortSignal,
-): Promise<{ price: bigint; timestamp: number }> {
-  const response = await fetch(path, { cache: "no-store", signal });
-  if (!response.ok) throw new Error(`KuCoin ${symbol} request returned HTTP ${response.status}.`);
-  const payload = (await response.json()) as KucoinTickerResponse;
-  const timestamp = payload.data?.time;
-  if (
-    payload.code !== "200000" ||
-    typeof timestamp !== "number" ||
-    !Number.isSafeInteger(timestamp)
-  ) {
-    throw new Error(`KuCoin ${symbol} response is malformed.`);
-  }
-  return { price: parseMarketPrice(payload.data?.price, symbol), timestamp };
-}
-
-/** Read the two fixed KuCoin spot tickers through the origin's restricted pass-through routes. */
+/** Read the server's continuously refreshed combination of the two KuCoin spot tickers. */
 export async function observeKucoinQuote(): Promise<KucoinQuote> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), QUOTE_TIMEOUT_MS);
   try {
-    const [eth, xmr] = await Promise.all([
-      readTicker(KUCOIN_ETH_MARKET_PATH, "ETH/USDT", controller.signal),
-      readTicker(KUCOIN_XMR_MARKET_PATH, "XMR/USDT", controller.signal),
-    ]);
+    const response = await fetch(KUCOIN_QUOTE_PATH, { cache: "no-store", signal: controller.signal });
+    if (!response.ok) throw new Error(`KuCoin cache request returned HTTP ${response.status}.`);
+    const payload = (await response.json()) as CachedKucoinQuoteResponse;
     const now = Date.now();
-    const marketTimestamp = Math.min(eth.timestamp, xmr.timestamp);
-    if (marketTimestamp > now + 30_000 || now - marketTimestamp > QUOTE_MAX_AGE_MS) {
-      throw new Error("KuCoin market prices are stale.");
+    if (
+      payload.source !== "KuCoin" ||
+      typeof payload.marketTimestamp !== "number" ||
+      !Number.isSafeInteger(payload.marketTimestamp) ||
+      typeof payload.cachedAt !== "number" ||
+      !Number.isSafeInteger(payload.cachedAt)
+    ) {
+      throw new Error("KuCoin cached quote is malformed.");
+    }
+    if (
+      payload.marketTimestamp > now + 30_000 ||
+      payload.cachedAt > now + 30_000 ||
+      now - payload.marketTimestamp > QUOTE_MAX_AGE_MS ||
+      now - payload.cachedAt > QUOTE_MAX_AGE_MS
+    ) {
+      throw new Error("KuCoin cached quote is stale.");
     }
     return {
-      ethUsdt: eth.price,
-      xmrUsdt: xmr.price,
-      marketTimestamp,
-      observedAt: now,
+      ethUsdt: parseMarketPrice(payload.ethUsdt, "ETH/USDT"),
+      xmrUsdt: parseMarketPrice(payload.xmrUsdt, "XMR/USDT"),
+      marketTimestamp: payload.marketTimestamp,
+      observedAt: payload.cachedAt,
     };
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") {

@@ -8,6 +8,10 @@ readonly nginx_link="/etc/nginx/sites-enabled/chainjump-website"
 readonly legacy_link="/etc/nginx/sites-enabled/chainjump.st"
 readonly production_config="${deploy_root}/deploy/nginx/chainjump.conf"
 readonly bootstrap_config="${deploy_root}/deploy/nginx/bootstrap.conf"
+readonly kucoin_service="chainjump-kucoin-cache.service"
+readonly kucoin_service_source="${deploy_root}/deploy/systemd/${kucoin_service}"
+readonly kucoin_service_target="/etc/systemd/system/${kucoin_service}"
+readonly kucoin_cache_file="/var/cache/chainjump/kucoin-quote.json"
 readonly acme_webroot="/var/lib/letsencrypt"
 readonly org_certificate="/etc/letsencrypt/live/chainjump.org/fullchain.pem"
 readonly st_certificate="/etc/letsencrypt/live/chainjump.st/fullchain.pem"
@@ -74,7 +78,7 @@ if [[ "${source_root}" == "${deploy_root}" ]]; then
     fail "run this script from a source checkout, not ${deploy_root}"
 fi
 
-for required_command in certbot getent nginx node npm openssl python3 rsync systemctl; do
+for required_command in certbot getent nginx node npm openssl python3 rsync stat systemctl; do
     command -v "${required_command}" >/dev/null \
         || fail "required command not found: ${required_command}"
 done
@@ -122,6 +126,29 @@ install -d -o root -g root -m 0755 \
     "${deploy_root}" \
     "${acme_webroot}/.well-known/acme-challenge"
 rsync --archive --delete --chown=root:root "${staging_root}/" "${deploy_root}/"
+
+previous_cache_inode="$(stat -c '%i' "${kucoin_cache_file}" 2>/dev/null || true)"
+install -m 0644 "${kucoin_service_source}" "${kucoin_service_target}"
+systemctl daemon-reload
+systemctl enable "${kucoin_service}"
+systemctl restart "${kucoin_service}"
+
+cache_refreshed=false
+for _ in {1..80}; do
+    current_cache_inode="$(stat -c '%i' "${kucoin_cache_file}" 2>/dev/null || true)"
+    if [[ -s "${kucoin_cache_file}" \
+        && -n "${current_cache_inode}" \
+        && "${current_cache_inode}" != "${previous_cache_inode}" ]]; then
+        cache_refreshed=true
+        break
+    fi
+    sleep 0.25
+done
+systemctl is-active --quiet "${kucoin_service}" \
+    || fail "${kucoin_service} did not remain active"
+if [[ "${cache_refreshed}" != true ]]; then
+    fail "${kucoin_service} did not publish a fresh quote within 20 seconds"
+fi
 
 docs_dns_ready=false
 if docs_points_to_origin; then

@@ -19,6 +19,7 @@ if [[ ! -s "${content_file}" ]]; then
 fi
 
 bash -n "${repository_root}/deploy/deploy.sh"
+node --check "${repository_root}/server/kucoin-quote-cache.mjs"
 
 python3 -c 'import pathlib, sys; compile(pathlib.Path(sys.argv[1]).read_text(), sys.argv[1], "exec")' \
     "${repository_root}/deploy/render.py"
@@ -55,13 +56,23 @@ for rpc_origin in \
     grep -Fq "${rpc_origin}" "${repository_root}/deploy/nginx/chainjump.conf"
 done
 
-grep -Fq 'proxy_pass https://api.kucoin.com/api/v1/market/orderbook/level1?symbol=ETH-USDT;' \
+grep -Fq 'location = /api/kucoin/quote {' \
     "${repository_root}/deploy/nginx/chainjump.conf"
-grep -Fq 'proxy_pass https://api.kucoin.com/api/v1/market/orderbook/level1?symbol=XMR-USDT;' \
+grep -Fq 'alias /var/cache/chainjump/kucoin-quote.json;' \
     "${repository_root}/deploy/nginx/chainjump.conf"
+if grep -Fq '/api/kucoin/eth-usdt' "${repository_root}/deploy/nginx/chainjump.conf" \
+    || grep -Fq '/api/kucoin/xmr-usdt' "${repository_root}/deploy/nginx/chainjump.conf"; then
+    echo "Legacy per-ticker KuCoin routes must not be present" >&2
+    exit 1
+fi
 if grep -Fiq 'coingecko' "${repository_root}/deploy/nginx/chainjump.conf"; then
     echo "CoinGecko must not be present in the production market path" >&2
     exit 1
 fi
+
+grep -Fq 'ExecStart=/usr/bin/node /srv/chainjump-website/server/kucoin-quote-cache.mjs' \
+    "${repository_root}/deploy/systemd/chainjump-kucoin-cache.service"
+grep -Fq 'RestrictAddressFamilies=AF_INET AF_UNIX' \
+    "${repository_root}/deploy/systemd/chainjump-kucoin-cache.service"
 
 echo "Repository validation passed."

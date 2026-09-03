@@ -4,8 +4,7 @@ import {
   calculateMinimumXmr,
   calculatePreviewXmr,
   formatKucoinRate,
-  KUCOIN_ETH_MARKET_PATH,
-  KUCOIN_XMR_MARKET_PATH,
+  KUCOIN_QUOTE_PATH,
   observeKucoinQuote,
   parseSlippageBps,
   quoteIsFresh,
@@ -18,8 +17,15 @@ function installWindowTimers() {
   });
 }
 
-function ticker(price: string, time = Date.parse("2026-09-03T14:59:30Z")) {
-  return { code: "200000", data: { price, time } };
+function cachedQuote(overrides: Record<string, unknown> = {}) {
+  return {
+    source: "KuCoin",
+    ethUsdt: "2500",
+    xmrUsdt: "500",
+    marketTimestamp: Date.parse("2026-09-03T14:59:30Z"),
+    cachedAt: Date.parse("2026-09-03T14:59:55Z"),
+    ...overrides,
+  };
 }
 
 afterEach(() => {
@@ -28,27 +34,20 @@ afterEach(() => {
 });
 
 describe("KuCoin market quotes", () => {
-  it("reads both fixed pass-through routes and validates KuCoin responses", async () => {
+  it("reads one combined cache endpoint and validates its KuCoin response", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-09-03T15:00:00Z"));
     installWindowTimers();
-    const fetchMock = vi.fn(async (input: string | URL | Request) =>
-      new Response(
-        JSON.stringify(String(input) === KUCOIN_ETH_MARKET_PATH ? ticker("2500") : ticker("500")),
-        { status: 200 },
-      ),
+    const fetchMock = vi.fn(async () =>
+      new Response(JSON.stringify(cachedQuote()), { status: 200 }),
     );
     vi.stubGlobal("fetch", fetchMock);
 
     const quote = await observeKucoinQuote();
 
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith(
-      KUCOIN_ETH_MARKET_PATH,
-      expect.objectContaining({ cache: "no-store" }),
-    );
-    expect(fetchMock).toHaveBeenCalledWith(
-      KUCOIN_XMR_MARKET_PATH,
+      KUCOIN_QUOTE_PATH,
       expect.objectContaining({ cache: "no-store" }),
     );
     expect(quote.ethUsdt).toBe(250_000_000_000n);
@@ -62,15 +61,10 @@ describe("KuCoin market quotes", () => {
     installWindowTimers();
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (input: string | URL | Request) =>
-        new Response(
-          JSON.stringify(
-            String(input) === KUCOIN_ETH_MARKET_PATH
-              ? ticker("2500", Date.parse("2026-09-03T14:50:00Z"))
-              : ticker("500", Date.parse("2026-09-03T14:50:00Z")),
-          ),
-          { status: 200 },
-        )),
+      vi.fn(async () =>
+        new Response(JSON.stringify(cachedQuote({ cachedAt: Date.parse("2026-09-03T14:50:00Z") })), {
+          status: 200,
+        })),
     );
 
     await expect(observeKucoinQuote()).rejects.toThrow("stale");

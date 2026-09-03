@@ -2,15 +2,9 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
 const kucoinProxy = {
-  "/api/kucoin/eth-usdt": {
-    target: "https://api.kucoin.com",
+  "/api/kucoin/quote": {
+    target: "https://chainjump.org",
     changeOrigin: true,
-    rewrite: () => "/api/v1/market/orderbook/level1?symbol=ETH-USDT",
-  },
-  "/api/kucoin/xmr-usdt": {
-    target: "https://api.kucoin.com",
-    changeOrigin: true,
-    rewrite: () => "/api/v1/market/orderbook/level1?symbol=XMR-USDT",
   },
 };
 

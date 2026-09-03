@@ -11,7 +11,7 @@
     "typecheck": "tsc -b",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run && node --test server/*.test.mjs",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "validate": "npm run test && npm run build && bash deploy/validate.sh"
