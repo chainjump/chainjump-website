@@ -22,6 +22,7 @@ interface HistoryProps {
   onConnect: () => void;
   onRefresh: () => void;
   onExpire: (swap: SwapHistory) => void;
+  onCreate: () => void;
 }
 
 const STATUS_LABELS: Record<SwapStatus, string> = {
@@ -181,6 +182,7 @@ export function History({
   onConnect,
   onRefresh,
   onExpire,
+  onCreate,
 }: HistoryProps) {
   const [filter, setFilter] = useState<"all" | "active" | "complete">("all");
   const visibleSwaps = useMemo(
@@ -194,12 +196,11 @@ export function History({
   );
 
   return (
-    <section className="history-section" id="activity" aria-labelledby="history-title">
-      <div className="section-heading">
+    <section className="history-panel" aria-labelledby="history-title">
+      <div className="history-heading">
         <div>
-          <span className="eyebrow">Onchain activity</span>
-          <h2 id="history-title">Your swaps</h2>
-          <p>Every intent, bid, settlement, and refund reconstructed from Ethereum events.</p>
+          <span className="eyebrow">Ethereum mainnet</span>
+          <h1 id="history-title">History</h1>
         </div>
         {account ? (
           <button className="icon-button" type="button" onClick={onRefresh} disabled={loading}>
@@ -209,11 +210,10 @@ export function History({
       </div>
 
       {!account ? (
-        <div className="history-empty connect-empty">
-          <div className="empty-orbit" aria-hidden="true"><span /><i /></div>
+        <div className="history-empty">
           <h3>Connect to see your history</h3>
-          <p>Chainjump reads public contract events in your browser. No account or indexer is required.</p>
-          <button className="secondary-button" type="button" onClick={onConnect}>Connect MetaMask</button>
+          <p>Your swaps are read directly from Ethereum.</p>
+          <button className="secondary-button" type="button" onClick={onConnect}>Connect wallet</button>
         </div>
       ) : loading && swaps.length === 0 ? (
         <div className="history-loading" role="status">
@@ -230,10 +230,9 @@ export function History({
         </div>
       ) : swaps.length === 0 ? (
         <div className="history-empty">
-          <div className="empty-number">0</div>
           <h3>No intents from this wallet</h3>
-          <p>Your first swap will appear here after its creation transaction confirms.</p>
-          <a className="secondary-button" href="#swap">Create an intent</a>
+          <p>Your first intent will appear after it confirms.</p>
+          <button className="secondary-button" type="button" onClick={onCreate}>Create a swap</button>
         </div>
       ) : (
         <>

@@ -7,7 +7,7 @@
       name="description"
       content="Create private ETH-to-XMR swap intents and follow settlement on Ethereum."
     />
-    <meta name="theme-color" content="#f1f0e8" />
+    <meta name="theme-color" content="#f1f3ee" />
     <meta property="og:title" content="Chainjump — ETH to XMR" />
     <meta
       property="og:description"
@@ -19,7 +19,34 @@
     <title>Chainjump — ETH to XMR</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="site-shell" id="top">
+        <header class="site-header">
+          <a class="brand" href="#top" aria-label="Chainjump home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 28 28"><path d="m5.5 18 5-5 4 4 8-8"></path><path d="M17.5 9h5v5"></path></svg>
+            </span>
+            <span>chainjump</span>
+          </a>
+          <nav class="site-tabs" aria-label="Primary navigation">
+            <a href="#swap">Swap</a>
+            <a href="#history">History</a>
+            <a href="https://docs.chainjump.org">Docs</a>
+          </nav>
+          <span class="wallet-button" aria-disabled="true">Connect wallet</span>
+        </header>
+        <main class="app-main" id="swap">
+          <section class="noscript-card">
+            <h1>JavaScript is disabled</h1>
+            <p>Enable JavaScript to load live KuCoin and Monero data, connect your wallet, and create a Chainjump intent.</p>
+          </section>
+        </main>
+        <section class="docs-prompt" aria-labelledby="fallback-docs-title">
+          <div><span>Before you swap</span><h2 id="fallback-docs-title">Understand how Chainjump works.</h2></div>
+          <a href="https://docs.chainjump.org">Read the docs</a>
+        </section>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

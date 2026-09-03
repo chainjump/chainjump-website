@@ -60,6 +60,15 @@ export function RefreshIcon(props: IconProps) {
   );
 }
 
+export function GearIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" {...props}>
+      <path d="M8.1 2.6h3.8l.5 2a6.5 6.5 0 0 1 1.1.7l2-.6 1.9 3.2-1.5 1.4a6.6 6.6 0 0 1 0 1.4l1.5 1.4-1.9 3.2-2-.6a6.5 6.5 0 0 1-1.1.7l-.5 2H8.1l-.5-2a6.5 6.5 0 0 1-1.1-.7l-2 .6-1.9-3.2 1.5-1.4a6.6 6.6 0 0 1 0-1.4L2.6 7.9l1.9-3.2 2 .6a6.5 6.5 0 0 1 1.1-.7l.5-2Z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <circle cx="10" cy="10" r="2.4" fill="none" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
 export function ShieldIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 18 18" aria-hidden="true" {...props}>

@@ -7,13 +7,17 @@ at [`docs.chainjump.org`](https://docs.chainjump.org).
 The application creates ETH-to-XMR intents against the immutable Ethereum
 mainnet contract at
 [`0xf4990379eb483325373b8fa21c9c82f3aaafa56e`](https://etherscan.io/address/0xf4990379eb483325373b8fa21c9c82f3aaafa56e).
-It has no application backend: contract reads, event history, Ethereum writes,
-and Monero network observations all happen in the browser.
+It has no application backend: market quotes, contract reads, event history,
+Ethereum writes, and Monero network observations all happen in the browser.
 
 ## Protocol mapping
 
-- The intent form calls `createIntent` with an ETH principal, a validated
-  95-character Monero mainnet standard address or subaddress, a minimum XMR
+- The intent form derives the minimum XMR amount from fresh KuCoin ETH/USDT and
+  XMR/USDT tickers (read through CoinGecko's browser-CORS market endpoint), then
+  applies the user's slippage setting with integer arithmetic. The user never
+  enters the minimum manually.
+- The form calls `createIntent` with an ETH principal, a validated 95-character
+  Monero mainnet standard address or subaddress, the calculated minimum XMR
   amount, a fresh minimum payment height, a RandomX threshold, and a settlement
   window.
 - The browser takes the highest next-block height and difficulty reported by at

@@ -127,9 +127,6 @@ fi
 needs_certificate_bootstrap=false
 if [[ ! -f "${org_certificate}" || ! -f "${st_certificate}" ]]; then
     needs_certificate_bootstrap=true
-elif [[ "${docs_dns_ready}" == true ]] \
-    && ! certificate_has_host "${org_certificate}" docs.chainjump.org; then
-    needs_certificate_bootstrap=true
 fi
 
 if [[ "${needs_certificate_bootstrap}" == true ]]; then
@@ -153,12 +150,6 @@ if [[ "${needs_certificate_bootstrap}" == true ]]; then
         certbot certonly --webroot --webroot-path "${acme_webroot}" \
             --non-interactive --agree-tos --email "${letsencrypt_email}" \
             --cert-name chainjump.org "${org_domains[@]}"
-    elif [[ "${docs_dns_ready}" == true ]] \
-        && ! certificate_has_host "${org_certificate}" docs.chainjump.org; then
-        certbot certonly --webroot --webroot-path "${acme_webroot}" \
-            --non-interactive --agree-tos --expand \
-            --cert-name chainjump.org \
-            -d chainjump.org -d www.chainjump.org -d docs.chainjump.org
     fi
 
     if [[ ! -f "${st_certificate}" ]]; then
@@ -167,6 +158,17 @@ if [[ "${needs_certificate_bootstrap}" == true ]]; then
             --cert-name chainjump.st \
             -d chainjump.st -d www.chainjump.st
     fi
+fi
+
+# The production HTTP vhost already serves ACME challenges for the docs name.
+# Expand an existing certificate without first replacing the live HTTPS config,
+# so a transient DNS or CA failure cannot take the apex site offline.
+if [[ "${docs_dns_ready}" == true ]] \
+    && ! certificate_has_host "${org_certificate}" docs.chainjump.org; then
+    certbot certonly --webroot --webroot-path "${acme_webroot}" \
+        --non-interactive --agree-tos --expand \
+        --cert-name chainjump.org \
+        -d chainjump.org -d www.chainjump.org -d docs.chainjump.org
 fi
 
 [[ -f "${org_certificate}" ]] || fail "chainjump.org TLS certificate is missing"

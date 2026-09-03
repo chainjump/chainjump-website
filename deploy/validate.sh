@@ -44,6 +44,7 @@ grep -Fq 'try_files $uri $uri/ /index.html;' \
     "${repository_root}/deploy/nginx/chainjump.conf"
 
 for rpc_origin in \
+    https://api.coingecko.com \
     https://mainnet.gateway.tenderly.co \
     https://eth.drpc.org \
     https://rpc.mevblocker.io \

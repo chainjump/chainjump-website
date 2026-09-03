@@ -31,7 +31,7 @@ export function WalletButton({
   return (
     <button className="wallet-button" type="button" onClick={onConnect} disabled={connecting || Boolean(account)}>
       <WalletIcon />
-      {connecting ? "Opening MetaMask…" : account ? shortAddress(account) : "Connect wallet"}
+      {connecting ? "Opening wallet…" : account ? shortAddress(account) : "Connect wallet"}
       {account ? <span className="status-dot connected" /> : null}
     </button>
   );
