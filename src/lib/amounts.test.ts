@@ -11,7 +11,9 @@ import {
 describe("decimal amount conversion", () => {
   it("converts ETH and XMR without floating point arithmetic", () => {
     expect(parseEthAmount("1.000000000000000001")).toBe(1_000_000_000_000_000_001n);
+    expect(parseEthAmount(".5")).toBe(500_000_000_000_000_000n);
     expect(parseXmrAmount("12.345678901234")).toBe(12_345_678_901_234n);
+    expect(parseXmrAmount(".25")).toBe(250_000_000_000n);
     expect(formatEthAmount(1_250_000_000_000_000_000n)).toBe("1.25");
     expect(formatXmrAmount(12_345_678_901_234n)).toBe("12.3456");
     expect(formatXmrAmount(12_345_678_901_234n, 12)).toBe("12.345678901234");

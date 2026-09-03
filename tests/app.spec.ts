@@ -61,6 +61,9 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
   await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
   await expect(page.getByText("Maximum slippage")).toBeVisible();
   await expect(page.getByLabel("Custom slippage")).toHaveValue("1.5");
+  for (const preset of ["0.5%", "1%", "1.5%", "2%"] as const) {
+    await expect(page.getByRole("button", { name: preset })).toBeVisible();
+  }
   await expect(page.getByText("Settlement time")).toBeVisible();
   await expect(page.getByRole("button", { name: "24 hours" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("RandomX difficulty")).toBeVisible();
@@ -71,13 +74,25 @@ test("calculates the minimum XMR from KuCoin prices and the selected slippage", 
   await page.goto("/");
 
   await expect(page.getByText("KuCoin market · 1 ETH = 5 XMR")).toBeVisible();
+  await page.getByLabel("ETH to swap").fill(".5");
+  await expect(page.getByLabel("XMR received preview")).toHaveText("2.475");
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("2.4625");
+
   await page.getByLabel("ETH to swap").fill("1");
+  await expect(page.getByLabel("XMR received preview")).toHaveText("4.95");
   await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.925");
 
   await page.getByRole("button", { name: "Swap settings" }).click();
-  await page.getByLabel("Custom slippage").fill("2");
+  await page.getByRole("button", { name: "2%" }).click();
+  await expect(page.getByLabel("Custom slippage")).toHaveValue("2");
   await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByLabel("XMR received preview")).toHaveText("4.95");
   await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.9");
+
+  await page.getByRole("button", { name: "Swap settings" }).click();
+  await page.getByLabel("Custom slippage").fill(".5");
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.975");
 });
 
 test("connects an injected wallet without a hosted account service", async ({ page }) => {

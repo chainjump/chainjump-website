@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   calculateMinimumXmr,
+  calculatePreviewXmr,
   formatKucoinRate,
   KUCOIN_ETH_MARKET_PATH,
   KUCOIN_XMR_MARKET_PATH,
@@ -75,8 +76,9 @@ describe("KuCoin market quotes", () => {
     await expect(observeKucoinQuote()).rejects.toThrow("stale");
   });
 
-  it("applies 1.5% slippage once and floors without floating point arithmetic", () => {
+  it("separates the fixed 1% preview from the KuCoin-relative minimum", () => {
     const quote = { ethUsdt: 250_000_000_000n, xmrUsdt: 50_000_000_000n };
+    expect(calculatePreviewXmr(1_000_000_000_000_000_000n, quote)).toBe(4_950_000_000_000n);
     expect(calculateMinimumXmr(1_000_000_000_000_000_000n, quote, 150)).toBe(4_925_000_000_000n);
     expect(calculateMinimumXmr(500_000_000_000_000_000n, quote, 50)).toBe(2_487_500_000_000n);
     expect(formatKucoinRate(quote)).toBe("5");
@@ -85,6 +87,7 @@ describe("KuCoin market quotes", () => {
 
   it("parses custom percentage slippage exactly into basis points", () => {
     expect(parseSlippageBps("1.5")).toBe(150);
+    expect(parseSlippageBps(".5")).toBe(50);
     expect(parseSlippageBps("2.25")).toBe(225);
     expect(parseSlippageBps("0")).toBe(0);
     expect(() => parseSlippageBps("1.234")).toThrow("two decimal");

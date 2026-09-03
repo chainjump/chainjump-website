@@ -14,10 +14,11 @@ fixed, read-only same-origin routes pass market requests directly to KuCoin.
 ## Protocol mapping
 
 - The intent form derives the minimum XMR amount directly from fresh KuCoin
-  ETH/USDT and XMR/USDT tickers, then applies the user's slippage setting exactly
-  once with integer arithmetic. The two fixed Nginx pass-through routes exist
-  because KuCoin's REST API does not permit a browser cross-origin read. The user
-  never enters the minimum manually.
+  ETH/USDT and XMR/USDT tickers. The large preview is always 1% below the fair
+  ratio; independently, the contract minimum applies the user's slippage directly
+  to that fair ratio with integer arithmetic. The two fixed Nginx pass-through
+  routes exist because KuCoin's REST API does not permit a browser cross-origin
+  read. The user never enters the minimum manually.
 - The form calls `createIntent` with an ETH principal, a validated 95-character
   Monero mainnet standard address or subaddress, the calculated minimum XMR
   amount, a fresh minimum payment height, a RandomX threshold, and a settlement

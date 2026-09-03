@@ -8,6 +8,7 @@ const BASIS_POINTS = 10_000n;
 const UINT64_MAX = (1n << 64n) - 1n;
 const QUOTE_TIMEOUT_MS = 12_000;
 const QUOTE_MAX_AGE_MS = 120_000;
+const PREVIEW_DISCOUNT_BPS = 100;
 
 export const KUCOIN_ETH_MARKET_PATH = "/api/kucoin/eth-usdt";
 export const KUCOIN_XMR_MARKET_PATH = "/api/kucoin/xmr-usdt";
@@ -110,8 +111,22 @@ export function calculateMinimumXmr(
   return amount;
 }
 
+export function calculatePreviewXmr(
+  ethWei: bigint,
+  quote: Pick<KucoinQuote, "ethUsdt" | "xmrUsdt">,
+): bigint {
+  if (ethWei <= 0n) throw new Error("ETH amount must be greater than zero.");
+  if (quote.ethUsdt <= 0n || quote.xmrUsdt <= 0n) throw new Error("Market prices must be positive.");
+  const amount =
+    (ethWei * quote.ethUsdt * XMR_ATOMIC_SCALE * BigInt(10_000 - PREVIEW_DISCOUNT_BPS)) /
+    (ETH_WEI_SCALE * quote.xmrUsdt * BASIS_POINTS);
+  if (amount === 0n) throw new Error("The previewed XMR amount rounds to zero.");
+  return amount;
+}
+
 export function parseSlippageBps(value: string): number {
-  const normalized = value.trim();
+  const trimmed = value.trim();
+  const normalized = trimmed.startsWith(".") ? `0${trimmed}` : trimmed;
   const match = /^(?:0|[1-9]\d*)(?:\.(\d{1,2}))?$/.exec(normalized);
   if (!match) throw new Error("Slippage must use at most two decimal places.");
   const whole = Number.parseInt(normalized.split(".")[0] ?? "0", 10);

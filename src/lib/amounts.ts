@@ -3,7 +3,8 @@ import { formatEther, formatUnits } from "viem";
 const UINT64_MAX = (1n << 64n) - 1n;
 
 function parseDecimal(value: string, decimals: number, label: string): bigint {
-  const normalized = value.trim();
+  const trimmed = value.trim();
+  const normalized = trimmed.startsWith(".") ? `0${trimmed}` : trimmed;
   const match = /^(?:0|[1-9]\d*)(?:\.(\d+))?$/.exec(normalized);
   if (!match) {
     throw new Error(`${label} must be a plain positive decimal.`);

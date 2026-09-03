@@ -18,6 +18,7 @@ import {
 } from "../lib/monero-network";
 import {
   calculateMinimumXmr,
+  calculatePreviewXmr,
   formatKucoinRate,
   parseSlippageBps,
   quoteIsFresh,
@@ -39,6 +40,12 @@ const WINDOW_OPTIONS = [
   { value: 86_400, label: "24 hours" },
 ] as const;
 
+const SLIPPAGE_OPTIONS = [
+  { value: "0.5", basisPoints: 50 },
+  { value: "1", basisPoints: 100 },
+  { value: "1.5", basisPoints: 150 },
+  { value: "2", basisPoints: 200 },
+] as const;
 const DIFFICULTY_OPTIONS = [1, 2, EXPECTED_DEPLOYMENT.maximumDifficultyMultiplier] as const;
 
 interface ReviewSnapshot {
@@ -93,6 +100,7 @@ function formatSlippage(basisPoints: number): string {
 
 function SettingsDialog({
   slippageInput,
+  slippageBps,
   slippageError,
   settlementWindow,
   difficultyMultiplier,
@@ -106,6 +114,7 @@ function SettingsDialog({
   onClose,
 }: {
   slippageInput: string;
+  slippageBps: number | null;
   slippageError: string | null;
   settlementWindow: number;
   difficultyMultiplier: number;
@@ -137,7 +146,21 @@ function SettingsDialog({
 
         <fieldset className="settings-group">
           <legend>Maximum slippage</legend>
+          <div className="segmented-options slippage-options">
+            {SLIPPAGE_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={slippageBps === option.basisPoints}
+                className={slippageBps === option.basisPoints ? "active" : ""}
+                onClick={() => onSlippage(option.value)}
+              >
+                {option.value}%
+              </button>
+            ))}
+          </div>
           <label className={slippageError ? "slippage-input error" : "slippage-input"}>
+            <span className="slippage-caption">Custom</span>
             <input
               inputMode="decimal"
               autoComplete="off"
@@ -146,7 +169,7 @@ function SettingsDialog({
               aria-label="Custom slippage"
               aria-invalid={Boolean(slippageError)}
             />
-            <span>%</span>
+            <span className="slippage-unit">%</span>
           </label>
           <p>{slippageError ?? "Applied to the fair-market rate to calculate the onchain minimum."}</p>
         </fieldset>
@@ -358,6 +381,14 @@ export function IntentForm({
       };
     }
   }, [slippageInput]);
+  const previewXmr = useMemo(() => {
+    if (!parsedEth || !quote) return null;
+    try {
+      return calculatePreviewXmr(parsedEth, quote);
+    } catch {
+      return null;
+    }
+  }, [parsedEth, quote]);
   const minimumXmr = useMemo(() => {
     if (!parsedEth || !quote || slippage.basisPoints === null) return null;
     try {
@@ -368,6 +399,7 @@ export function IntentForm({
   }, [parsedEth, quote, slippage.basisPoints]);
   const formValid = Boolean(
     parsedEth &&
+      previewXmr &&
       minimumXmr &&
       slippage.basisPoints !== null &&
       recipientAddress &&
@@ -543,12 +575,14 @@ export function IntentForm({
           <span>You receive</span>
         </span>
         <span className="token-value-row">
-          <output aria-label="Minimum XMR received">
-            {minimumXmr !== null ? formatXmrAmount(minimumXmr) : quoteLoading ? "Loading…" : "0"}
+          <output aria-label="XMR received preview">
+            {previewXmr !== null ? formatXmrAmount(previewXmr) : quoteLoading ? "Loading…" : "0"}
           </output>
           <strong><MoneroIcon className="token-symbol" /> XMR</strong>
         </span>
-        <small className="minimum-received">Min received</small>
+        <small className="minimum-received">
+          Min received <output aria-label="Minimum XMR received">{minimumXmr !== null ? formatXmrAmount(minimumXmr) : "0"}</output> XMR
+        </small>
       </div>
 
       <div className={quoteError ? "quote-line error" : "quote-line"}>
@@ -602,6 +636,7 @@ export function IntentForm({
       {settingsOpen ? (
         <SettingsDialog
           slippageInput={slippageInput}
+          slippageBps={slippage.basisPoints}
           slippageError={slippage.error}
           settlementWindow={settlementWindow}
           difficultyMultiplier={difficultyMultiplier}
