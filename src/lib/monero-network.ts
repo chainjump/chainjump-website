@@ -50,7 +50,6 @@ async function observeNode(node: (typeof MONERO_NODES)[number]): Promise<MoneroN
   try {
     const response = await fetch(`${node.url}/get_info`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
       body: "{}",
       cache: "no-store",
       signal: controller.signal,
