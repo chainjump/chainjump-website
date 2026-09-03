@@ -17,6 +17,7 @@ import {
 import { publicClient } from "./ethereum";
 
 const LOG_BLOCK_RANGE = 10_000n;
+const blockTimestampCache = new Map<bigint, Promise<number>>();
 
 export type SwapStatus =
   | "auction"
@@ -79,16 +80,20 @@ async function addEventTimestamps(swaps: SwapHistory[]): Promise<void> {
   );
 
   const timestamps = new Map<bigint, number>();
-  const pendingBlocks = [...blocks];
-  for (let offset = 0; offset < pendingBlocks.length; offset += 6) {
-    const batch = pendingBlocks.slice(offset, offset + 6);
-    const loaded = await Promise.all(
-      batch.map(async (blockNumber) => ({
-        blockNumber,
-        block: await publicClient.getBlock({ blockNumber }),
-      })),
-    );
-    loaded.forEach(({ blockNumber, block }) => timestamps.set(blockNumber, Number(block.timestamp)));
+  for (const blockNumber of blocks) {
+    let request = blockTimestampCache.get(blockNumber);
+    if (!request) {
+      request = publicClient
+        .getBlock({ blockNumber })
+        .then((block) => Number(block.timestamp));
+      blockTimestampCache.set(blockNumber, request);
+    }
+    try {
+      timestamps.set(blockNumber, await request);
+    } catch (error) {
+      blockTimestampCache.delete(blockNumber);
+      throw error;
+    }
   }
 
   swaps.forEach((swap) =>
@@ -118,74 +123,88 @@ export async function loadSwapHistory(user: Address): Promise<SwapHistory[]> {
       }),
   );
 
-  const swaps: SwapHistory[] = [];
-  for (const creation of creationLogs) {
-    const { args } = creation;
-    const fromBlock = creation.blockNumber;
-    const [bidLogs, settledLogs, expiredLogs] = await Promise.all([
-      collectInChunks(fromBlock, latestBlock, (rangeStart, rangeEnd) =>
-        publicClient.getLogs({
-          address: CONTRACT_ADDRESS,
-          event: BEST_BID_CHANGED_EVENT,
-          args: { swapId: args.swapId },
-          fromBlock: rangeStart,
-          toBlock: rangeEnd,
-          strict: true,
-        }),
-      ),
-      collectInChunks(fromBlock, latestBlock, (rangeStart, rangeEnd) =>
-        publicClient.getLogs({
-          address: CONTRACT_ADDRESS,
-          event: SWAP_SETTLED_EVENT,
-          args: { swapId: args.swapId },
-          fromBlock: rangeStart,
-          toBlock: rangeEnd,
-          strict: true,
-        }),
-      ),
-      collectInChunks(fromBlock, latestBlock, (rangeStart, rangeEnd) =>
-        publicClient.getLogs({
-          address: CONTRACT_ADDRESS,
-          event: SWAP_EXPIRED_EVENT,
-          args: { swapId: args.swapId },
-          fromBlock: rangeStart,
-          toBlock: rangeEnd,
-          strict: true,
-        }),
-      ),
-    ]);
+  if (creationLogs.length === 0) return [];
+  const swapIds = [...new Set(creationLogs.map(({ args }) => args.swapId))];
+  const firstCreationBlock = creationLogs.reduce(
+    (earliest, log) => (log.blockNumber < earliest ? log.blockNumber : earliest),
+    creationLogs[0]?.blockNumber ?? CONTRACT_DEPLOYMENT_BLOCK,
+  );
+  const [bidLogs, settledLogs, expiredLogs] = await Promise.all([
+    collectInChunks(firstCreationBlock, latestBlock, (rangeStart, rangeEnd) =>
+      publicClient.getLogs({
+        address: CONTRACT_ADDRESS,
+        event: BEST_BID_CHANGED_EVENT,
+        args: { swapId: swapIds },
+        fromBlock: rangeStart,
+        toBlock: rangeEnd,
+        strict: true,
+      }),
+    ),
+    collectInChunks(firstCreationBlock, latestBlock, (rangeStart, rangeEnd) =>
+      publicClient.getLogs({
+        address: CONTRACT_ADDRESS,
+        event: SWAP_SETTLED_EVENT,
+        args: { swapId: swapIds },
+        fromBlock: rangeStart,
+        toBlock: rangeEnd,
+        strict: true,
+      }),
+    ),
+    collectInChunks(firstCreationBlock, latestBlock, (rangeStart, rangeEnd) =>
+      publicClient.getLogs({
+        address: CONTRACT_ADDRESS,
+        event: SWAP_EXPIRED_EVENT,
+        args: { swapId: swapIds },
+        fromBlock: rangeStart,
+        toBlock: rangeEnd,
+        strict: true,
+      }),
+    ),
+  ]);
 
-    const events: HistoryEvent[] = [
+  const eventsBySwap = new Map<Hex, HistoryEvent[]>();
+  creationLogs.forEach((creation) => {
+    eventsBySwap.set(creation.args.swapId, [
       {
         kind: "created",
         transactionHash: creation.transactionHash,
         blockNumber: creation.blockNumber,
         logIndex: creation.logIndex,
       },
-      ...bidLogs.map((log) => ({
-        kind: "bid" as const,
-        transactionHash: log.transactionHash,
-        blockNumber: log.blockNumber,
-        logIndex: log.logIndex,
-        solver: log.args.bestSolver,
-        xmrAmount: log.args.bidXmrAmount,
-      })),
-      ...settledLogs.map((log) => ({
-        kind: "settled" as const,
-        transactionHash: log.transactionHash,
-        blockNumber: log.blockNumber,
-        logIndex: log.logIndex,
-        paymentTxid: log.args.txid,
-      })),
-      ...expiredLogs.map((log) => ({
-        kind: "expired" as const,
-        transactionHash: log.transactionHash,
-        blockNumber: log.blockNumber,
-        logIndex: log.logIndex,
-      })),
-    ];
+    ]);
+  });
+  bidLogs.forEach((log) => {
+    eventsBySwap.get(log.args.swapId)?.push({
+      kind: "bid",
+      transactionHash: log.transactionHash,
+      blockNumber: log.blockNumber,
+      logIndex: log.logIndex,
+      solver: log.args.bestSolver,
+      xmrAmount: log.args.bidXmrAmount,
+    });
+  });
+  settledLogs.forEach((log) => {
+    eventsBySwap.get(log.args.swapId)?.push({
+      kind: "settled",
+      transactionHash: log.transactionHash,
+      blockNumber: log.blockNumber,
+      logIndex: log.logIndex,
+      paymentTxid: log.args.txid,
+    });
+  });
+  expiredLogs.forEach((log) => {
+    eventsBySwap.get(log.args.swapId)?.push({
+      kind: "expired",
+      transactionHash: log.transactionHash,
+      blockNumber: log.blockNumber,
+      logIndex: log.logIndex,
+    });
+  });
 
-    swaps.push({
+  const swaps = creationLogs.map((creation): SwapHistory => {
+    const { args } = creation;
+    const events = eventsBySwap.get(args.swapId) ?? [];
+    return {
       swapId: args.swapId,
       user: args.user,
       recipientAddress: hexToString(args.recipientAddress),
@@ -196,8 +215,8 @@ export async function loadSwapHistory(user: Address): Promise<SwapHistory[]> {
       auctionEndTimestamp: Number(args.auctionEndTimestamp),
       deadlineTimestamp: Number(args.deadlineTimestamp),
       events: events.sort(eventPosition),
-    });
-  }
+    };
+  });
 
   await addEventTimestamps(swaps);
   return swaps.sort((left, right) =>

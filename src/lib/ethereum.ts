@@ -19,9 +19,9 @@ import {
 } from "./contract";
 
 const RPC_URLS = [
-  "https://mainnet.gateway.tenderly.co",
   "https://eth.drpc.org",
   "https://rpc.mevblocker.io",
+  "https://mainnet.gateway.tenderly.co",
 ] as const;
 
 const attestationClients = RPC_URLS.map((url) =>
