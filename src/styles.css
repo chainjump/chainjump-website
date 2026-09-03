@@ -686,6 +686,15 @@ summary:focus-visible {
   color: var(--danger);
 }
 
+.settings-group > .slippage-warning {
+  padding: 9px 10px;
+  border: 1px solid #e8c97a;
+  border-radius: 9px;
+  background: #fff9e9;
+  color: #795600;
+  font-weight: 650;
+}
+
 .slippage-input input {
   min-width: 0;
   width: 90px;

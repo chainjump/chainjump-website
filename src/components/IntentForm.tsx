@@ -50,7 +50,6 @@ const DIFFICULTY_OPTIONS = [1, 2, EXPECTED_DEPLOYMENT.maximumDifficultyMultiplie
 
 interface ReviewSnapshot {
   recipientAddress: string;
-  addressKind: MoneroAddressKind;
   ethPrincipal: bigint;
   minimumXmrAmount: bigint;
   minimumPaymentHeight: bigint;
@@ -59,7 +58,6 @@ interface ReviewSnapshot {
   settlementWindowSeconds: number;
   slippageBps: number;
   networkObservedAt: number;
-  networkSourceCount: number;
   quote: KucoinQuote;
 }
 
@@ -100,8 +98,6 @@ function formatSlippage(basisPoints: number): string {
 
 function SettingsDialog({
   slippageInput,
-  slippageBps,
-  slippageError,
   settlementWindow,
   difficultyMultiplier,
   network,
@@ -114,8 +110,6 @@ function SettingsDialog({
   onClose,
 }: {
   slippageInput: string;
-  slippageBps: number | null;
-  slippageError: string | null;
   settlementWindow: number;
   difficultyMultiplier: number;
   network: MoneroNetworkObservation | null;
@@ -127,8 +121,30 @@ function SettingsDialog({
   onRefreshNetwork: () => void;
   onClose: () => void;
 }) {
+  const [draftSlippageInput, setDraftSlippageInput] = useState(slippageInput);
+  const draftSlippage = useMemo(() => {
+    try {
+      return { basisPoints: parseSlippageBps(draftSlippageInput), error: null };
+    } catch (error) {
+      return {
+        basisPoints: null,
+        error: error instanceof Error ? error.message : "Invalid slippage.",
+      };
+    }
+  }, [draftSlippageInput]);
+  const lowSlippage = draftSlippage.basisPoints !== null && draftSlippage.basisPoints < 150;
+
+  function closeSettings() {
+    if (draftSlippage.basisPoints !== null) onSlippage(draftSlippageInput);
+    onClose();
+  }
+
+  function resetInvalidSlippage() {
+    if (draftSlippage.basisPoints === null) setDraftSlippageInput(slippageInput);
+  }
+
   return (
-    <div className="dialog-backdrop" role="presentation" onMouseDown={onClose}>
+    <div className="dialog-backdrop" role="presentation" onMouseDown={closeSettings}>
       <section
         className="settings-dialog"
         role="dialog"
@@ -141,7 +157,7 @@ function SettingsDialog({
             <span className="eyebrow">Swap configuration</span>
             <h2 id="settings-title">Settings</h2>
           </div>
-          <button className="dialog-close" type="button" onClick={onClose} aria-label="Close settings">×</button>
+          <button className="dialog-close" type="button" onClick={closeSettings} aria-label="Close settings">×</button>
         </div>
 
         <fieldset className="settings-group">
@@ -151,27 +167,33 @@ function SettingsDialog({
               <button
                 key={option.value}
                 type="button"
-                aria-pressed={slippageBps === option.basisPoints}
-                className={slippageBps === option.basisPoints ? "active" : ""}
-                onClick={() => onSlippage(option.value)}
+                aria-pressed={draftSlippage.basisPoints === option.basisPoints}
+                className={draftSlippage.basisPoints === option.basisPoints ? "active" : ""}
+                onClick={() => setDraftSlippageInput(option.value)}
               >
                 {option.value}%
               </button>
             ))}
           </div>
-          <label className={slippageError ? "slippage-input error" : "slippage-input"}>
+          <label className={draftSlippage.error ? "slippage-input error" : "slippage-input"}>
             <span className="slippage-caption">Custom</span>
             <input
               inputMode="decimal"
               autoComplete="off"
-              value={slippageInput}
-              onChange={(event) => onSlippage(event.target.value)}
+              value={draftSlippageInput}
+              onChange={(event) => setDraftSlippageInput(event.target.value)}
+              onBlur={resetInvalidSlippage}
               aria-label="Custom slippage"
-              aria-invalid={Boolean(slippageError)}
+              aria-invalid={Boolean(draftSlippage.error)}
             />
             <span className="slippage-unit">%</span>
           </label>
-          <p>{slippageError ?? "Applied to the fair-market rate to calculate the onchain minimum."}</p>
+          <p>{draftSlippage.error ?? "Applied to the fair-market rate to calculate the onchain minimum."}</p>
+          {lowSlippage ? (
+            <p className="slippage-warning" role="alert">
+              Transactions may not complete if slippage is less than 1.5%.
+            </p>
+          ) : null}
         </fieldset>
 
         <fieldset className="settings-group">
@@ -227,7 +249,7 @@ function SettingsDialog({
           </p>
         </fieldset>
 
-        <button className="primary-button" type="button" onClick={onClose}>Done</button>
+        <button className="primary-button" type="button" onClick={closeSettings}>Done</button>
       </section>
     </div>
   );
@@ -239,9 +261,7 @@ function ReviewDialog({
   submitting,
   transactionHash,
   submitError,
-  heightApproved,
   risksApproved,
-  onHeightApproved,
   onRisksApproved,
   onClose,
   onSubmit,
@@ -251,9 +271,7 @@ function ReviewDialog({
   submitting: boolean;
   transactionHash: Hash | null;
   submitError: string | null;
-  heightApproved: boolean;
   risksApproved: boolean;
-  onHeightApproved: (checked: boolean) => void;
   onRisksApproved: (checked: boolean) => void;
   onClose: () => void;
   onSubmit: () => void;
@@ -269,8 +287,7 @@ function ReviewDialog({
       >
         <div className="dialog-heading">
           <div>
-            <span className="eyebrow">Final review</span>
-            <h2 id="review-title">Create this intent?</h2>
+            <h2 id="review-title">You're swapping</h2>
           </div>
           <button className="dialog-close" type="button" onClick={onClose} disabled={submitting} aria-label="Close review">×</button>
         </div>
@@ -289,16 +306,9 @@ function ReviewDialog({
 
         <dl className="review-details">
           <div><dt>Recipient</dt><dd title={snapshot.recipientAddress}>{snapshot.recipientAddress.slice(0, 12)}…{snapshot.recipientAddress.slice(-12)}</dd></div>
-          <div><dt>Terms</dt><dd>{snapshot.settlementWindowSeconds / 3_600}h · {snapshot.difficultyMultiplier}× RandomX</dd></div>
           <div><dt>Wallet</dt><dd>{account.slice(0, 8)}…{account.slice(-6)}</dd></div>
-          <div><dt>Address</dt><dd>{snapshot.addressKind === "subaddress" ? "Mainnet subaddress" : "Mainnet standard"}</dd></div>
         </dl>
 
-        <label className="approval-row">
-          <input type="checkbox" checked={heightApproved} onChange={(event) => onHeightApproved(event.target.checked)} disabled={submitting} />
-          <span className="custom-check"><CheckIcon /></span>
-          <span>I approve Monero payment height <strong>#{formatInteger(snapshot.minimumPaymentHeight)}</strong>, checked with {snapshot.networkSourceCount} independent nodes.</span>
-        </label>
         <label className="approval-row">
           <input type="checkbox" checked={risksApproved} onChange={(event) => onRisksApproved(event.target.checked)} disabled={submitting} />
           <span className="custom-check"><CheckIcon /></span>
@@ -313,7 +323,7 @@ function ReviewDialog({
           </p>
         ) : null}
 
-        <button className="primary-button review-submit" type="button" disabled={!heightApproved || !risksApproved || submitting} onClick={onSubmit}>
+        <button className="primary-button review-submit" type="button" disabled={!risksApproved || submitting} onClick={onSubmit}>
           {submitting ? (transactionHash ? "Confirming on Ethereum…" : "Confirm in wallet…") : `Create intent · ${formatEthAmount(snapshot.ethPrincipal, 18)} ETH`}
           {!submitting ? <ArrowRightIcon /> : <span className="button-spinner" />}
         </button>
@@ -351,7 +361,6 @@ export function IntentForm({
   const [reviewing, setReviewing] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [reviewSnapshot, setReviewSnapshot] = useState<ReviewSnapshot | null>(null);
-  const [heightApproved, setHeightApproved] = useState(false);
   const [risksApproved, setRisksApproved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [transactionHash, setTransactionHash] = useState<Hash | null>(null);
@@ -436,13 +445,11 @@ export function IntentForm({
         throw new Error("The connected account does not have enough ETH for this escrow.");
       }
       setRecipientAddress(validatedAddress.address);
-      setHeightApproved(false);
       setRisksApproved(false);
       setSubmitError(null);
       setTransactionHash(null);
       setReviewSnapshot({
         recipientAddress: validatedAddress.address,
-        addressKind: validatedAddress.kind,
         ethPrincipal,
         minimumXmrAmount,
         minimumPaymentHeight: freshNetwork.minimumPaymentHeight,
@@ -451,7 +458,6 @@ export function IntentForm({
         settlementWindowSeconds: settlementWindow,
         slippageBps: configuredSlippage,
         networkObservedAt: freshNetwork.observedAt,
-        networkSourceCount: freshNetwork.sources.length,
         quote: freshQuote,
       });
     } catch (error) {
@@ -519,7 +525,6 @@ export function IntentForm({
       setReviewSnapshot(null);
       setEthAmount("");
       setRecipientAddress("");
-      setHeightApproved(false);
       setRisksApproved(false);
       setTransactionHash(null);
       await onCreated(hash, swapId);
@@ -542,8 +547,7 @@ export function IntentForm({
     <section className="intent-card" aria-labelledby="intent-title">
       <div className="card-heading">
         <div>
-          <span className="eyebrow">ETH → XMR</span>
-          <h1 id="intent-title">Swap privately</h1>
+          <h1 id="intent-title">Swap</h1>
         </div>
         <button className="gear-button" type="button" onClick={() => setSettingsOpen(true)} aria-label="Swap settings">
           <GearIcon />
@@ -636,8 +640,6 @@ export function IntentForm({
       {settingsOpen ? (
         <SettingsDialog
           slippageInput={slippageInput}
-          slippageBps={slippage.basisPoints}
-          slippageError={slippage.error}
           settlementWindow={settlementWindow}
           difficultyMultiplier={difficultyMultiplier}
           network={network}
@@ -658,9 +660,7 @@ export function IntentForm({
           submitting={submitting}
           transactionHash={transactionHash}
           submitError={submitError}
-          heightApproved={heightApproved}
           risksApproved={risksApproved}
-          onHeightApproved={setHeightApproved}
           onRisksApproved={setRisksApproved}
           onClose={() => {
             if (!submitting) setReviewSnapshot(null);

@@ -47,7 +47,7 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
   await blockExternalRequests(page);
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "Swap privately" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Swap", exact: true })).toBeVisible();
   await expect(page.getByRole("navigation").getByRole("button", { name: "Swap" })).toBeVisible();
   await expect(page.getByRole("navigation").getByRole("button", { name: "History" })).toBeVisible();
   await expect(page.getByRole("navigation").getByRole("link", { name: /Docs/ })).toBeVisible();
@@ -64,6 +64,10 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
   for (const preset of ["0.5%", "1%", "1.5%", "2%"] as const) {
     await expect(page.getByRole("button", { name: preset })).toBeVisible();
   }
+  await page.getByRole("button", { name: "1%", exact: true }).click();
+  await expect(page.getByText("Transactions may not complete if slippage is less than 1.5%.")).toBeVisible();
+  await page.getByRole("button", { name: "1.5%", exact: true }).click();
+  await expect(page.getByText("Transactions may not complete if slippage is less than 1.5%.")).toHaveCount(0);
   await expect(page.getByText("Settlement time")).toBeVisible();
   await expect(page.getByRole("button", { name: "24 hours" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("RandomX difficulty")).toBeVisible();
@@ -90,7 +94,15 @@ test("calculates the minimum XMR from KuCoin prices and the selected slippage", 
   await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.9");
 
   await page.getByRole("button", { name: "Swap settings" }).click();
+  await page.getByLabel("Custom slippage").fill("60");
+  await expect(page.getByText("Slippage must be between 0% and 50%.")).toBeVisible();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.9");
+
+  await page.getByRole("button", { name: "Swap settings" }).click();
+  await expect(page.getByLabel("Custom slippage")).toHaveValue("2");
   await page.getByLabel("Custom slippage").fill(".5");
+  await expect(page.getByText("Transactions may not complete if slippage is less than 1.5%.")).toBeVisible();
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.975");
 });

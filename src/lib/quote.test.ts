@@ -91,6 +91,7 @@ describe("KuCoin market quotes", () => {
     expect(parseSlippageBps("2.25")).toBe(225);
     expect(parseSlippageBps("0")).toBe(0);
     expect(() => parseSlippageBps("1.234")).toThrow("two decimal");
+    expect(() => parseSlippageBps("60")).toThrow("between 0% and 50%");
     expect(() => parseSlippageBps("50.01")).toThrow("between 0% and 50%");
   });
 });
