@@ -119,13 +119,21 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
   const benefitPositions = await benefits.locator(".benefit").evaluateAll((items) =>
     items.map((item) => {
       const bounds = item.getBoundingClientRect();
-      return { x: Math.round(bounds.x), y: Math.round(bounds.y) };
+      const iconBounds = item.querySelector(".benefit-icon")?.getBoundingClientRect();
+      return {
+        x: Math.round(bounds.x),
+        y: Math.round(bounds.y),
+        iconCenterOffset: iconBounds
+          ? Math.round(Math.abs(iconBounds.x + iconBounds.width / 2 - (bounds.x + bounds.width / 2)))
+          : Number.POSITIVE_INFINITY,
+      };
     }),
   );
   expect(benefitPositions).toHaveLength(3);
   expect(new Set(benefitPositions.map(({ y }) => y)).size).toBe(1);
   expect(benefitPositions[0]?.x).toBeLessThan(benefitPositions[1]?.x ?? 0);
   expect(benefitPositions[1]?.x).toBeLessThan(benefitPositions[2]?.x ?? 0);
+  expect(benefitPositions.every(({ iconCenterOffset }) => iconCenterOffset <= 1)).toBe(true);
 
   await page.getByRole("navigation").getByRole("button", { name: "History" }).click();
   await expect(benefits).toHaveCount(0);

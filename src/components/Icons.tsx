@@ -119,11 +119,11 @@ export function ZeroPercentIcon(props: IconProps) {
     <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
       <text
         x="12"
-        y="15.3"
+        y="16.3"
         fill="currentColor"
         fontFamily="inherit"
-        fontSize="10"
-        fontWeight="850"
+        fontSize="13"
+        fontWeight="900"
         textAnchor="middle"
       >
         0%
