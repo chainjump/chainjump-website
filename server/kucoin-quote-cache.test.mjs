@@ -24,9 +24,17 @@ test("builds one cache record from two fresh KuCoin tickers", () => {
   });
 });
 
-test("rejects malformed and stale ticker data", () => {
-  assert.throws(() => parseTicker(ticker("not-a-price"), "ETH/USDT", NOW), /malformed/);
-  assert.throws(() => parseTicker(ticker("2500", NOW - 120_001), "ETH/USDT", NOW), /stale/);
+test("rejects malformed ticker data", () => {
+  assert.throws(() => parseTicker(ticker("not-a-price"), "ETH/USDT"), /malformed/);
+});
+
+test("accepts an old last-trade timestamp because cache freshness is independent", () => {
+  const lastTradeAt = NOW - 24 * 60 * 60 * 1_000;
+
+  assert.deepEqual(parseTicker(ticker("2500", lastTradeAt), "ETH/USDT"), {
+    price: "2500",
+    timestamp: lastTradeAt,
+  });
 });
 
 test("requeries before 30 seconds and connects to KuCoin over IPv4", () => {

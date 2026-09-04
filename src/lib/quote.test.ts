@@ -38,8 +38,9 @@ describe("KuCoin market quotes", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-09-03T15:00:00Z"));
     installWindowTimers();
+    const oldLastTrade = Date.parse("2026-09-02T15:00:00Z");
     const fetchMock = vi.fn(async () =>
-      new Response(JSON.stringify(cachedQuote()), { status: 200 }),
+      new Response(JSON.stringify(cachedQuote({ marketTimestamp: oldLastTrade })), { status: 200 }),
     );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -52,6 +53,7 @@ describe("KuCoin market quotes", () => {
     );
     expect(quote.ethUsdt).toBe(250_000_000_000n);
     expect(quote.xmrUsdt).toBe(50_000_000_000n);
+    expect(quote.marketTimestamp).toBe(oldLastTrade);
     expect(quoteIsFresh(quote)).toBe(true);
   });
 

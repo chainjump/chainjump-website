@@ -8,6 +8,7 @@ const BASIS_POINTS = 10_000n;
 const UINT64_MAX = (1n << 64n) - 1n;
 const QUOTE_TIMEOUT_MS = 12_000;
 const QUOTE_MAX_AGE_MS = 120_000;
+const MAXIMUM_FUTURE_SKEW_MS = 30_000;
 const PREVIEW_DISCOUNT_BPS = 100;
 
 export const KUCOIN_QUOTE_PATH = "/api/kucoin/quote";
@@ -56,10 +57,10 @@ export async function observeKucoinQuote(): Promise<KucoinQuote> {
     ) {
       throw new Error("KuCoin cached quote is malformed.");
     }
+    // A ticker's marketTimestamp is its last trade, not the response time. A
+    // quiet market is still usable when the server fetched the quote recently.
     if (
-      payload.marketTimestamp > now + 30_000 ||
-      payload.cachedAt > now + 30_000 ||
-      now - payload.marketTimestamp > QUOTE_MAX_AGE_MS ||
+      payload.cachedAt > now + MAXIMUM_FUTURE_SKEW_MS ||
       now - payload.cachedAt > QUOTE_MAX_AGE_MS
     ) {
       throw new Error("KuCoin cached quote is stale.");
@@ -82,7 +83,10 @@ export async function observeKucoinQuote(): Promise<KucoinQuote> {
 
 export function quoteIsFresh(quote: KucoinQuote): boolean {
   const now = Date.now();
-  return now - quote.observedAt <= QUOTE_MAX_AGE_MS && now - quote.marketTimestamp <= QUOTE_MAX_AGE_MS;
+  return (
+    quote.observedAt <= now + MAXIMUM_FUTURE_SKEW_MS &&
+    now - quote.observedAt <= QUOTE_MAX_AGE_MS
+  );
 }
 
 export function calculateMinimumXmr(

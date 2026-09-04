@@ -10,13 +10,11 @@ export const RETRY_INTERVAL_MS = 5_000;
 export const KUCOIN_REQUEST_FAMILY = 4;
 
 const REQUEST_TIMEOUT_MS = 8_000;
-const MAXIMUM_MARKET_AGE_MS = 120_000;
-const MAXIMUM_FUTURE_SKEW_MS = 30_000;
 const MAXIMUM_RESPONSE_BYTES = 64 * 1024;
 const DEFAULT_CACHE_PATH = "/var/cache/chainjump/kucoin-quote.json";
 const PRICE_PATTERN = /^(?:0|[1-9]\d*)(?:\.\d+)?$/;
 
-export function parseTicker(payload, symbol, now = Date.now()) {
+export function parseTicker(payload, symbol) {
   const price = payload?.data?.price;
   const timestamp = payload?.data?.time;
   const numericPrice = typeof price === "string" ? Number(price) : Number.NaN;
@@ -31,19 +29,18 @@ export function parseTicker(payload, symbol, now = Date.now()) {
   ) {
     throw new Error(`KuCoin ${symbol} ticker is malformed.`);
   }
-  if (timestamp > now + MAXIMUM_FUTURE_SKEW_MS || now - timestamp > MAXIMUM_MARKET_AGE_MS) {
-    throw new Error(`KuCoin ${symbol} ticker is stale.`);
-  }
   return { price, timestamp };
 }
 
 export function buildCachedQuote(ethPayload, xmrPayload, cachedAt = Date.now()) {
-  const eth = parseTicker(ethPayload, "ETH/USDT", cachedAt);
-  const xmr = parseTicker(xmrPayload, "XMR/USDT", cachedAt);
+  const eth = parseTicker(ethPayload, "ETH/USDT");
+  const xmr = parseTicker(xmrPayload, "XMR/USDT");
   return {
     source: "KuCoin",
     ethUsdt: eth.price,
     xmrUsdt: xmr.price,
+    // KuCoin reports the last trade time here, which may be old in a quiet market.
+    // Consumers use cachedAt, recorded after both responses arrive, for freshness.
     marketTimestamp: Math.min(eth.timestamp, xmr.timestamp),
     cachedAt,
   };
