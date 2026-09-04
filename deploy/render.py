@@ -69,6 +69,17 @@ def render_document(markdown: str) -> str:
       color: #d8ff55;
       font-size: 0.9rem;
     }}
+    .brand-mark svg {{
+      width: 1.25rem;
+      height: 1.25rem;
+    }}
+    .brand-mark path {{
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }}
     .docs-label {{
       color: #62675f;
       font-size: 0.72rem;
@@ -109,7 +120,7 @@ def render_document(markdown: str) -> str:
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="https://chainjump.org"><span class="brand-mark">↗</span>chainjump</a>
+    <a class="brand" href="https://chainjump.org"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M5.25 22.75 12.7 15.3M15.3 12.7l7.45-7.45M16.75 5.25h6v6"></path><path d="m10.55 13.15 4.3 4.3m-1.7-6.9 4.3 4.3"></path></svg></span>chainjump</a>
     <span class="docs-label">Documentation</span>
   </header>
   <main>
