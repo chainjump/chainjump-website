@@ -1072,13 +1072,13 @@ summary:focus-visible {
   min-height: 37px;
   padding: 0 12px;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .history-heading .icon-button svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 .history-empty,
@@ -1093,19 +1093,20 @@ summary:focus-visible {
 
 .history-empty h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: 20px;
 }
 
 .history-empty p {
   margin: 8px 0 18px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .history-loading {
   gap: 10px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .skeleton {
@@ -1130,7 +1131,7 @@ summary:focus-visible {
   justify-content: space-between;
   padding: 15px 0 12px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .filter-tabs {
@@ -1144,7 +1145,7 @@ summary:focus-visible {
   border-radius: 8px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 680;
   cursor: pointer;
 }
@@ -1183,7 +1184,7 @@ summary:focus-visible {
   display: inline-flex;
   gap: 5px;
   align-items: center;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -1195,8 +1196,8 @@ summary:focus-visible {
 }
 
 .status-badge > span {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: currentColor;
 }
@@ -1205,7 +1206,7 @@ summary:focus-visible {
 .status-badge.settled { background: #e8f2ec; color: #22734f; }
 .status-badge.refunded { background: #eff1ef; color: #68736d; }
 .status-timer { color: var(--muted); }
-.status-timer svg { width: 13px; height: 13px; }
+.status-timer svg { width: 15px; height: 15px; }
 
 .copy-id {
   padding: 0;
@@ -1215,7 +1216,7 @@ summary:focus-visible {
   cursor: pointer;
 }
 
-.copy-id svg { width: 13px; height: 13px; }
+.copy-id svg { width: 15px; height: 15px; }
 
 .swap-route {
   display: grid;
@@ -1226,9 +1227,9 @@ summary:focus-visible {
 }
 
 .swap-route > div:last-child { text-align: right; }
-.swap-route span { display: block; color: var(--muted); font-size: 10px; }
-.swap-route strong { display: block; margin-top: 3px; font-size: 18px; }
-.swap-route b { color: var(--muted); font-size: 10px; }
+.swap-route span { display: block; color: var(--muted); font-size: 13px; }
+.swap-route strong { display: block; margin-top: 3px; font-size: 22px; }
+.swap-route b { color: var(--muted); font-size: 13px; }
 
 .route-line {
   display: flex;
@@ -1257,7 +1258,7 @@ summary:focus-visible {
 .swap-meta span,
 .swap-meta strong {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .swap-meta span { margin-bottom: 3px; color: var(--muted); }
@@ -1274,13 +1275,13 @@ summary:focus-visible {
   background: #fff5e5;
 }
 
-.refund-callout p { margin: 0; font-size: 10px; line-height: 1.4; }
-.refund-callout button { min-width: 100px; min-height: 34px; border: 0; border-radius: 8px; background: var(--ink); color: white; font-size: 10px; font-weight: 700; cursor: pointer; }
+.refund-callout p { margin: 0; font-size: 14px; line-height: 1.45; }
+.refund-callout button { min-width: 112px; min-height: 38px; border: 0; border-radius: 8px; background: var(--ink); color: white; font-size: 13px; font-weight: 700; cursor: pointer; }
 
 .swap-details {
   margin-top: 11px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .swap-details summary { display: flex; justify-content: space-between; cursor: pointer; font-weight: 700; }
@@ -1299,10 +1300,10 @@ summary:focus-visible {
 
 .event-timeline li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; }
 .event-timeline li > div { display: grid; gap: 2px; }
-.event-timeline strong { color: var(--ink); font-size: 10px; }
-.event-timeline span { font-size: 9px; }
-.event-timeline a svg { width: 13px; height: 13px; }
-.event-marker { width: 7px; height: 7px; margin-top: 3px; border-radius: 50%; background: var(--accent); }
+.event-timeline strong { color: var(--ink); font-size: 13px; }
+.event-timeline span { font-size: 12px; }
+.event-timeline a svg { width: 16px; height: 16px; }
+.event-marker { width: 8px; height: 8px; margin-top: 4px; border-radius: 50%; background: var(--accent); }
 
 .docs-prompt {
   display: flex;

@@ -139,7 +139,7 @@ function SwapCard({
         </div>
         <div className="route-line" aria-hidden="true"><span /><i /><span /></div>
         <div>
-          <span>{winningBid ? "Best quote" : "Minimum quote"}</span>
+          <span>{winningBid ? "Best quote" : "Minimum received"}</span>
           <strong>{formatXmrAmount(displayXmr)} <b>XMR</b></strong>
         </div>
       </div>
@@ -152,7 +152,7 @@ function SwapCard({
 
       {status === "refundable" ? (
         <div className="refund-callout">
-          <p><strong>Your ETH can be recovered.</strong> Expiration returns the principal{winningBid ? " plus the solver bond" : ""} to the intent creator.</p>
+          <p><strong>Your intent was not filled.</strong> You can reclaim the ETH{winningBid ? " and solver bond" : ""}.</p>
           <button type="button" onClick={onExpire} disabled={expiring}>
             {expiring ? "Confirming…" : "Claim refund"}
             {expiring ? <span className="button-spinner dark" /> : null}
