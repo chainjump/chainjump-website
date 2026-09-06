@@ -18,6 +18,7 @@ interface HistoryProps {
   loading: boolean;
   error: string | null;
   nowSeconds: number;
+  chainTimestamp: number;
   expiringSwapId: Hex | null;
   onConnect: () => void;
   onRefresh: () => void;
@@ -95,24 +96,31 @@ function Timeline({ events }: { events: HistoryEvent[] }) {
 function SwapCard({
   swap,
   nowSeconds,
+  chainTimestamp,
   expiring,
   onExpire,
 }: {
   swap: SwapHistory;
   nowSeconds: number;
+  chainTimestamp: number;
   expiring: boolean;
   onExpire: () => void;
 }) {
-  const status = deriveSwapStatus(swap, nowSeconds);
+  const status = deriveSwapStatus(swap, chainTimestamp);
   const winningBid = currentWinningBid(swap);
   const displayXmr = winningBid?.xmrAmount ?? swap.minimumXmrAmount;
   const [copied, setCopied] = useState(false);
 
-  const timer = status === "auction"
-    ? `Auction closes in ${formatRemaining(swap.auctionEndTimestamp, nowSeconds)}`
-    : status === "settlement"
-      ? `Deadline in ${formatRemaining(swap.deadlineTimestamp, nowSeconds)}`
-      : null;
+  const awaitingUpdate =
+    (status === "auction" && nowSeconds >= swap.auctionEndTimestamp) ||
+    (status === "settlement" && nowSeconds >= swap.deadlineTimestamp);
+  const timer = awaitingUpdate
+    ? "Waiting for an Ethereum update"
+    : status === "auction"
+      ? `Auction closes in ${formatRemaining(swap.auctionEndTimestamp, nowSeconds)}`
+      : status === "settlement"
+        ? `Deadline in ${formatRemaining(swap.deadlineTimestamp, nowSeconds)}`
+        : null;
 
   async function copySwapId() {
     await navigator.clipboard.writeText(swap.swapId);
@@ -124,7 +132,7 @@ function SwapCard({
     <article className="swap-card">
       <header className="swap-card-header">
         <div>
-          <span className={`status-badge ${status}`}><span />{STATUS_LABELS[status]}</span>
+          <span className={`status-badge ${status}`}><span />{awaitingUpdate ? "Updating status…" : STATUS_LABELS[status]}</span>
           {timer ? <span className="status-timer"><ClockIcon />{timer}</span> : null}
         </div>
         <button className="copy-id" type="button" onClick={() => void copySwapId()} title="Copy swap ID">
@@ -178,6 +186,7 @@ export function History({
   loading,
   error,
   nowSeconds,
+  chainTimestamp,
   expiringSwapId,
   onConnect,
   onRefresh,
@@ -187,12 +196,12 @@ export function History({
   const [filter, setFilter] = useState<"all" | "active" | "complete">("all");
   const visibleSwaps = useMemo(
     () => swaps.filter((swap) => {
-      const status = deriveSwapStatus(swap, nowSeconds);
+      const status = deriveSwapStatus(swap, chainTimestamp);
       if (filter === "active") return ["auction", "settlement", "refundable"].includes(status);
       if (filter === "complete") return ["settled", "refunded"].includes(status);
       return true;
     }),
-    [filter, nowSeconds, swaps],
+    [filter, chainTimestamp, swaps],
   );
 
   return (
@@ -252,6 +261,7 @@ export function History({
                 key={swap.swapId}
                 swap={swap}
                 nowSeconds={nowSeconds}
+                chainTimestamp={chainTimestamp}
                 expiring={expiringSwapId === swap.swapId}
                 onExpire={() => onExpire(swap)}
               />

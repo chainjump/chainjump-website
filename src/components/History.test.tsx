@@ -28,7 +28,7 @@ const NO_BID_SWAP: SwapHistory = {
   }],
 };
 
-function renderHistory(swap: SwapHistory, nowSeconds: number): string {
+function renderHistory(swap: SwapHistory, nowSeconds: number, chainTimestamp = nowSeconds): string {
   return renderToStaticMarkup(
     <History
       account={ACCOUNT}
@@ -36,6 +36,7 @@ function renderHistory(swap: SwapHistory, nowSeconds: number): string {
       loading={false}
       error={null}
       nowSeconds={nowSeconds}
+      chainTimestamp={chainTimestamp}
       expiringSwapId={null}
       onConnect={() => undefined}
       onRefresh={() => undefined}
@@ -46,6 +47,15 @@ function renderHistory(swap: SwapHistory, nowSeconds: number): string {
 }
 
 describe("History", () => {
+  it("does not offer a no-bid refund when only the browser clock has passed auction end", () => {
+    const markup = renderHistory(NO_BID_SWAP, 200, 99);
+
+    expect(markup).toContain("Updating status…");
+    expect(markup).toContain("Waiting for an Ethereum update");
+    expect(markup).not.toContain("Your intent was not filled.");
+    expect(markup).not.toContain("Claim refund");
+  });
+
   it("uses clear no-bid refund and minimum-received language", () => {
     const markup = renderHistory(NO_BID_SWAP, 100);
 
@@ -76,5 +86,29 @@ describe("History", () => {
 
     expect(markup).toContain("Best quote");
     expect(markup).toContain("You can reclaim the ETH and solver bond.");
+
+    const staleMarkup = renderHistory(bidSwap, NO_BID_SWAP.deadlineTimestamp, 100);
+    expect(staleMarkup).toContain("Updating status…");
+    expect(staleMarkup).not.toContain("Claim refund");
+  });
+
+  it("shows completion when the refreshed snapshot includes settlement", () => {
+    const settled: SwapHistory = {
+      ...NO_BID_SWAP,
+      events: [
+        ...NO_BID_SWAP.events,
+        {
+          kind: "settled",
+          transactionHash: `0x${"55".repeat(32)}` as Hash,
+          blockNumber: 3n,
+          logIndex: 0,
+        },
+      ],
+    };
+    const markup = renderHistory(settled, 200, 150);
+
+    expect(markup).toContain("Completed");
+    expect(markup).not.toContain("Claim refund");
+    expect(markup).not.toContain("Updating status…");
   });
 });

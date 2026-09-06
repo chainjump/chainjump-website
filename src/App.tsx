@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Hash, Hex } from "viem";
 
 import { Brand } from "./components/Brand";
@@ -20,11 +20,13 @@ import {
   publicClient,
   readableWalletError,
 } from "./lib/ethereum";
-import { loadSwapHistory, type SwapHistory } from "./lib/history";
+import { loadSwapHistory, type SwapHistory, type SwapHistorySnapshot } from "./lib/history";
 import { observeMoneroNetwork, type MoneroNetworkObservation } from "./lib/monero-network";
 import { observeKucoinQuote, type KucoinQuote } from "./lib/quote";
+import { requireSwapExpired } from "./lib/receipts";
 
 type ActiveTab = "swap" | "history";
+const HISTORY_REFRESH_INTERVAL_MS = 12_000;
 
 interface Notice {
   tone: "success" | "pending" | "error";
@@ -47,7 +49,8 @@ export default function App() {
   const [quoteLoading, setQuoteLoading] = useState(true);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [balance, setBalance] = useState<bigint | null>(null);
-  const [swaps, setSwaps] = useState<SwapHistory[]>([]);
+  const [historySnapshot, setHistorySnapshot] = useState<SwapHistorySnapshot | null>(null);
+  const swaps = historySnapshot?.swaps ?? [];
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [expiringSwapId, setExpiringSwapId] = useState<Hex | null>(null);
@@ -121,37 +124,76 @@ export default function App() {
     return () => window.clearInterval(interval);
   }, [refreshQuote]);
 
-  const refreshHistory = useCallback(async () => {
-    if (!wallet.account || wallet.chainId !== 1) {
-      setSwaps([]);
-      setBalance(null);
+  const refreshHistory = useMemo(() => {
+    let inFlight: Promise<void> | null = null;
+    let cachedHistory: SwapHistorySnapshot | undefined;
+    async function readHistory() {
+      if (!wallet.account || wallet.chainId !== 1) {
+        setHistorySnapshot(null);
+        setBalance(null);
+        setHistoryError(null);
+        return;
+      }
+      setHistoryLoading(true);
       setHistoryError(null);
-      return;
+      try {
+        const [history, currentBalance] = await Promise.allSettled([
+          loadSwapHistory(wallet.account, cachedHistory),
+          publicClient.getBalance({ address: wallet.account }),
+        ]);
+        if (history.status === "rejected") throw history.reason;
+        cachedHistory = history.value;
+        if (currentBalance.status === "rejected") throw currentBalance.reason;
+        setHistorySnapshot(history.value);
+        setBalance(currentBalance.value);
+      } catch (error) {
+        setHistoryError(error instanceof Error ? error.message : "Ethereum history request failed.");
+      } finally {
+        setHistoryLoading(false);
+      }
     }
-    setHistoryLoading(true);
-    setHistoryError(null);
-    try {
-      const [history, currentBalance] = await Promise.all([
-        loadSwapHistory(wallet.account),
-        publicClient.getBalance({ address: wallet.account }),
-      ]);
-      setSwaps(history);
-      setBalance(currentBalance);
-    } catch (error) {
-      setHistoryError(error instanceof Error ? error.message : "Ethereum history request failed.");
-    } finally {
-      setHistoryLoading(false);
-    }
+
+    // Automatic, manual, and confirmation refreshes share the current read;
+    // slow RPC responses must not create overlapping polling requests.
+    return () => {
+      inFlight ??= readHistory().finally(() => { inFlight = null; });
+      return inFlight;
+    };
   }, [wallet.account, wallet.chainId]);
 
   useEffect(() => {
     if (!wallet.account || wallet.chainId !== 1) {
-      setSwaps([]);
+      setHistorySnapshot(null);
       setBalance(null);
       return;
     }
     void refreshHistory();
   }, [refreshHistory, wallet.account, wallet.chainId]);
+
+  useEffect(() => {
+    if (activeTab === "history" && wallet.account && wallet.chainId === 1) {
+      void refreshHistory();
+    }
+  }, [activeTab, refreshHistory, wallet.account, wallet.chainId]);
+
+  const hasActiveSwaps = swaps.some((swap) =>
+    !swap.events.some(({ kind }) => kind === "settled" || kind === "expired"),
+  );
+  useEffect(() => {
+    if (!wallet.account || wallet.chainId !== 1 || (!hasActiveSwaps && activeTab !== "history")) return;
+
+    const refreshVisibleHistory = () => {
+      if (document.visibilityState === "visible") void refreshHistory();
+    };
+    const interval = window.setInterval(refreshVisibleHistory, HISTORY_REFRESH_INTERVAL_MS);
+    document.addEventListener("visibilitychange", refreshVisibleHistory);
+    window.addEventListener("focus", refreshVisibleHistory);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshVisibleHistory);
+      window.removeEventListener("focus", refreshVisibleHistory);
+    };
+  }, [activeTab, hasActiveSwaps, refreshHistory, wallet.account, wallet.chainId]);
 
   useEffect(() => {
     if (!notice || notice.tone === "pending") return;
@@ -164,11 +206,11 @@ export default function App() {
     window.history.replaceState(null, "", tab === "history" ? "#history" : "#swap");
   }
 
-  async function handleCreated(hash: Hash, swapId: Hex | null) {
+  async function handleCreated(hash: Hash, swapId: Hex) {
     setNotice({
       tone: "success",
       title: "Intent created",
-      detail: swapId ? `Swap ${swapId.slice(0, 10)}… is open for bids.` : "Your intent is open for bids.",
+      detail: `Swap ${swapId.slice(0, 10)}… is open for bids.`,
       hash,
     });
     selectTab("history");
@@ -194,9 +236,24 @@ export default function App() {
       const client = browserWalletClient(wallet.provider, wallet.account);
       const hash = await client.writeContract(request);
       setNotice({ tone: "pending", title: "Refund submitted", detail: "Waiting for Ethereum confirmation.", hash });
-      const receipt = await publicClient.waitForTransactionReceipt({ hash, confirmations: 1, timeout: 180_000 });
-      if (receipt.status !== "success") throw new Error("The refund transaction reverted.");
-      setNotice({ tone: "success", title: "Escrow refunded", detail: "The contract returned the available ETH.", hash });
+      const receipt = await publicClient.waitForTransactionReceipt({
+        hash,
+        confirmations: 1,
+        timeout: 180_000,
+        onReplaced: ({ transactionReceipt }) => setNotice({
+          tone: "pending",
+          title: "Refund submitted",
+          detail: "Checking the confirmed transaction.",
+          hash: transactionReceipt.transactionHash,
+        }),
+      });
+      requireSwapExpired(receipt, swap.swapId);
+      setNotice({
+        tone: "success",
+        title: "Escrow refunded",
+        detail: "The contract returned the available ETH.",
+        hash: receipt.transactionHash,
+      });
       await refreshHistory();
     } catch (error) {
       setNotice({ tone: "error", title: "Refund not completed", detail: readableWalletError(error) });
@@ -227,7 +284,8 @@ export default function App() {
       <main className="app-main">
         <div className="main-content">
           <div className={activeTab === "history" ? "widget-frame history-frame" : "widget-frame"}>
-            {activeTab === "swap" ? (
+            {/* Keep pending intent state when navigating between tabs. */}
+            <div hidden={activeTab !== "swap"}>
               <IntentForm
                 account={wallet.account}
                 chainId={wallet.chainId}
@@ -247,20 +305,22 @@ export default function App() {
                 switchNetwork={wallet.switchToMainnet}
                 onCreated={handleCreated}
               />
-            ) : (
+            </div>
+            {activeTab === "history" ? (
               <History
                 account={wallet.account}
                 swaps={swaps}
                 loading={historyLoading}
                 error={historyError}
                 nowSeconds={nowSeconds}
+                chainTimestamp={historySnapshot?.blockTimestamp ?? 0}
                 expiringSwapId={expiringSwapId}
                 onConnect={() => void wallet.connect()}
                 onRefresh={() => void refreshHistory()}
                 onExpire={(swap) => void expireSwap(swap)}
                 onCreate={() => selectTab("swap")}
               />
-            )}
+            ) : null}
           </div>
 
           {activeTab === "swap" ? (

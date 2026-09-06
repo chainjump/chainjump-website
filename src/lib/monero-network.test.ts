@@ -60,4 +60,38 @@ describe("independent Monero network observation", () => {
 
     await expect(observeMoneroNetwork()).rejects.toThrow("at least 3 are required");
   });
+
+  it("rejects a difficulty outlier even when every node reports the same height", async () => {
+    installWindowTimers();
+    let requestIndex = 0;
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      const difficulty = requestIndex++ === 0 ? 1n << 100n : 500n;
+      return new Response(JSON.stringify(healthyInfo(200, difficulty)), { status: 200 });
+    }));
+
+    await expect(observeMoneroNetwork()).rejects.toThrow("disagree on difficulty");
+  });
+
+  it("allows the 10% tolerance boundary without accepting larger spreads", async () => {
+    installWindowTimers();
+    let requestIndex = 0;
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      const difficulty = requestIndex++ === 0 ? 550n : 500n;
+      return new Response(JSON.stringify(healthyInfo(200, difficulty)), { status: 200 });
+    }));
+
+    expect((await observeMoneroNetwork()).networkDifficulty).toBe(550n);
+  });
+
+  it.each([0n, 1n << 128n])("does not count invalid difficulty %s toward the quorum", async (difficulty) => {
+    installWindowTimers();
+    let requestIndex = 0;
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      return new Response(JSON.stringify(healthyInfo(200, requestIndex++ < 3 ? difficulty : 500n)), {
+        status: 200,
+      });
+    }));
+
+    await expect(observeMoneroNetwork()).rejects.toThrow("at least 3 are required");
+  });
 });

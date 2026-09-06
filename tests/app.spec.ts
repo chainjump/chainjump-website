@@ -76,6 +76,12 @@ async function mockEthereumForMaximumBalance(page: Page) {
         eth_estimateGas: "0x186a0",
         eth_gasPrice: "0x2540be400",
         eth_getBalance: "0xde0b6b3a7640000",
+        eth_getBlockByNumber: {
+          number: "0x18b18bc",
+          hash: `0x${"11".repeat(32)}`,
+          timestamp: toHex(Math.floor(Date.now() / 1_000)),
+          transactions: [],
+        },
         eth_getCode: "0x",
         eth_getLogs: [],
       };

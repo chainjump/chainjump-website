@@ -1,6 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  decodeEventLog,
   stringToHex,
   type Address,
   type Hash,
@@ -29,6 +28,8 @@ import {
   quoteIsFresh,
   type KucoinQuote,
 } from "../lib/quote";
+import { requireIntentCreated, type IntentTerms } from "../lib/receipts";
+import { trackTransaction, type TransactionTracker } from "../lib/transaction-tracker";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -52,15 +53,10 @@ const SLIPPAGE_OPTIONS = [
   { value: "2", basisPoints: 200 },
 ] as const;
 const DIFFICULTY_OPTIONS = [1, 2, EXPECTED_DEPLOYMENT.maximumDifficultyMultiplier] as const;
+const CONFIRMATION_UI_TIMEOUT_MS = 180_000;
 
-interface ReviewSnapshot {
-  recipientAddress: string;
-  ethPrincipal: bigint;
-  minimumXmrAmount: bigint;
-  minimumPaymentHeight: bigint;
-  randomxDifficulty: bigint;
+interface ReviewSnapshot extends IntentTerms {
   difficultyMultiplier: number;
-  settlementWindowSeconds: number;
   slippageBps: number;
   networkObservedAt: number;
   quote: KucoinQuote;
@@ -83,7 +79,7 @@ interface IntentFormProps {
   refreshQuote: () => Promise<KucoinQuote>;
   connectWallet: () => Promise<Address | null>;
   switchNetwork: () => Promise<boolean>;
-  onCreated: (hash: Hash, swapId: Hex | null) => Promise<void> | void;
+  onCreated: (hash: Hash, swapId: Hex) => Promise<void> | void;
 }
 
 function validationError(action: () => unknown): string | null {
@@ -315,7 +311,7 @@ function ReviewDialog({
         </dl>
 
         <label className="approval-row">
-          <input type="checkbox" checked={risksApproved} onChange={(event) => onRisksApproved(event.target.checked)} disabled={submitting} />
+          <input type="checkbox" checked={risksApproved} onChange={(event) => onRisksApproved(event.target.checked)} disabled={submitting || Boolean(transactionHash)} />
           <span className="custom-check"><CheckIcon /></span>
           <span>I understand the recipient address is public on Ethereum and Chainjump is experimental.</span>
         </label>
@@ -323,13 +319,19 @@ function ReviewDialog({
         {submitError ? <p className="form-message error" role="alert">{submitError}</p> : null}
         {transactionHash ? (
           <p className="form-message pending" role="status">
-            Transaction submitted. Waiting for confirmation…
+            {submitting
+              ? "Transaction submitted. Waiting for confirmation…"
+              : "Monitoring continues in the background. Check again to update its status."}
             <a href={`https://etherscan.io/tx/${transactionHash}`} target="_blank" rel="noreferrer">View transaction</a>
           </p>
         ) : null}
 
-        <button className="primary-button review-submit" type="button" disabled={!risksApproved || submitting} onClick={onSubmit}>
-          {submitting ? (transactionHash ? "Confirming on Ethereum…" : "Confirm in wallet…") : `Create intent · ${formatEthAmount(snapshot.ethPrincipal, 18)} ETH`}
+        <button className="primary-button review-submit" type="button" disabled={submitting || (!transactionHash && !risksApproved)} onClick={onSubmit}>
+          {submitting
+            ? (transactionHash ? "Confirming on Ethereum…" : "Confirm in wallet…")
+            : transactionHash
+              ? "Check again"
+              : `Create intent · ${formatEthAmount(snapshot.ethPrincipal, 18)} ETH`}
           {!submitting ? <ArrowRightIcon /> : <span className="button-spinner" />}
         </button>
       </section>
@@ -363,14 +365,29 @@ export function IntentForm({
   const [difficultyMultiplier, setDifficultyMultiplier] = useState(1);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [reviewing, setReviewing] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [reviewSnapshot, setReviewSnapshot] = useState<ReviewSnapshot | null>(null);
   const [risksApproved, setRisksApproved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const submissionInFlight = useRef(false);
+  const pendingTransaction = useRef<TransactionTracker | null>(null);
+  const confirmationTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const mounted = useRef(true);
   const [transactionHash, setTransactionHash] = useState<Hash | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [maximumLoading, setMaximumLoading] = useState(false);
   const [maximumError, setMaximumError] = useState<string | null>(null);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      pendingTransaction.current?.stop();
+      pendingTransaction.current = null;
+      clearTimeout(confirmationTimer.current);
+    };
+  }, []);
 
   const ethError = useMemo(
     () => (ethAmount ? validationError(() => parseEthAmount(ethAmount)) : null),
@@ -426,7 +443,12 @@ export function IntentForm({
   );
 
   async function openReview() {
+    if (reviewing || submissionInFlight.current) return;
     setReviewError(null);
+    if (reviewSnapshot) {
+      setReviewOpen(true);
+      return;
+    }
     if (!account) {
       await connectWallet();
       return;
@@ -453,8 +475,8 @@ export function IntentForm({
       setRecipientAddress(validatedAddress.address);
       setRisksApproved(false);
       setSubmitError(null);
-      setTransactionHash(null);
       setReviewSnapshot({
+        account,
         recipientAddress: validatedAddress.address,
         ethPrincipal,
         minimumXmrAmount,
@@ -466,6 +488,7 @@ export function IntentForm({
         networkObservedAt: freshNetwork.observedAt,
         quote: freshQuote,
       });
+      setReviewOpen(true);
     } catch (error) {
       setReviewError(error instanceof Error ? error.message : "Could not refresh live swap data.");
     } finally {
@@ -491,81 +514,121 @@ export function IntentForm({
     }
   }
 
-  async function submitIntent() {
-    if (!reviewSnapshot || !account || !provider) return;
-    setSubmitError(null);
-    if (
-      !moneroObservationIsFresh({
-        minimumPaymentHeight: reviewSnapshot.minimumPaymentHeight,
-        networkDifficulty: reviewSnapshot.randomxDifficulty / BigInt(reviewSnapshot.difficultyMultiplier),
-        observedAt: reviewSnapshot.networkObservedAt,
-        sources: [],
-        unavailableSources: [],
-      }) ||
-      !quoteIsFresh(reviewSnapshot.quote)
-    ) {
-      setReviewSnapshot(null);
-      setReviewError("The network data expired. Review again to approve current terms.");
-      return;
-    }
+  function finishConfirmationWait() {
+    clearTimeout(confirmationTimer.current);
+    submissionInFlight.current = false;
+    setSubmitting(false);
+  }
 
+  async function submitIntent() {
+    if (!reviewSnapshot || reviewing || submissionInFlight.current) return;
+    setSubmitError(null);
+    submissionInFlight.current = true;
     setSubmitting(true);
     try {
-      const arguments_ = [
-        stringToHex(reviewSnapshot.recipientAddress),
-        reviewSnapshot.minimumXmrAmount,
-        reviewSnapshot.minimumPaymentHeight,
-        reviewSnapshot.randomxDifficulty,
-        reviewSnapshot.settlementWindowSeconds,
-      ] as const;
-      const { request } = await publicClient.simulateContract({
-        account,
-        address: CONTRACT_ADDRESS,
-        abi: CHAINJUMP_ABI,
-        functionName: "createIntent",
-        args: arguments_,
-        value: reviewSnapshot.ethPrincipal,
-      });
-      const wallet = browserWalletClient(provider, account);
-      const hash = await wallet.writeContract(request);
-      setTransactionHash(hash);
-      const receipt = await publicClient.waitForTransactionReceipt({ hash, confirmations: 1, timeout: 180_000 });
-      if (receipt.status !== "success") throw new Error("The intent transaction reverted.");
-
-      let swapId: Hex | null = null;
-      for (const log of receipt.logs) {
-        if (log.address.toLowerCase() !== CONTRACT_ADDRESS.toLowerCase()) continue;
-        try {
-          const decoded = decodeEventLog({ abi: CHAINJUMP_ABI, data: log.data, topics: log.topics });
-          if (decoded.eventName === "IntentCreated") {
-            swapId = decoded.args.swapId;
-            break;
-          }
-        } catch {
-          // Ignore unrelated logs in the same receipt.
+      let tracker = pendingTransaction.current;
+      // A confirmation retry only reads the submitted transaction, even if its
+      // quote has expired or the wallet has since disconnected or changed.
+      if (!tracker) {
+        if (!risksApproved || !contractReady) {
+          finishConfirmationWait();
+          return;
         }
+        if (
+          !account ||
+          !provider ||
+          chainId !== 1 ||
+          account.toLowerCase() !== reviewSnapshot.account.toLowerCase()
+        ) {
+          throw new Error("Reconnect the reviewed wallet on Ethereum mainnet, or close this review and start again.");
+        }
+        if (
+          !moneroObservationIsFresh({
+            minimumPaymentHeight: reviewSnapshot.minimumPaymentHeight,
+            networkDifficulty: reviewSnapshot.randomxDifficulty / BigInt(reviewSnapshot.difficultyMultiplier),
+            observedAt: reviewSnapshot.networkObservedAt,
+            sources: [],
+            unavailableSources: [],
+          }) ||
+          !quoteIsFresh(reviewSnapshot.quote)
+        ) {
+          setReviewOpen(false);
+          setReviewSnapshot(null);
+          setReviewError("The network data expired. Review again to approve current terms.");
+          finishConfirmationWait();
+          return;
+        }
+
+        const arguments_ = [
+          stringToHex(reviewSnapshot.recipientAddress),
+          reviewSnapshot.minimumXmrAmount,
+          reviewSnapshot.minimumPaymentHeight,
+          reviewSnapshot.randomxDifficulty,
+          reviewSnapshot.settlementWindowSeconds,
+        ] as const;
+        const { request } = await publicClient.simulateContract({
+          account,
+          address: CONTRACT_ADDRESS,
+          abi: CHAINJUMP_ABI,
+          functionName: "createIntent",
+          args: arguments_,
+          value: reviewSnapshot.ethPrincipal,
+        });
+        const fromBlock = await publicClient.getBlockNumber({ cacheTime: 0 });
+        const wallet = browserWalletClient(provider, account);
+        const hash = await wallet.writeContract(request);
+        if (!mounted.current) return;
+        setTransactionHash(hash);
+        tracker = trackTransaction({ hash, account, fromBlock });
+        pendingTransaction.current = tracker;
+        const submittedTracker = tracker;
+        // Attach completion exactly once. "Check again" never adds a second
+        // success handler, starts another watcher, or requests a signature.
+        void tracker.receipt.then(async (receipt) => {
+          if (pendingTransaction.current !== submittedTracker) return;
+          pendingTransaction.current = null;
+          finishConfirmationWait();
+          setTransactionHash(null);
+          setRisksApproved(false);
+          try {
+            const swapId = requireIntentCreated(receipt, reviewSnapshot);
+            setSubmitError(null);
+            setReviewOpen(false);
+            setReviewSnapshot(null);
+            setEthAmount("");
+            setRecipientAddress("");
+            await onCreated(receipt.transactionHash, swapId);
+          } catch (error) {
+            setSubmitError(readableWalletError(error));
+            setReviewError(readableWalletError(error));
+          }
+        });
+      } else {
+        tracker.check();
       }
 
-      setReviewSnapshot(null);
-      setEthAmount("");
-      setRecipientAddress("");
-      setRisksApproved(false);
-      setTransactionHash(null);
-      await onCreated(hash, swapId);
+      confirmationTimer.current = setTimeout(() => {
+        finishConfirmationWait();
+        setSubmitError(
+          "Confirmation is taking longer than expected. Monitoring continues; Check again follows the same transaction without signing another one.",
+        );
+      }, CONFIRMATION_UI_TIMEOUT_MS);
     } catch (error) {
       setSubmitError(readableWalletError(error));
-    } finally {
-      setSubmitting(false);
+      setRisksApproved(false);
+      finishConfirmationWait();
     }
   }
 
-  const buttonLabel = !account
-    ? "Connect wallet"
-    : chainId !== 1
-      ? "Switch to Ethereum mainnet"
-      : reviewing
-        ? "Refreshing quote…"
-        : "Review swap";
+  const buttonLabel = transactionHash
+    ? "View pending intent"
+    : !account
+      ? "Connect wallet"
+      : chainId !== 1
+        ? "Switch to Ethereum mainnet"
+        : reviewing
+          ? "Refreshing quote…"
+          : "Review swap";
 
   return (
     <section className="intent-card" aria-labelledby="intent-title">
@@ -672,7 +735,7 @@ export function IntentForm({
       <button
         className="primary-button intent-submit"
         type="button"
-        disabled={(Boolean(account) && chainId === 1 && !formValid) || reviewing}
+        disabled={(!transactionHash && Boolean(account) && chainId === 1 && !formValid) || reviewing || submitting}
         onClick={() => void openReview()}
       >
         {buttonLabel}
@@ -695,17 +758,19 @@ export function IntentForm({
         />
       ) : null}
 
-      {reviewSnapshot && account ? (
+      {reviewOpen && reviewSnapshot ? (
         <ReviewDialog
           snapshot={reviewSnapshot}
-          account={account}
+          account={reviewSnapshot.account}
           submitting={submitting}
           transactionHash={transactionHash}
           submitError={submitError}
           risksApproved={risksApproved}
           onRisksApproved={setRisksApproved}
           onClose={() => {
-            if (!submitting) setReviewSnapshot(null);
+            if (submissionInFlight.current) return;
+            setReviewOpen(false);
+            if (!transactionHash) setReviewSnapshot(null);
           }}
           onSubmit={() => void submitIntent()}
         />

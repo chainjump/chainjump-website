@@ -19,6 +19,7 @@ if [[ ! -s "${content_file}" ]]; then
 fi
 
 bash -n "${repository_root}/deploy/deploy.sh"
+bash -n "${repository_root}/deploy/renewal-hooks/reload-nginx.sh"
 node --check "${repository_root}/server/kucoin-quote-cache.mjs"
 
 python3 -c 'import pathlib, sys; compile(pathlib.Path(sys.argv[1]).read_text(), sys.argv[1], "exec")' \

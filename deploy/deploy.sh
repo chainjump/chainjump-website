@@ -15,6 +15,9 @@ readonly kucoin_cache_file="/var/cache/chainjump/kucoin-quote.json"
 readonly acme_webroot="/var/lib/letsencrypt"
 readonly org_certificate="/etc/letsencrypt/live/chainjump.org/fullchain.pem"
 readonly st_certificate="/etc/letsencrypt/live/chainjump.st/fullchain.pem"
+readonly renewal_hook_directory="/etc/letsencrypt/renewal-hooks/deploy"
+readonly renewal_hook_source="${deploy_root}/deploy/renewal-hooks/reload-nginx.sh"
+readonly renewal_hook_target="${renewal_hook_directory}/chainjump-reload-nginx"
 
 staging_root=""
 
@@ -215,6 +218,10 @@ remove_legacy_config
 nginx -t
 systemctl enable --now nginx
 systemctl reload nginx
+# Directory hooks also apply to certificates obtained before this deployment;
+# certonly/webroot does not install Nginx's automatic renewal integration.
+install -d -o root -g root -m 0755 "${renewal_hook_directory}"
+install -o root -g root -m 0755 "${renewal_hook_source}" "${renewal_hook_target}"
 systemctl enable --now certbot.timer
 
 echo "Deployed the Chainjump app and documentation from ${source_root}."

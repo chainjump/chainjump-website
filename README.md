@@ -25,12 +25,34 @@ publishes one combined, read-only quote for all frontends.
   amount, a fresh minimum payment height, a RandomX threshold, and a settlement
   window.
 - The browser takes the highest next-block height and difficulty reported by at
-  least three independent synchronized Monero daemons.
+  least three independent synchronized Monero daemons. Difficulty must be positive
+  and fit the contract's `uint128`; creation pauses if healthy nodes differ by
+  more than three blocks or if the highest difficulty exceeds the lowest by more
+  than 10%. The difficulty tolerance is a frontend safety policy, not a consensus
+  rule.
 - The history view reconstructs each wallet's intents from `IntentCreated`,
   `BestBidChanged`, `SwapSettled`, and `SwapExpired` logs. No hosted indexer is
-  required.
+  required. While the page is visible, history refreshes every 12 seconds when
+  there are active swaps or History is open, and immediately when opening History
+  or returning to the page. An initial scan loads the wallet's history; subsequent
+  refreshes scan only new blocks plus a 12-block reorg overlap, replacing events in
+  that overlap rather than appending duplicates. Unchanged heads need no log scan.
+  A changed checkpoint hash triggers a full reload after a deeper reorg. The cursor
+  and cached history stay in memory for the connected-wallet session, and failed
+  scans do not advance them. Concurrent refreshes share one request. Refund status
+  uses the timestamp of the block covered by the event scan; a locally elapsed
+  countdown shows "Updating status…" until a chain update confirms the outcome.
 - Refundable intents expose the contract's `expire` transaction in the history
   view.
+- Intent confirmation monitoring continues after the UI's three-minute wait.
+  The read-only "Check again" action reuses the same monitor. Once observed, the
+  original sender/nonce and submission block bound are retained across RPC errors
+  to locate replacements mined in missed blocks. Success or cancellation is handled
+  once. This state survives in-page tab navigation, but not page reloads. If no RPC
+  ever exposes the original transaction's nonce, the app keeps it pending rather
+  than guessing which transaction replaced it.
+- Intent and refund success messages require matching contract events in the
+  confirmed receipt, including when a wallet replaces or cancels a transaction.
 - At startup, the application verifies Ethereum chain ID, deployed bytecode,
   and fixed contract parameters before enabling intent creation.
 
@@ -50,6 +72,8 @@ chain membership. The interface states this boundary before a user can sign.
   rendered document on the docs hostname.
 - `deploy/systemd/chainjump-kucoin-cache.service` keeps the market cache warm and
   forces its outbound KuCoin connections over IPv4.
+- `deploy/renewal-hooks/reload-nginx.sh` checks and reloads Nginx after Certbot
+  successfully renews either Chainjump certificate.
 - `deploy/deploy.sh` builds, stages, installs, validates, and reloads the live
   deployment under `/srv/chainjump-website`.
 
@@ -88,7 +112,10 @@ sudo ./deploy/deploy.sh
 The script installs an exact staged copy under `/srv/chainjump-website`, installs
 and verifies the KuCoin cache service, tests the Nginx configuration, and reloads
 Nginx. `LETSENCRYPT_EMAIL` is required only when an apex or `.st` certificate does
-not exist yet.
+not exist yet. Deployment also installs an executable Certbot deploy hook at
+`/etc/letsencrypt/renewal-hooks/deploy/chainjump-reload-nginx` before enabling
+`certbot.timer`, so renewed certificates are loaded by Nginx. This hook covers
+existing certificates too and does not reload Nginx for unrelated certificates.
 
 For the docs hostname, create an `A`/`AAAA` record (or a `CNAME` to
 `chainjump.org`) that reaches the same origin. On the next deployment, the
