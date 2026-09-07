@@ -21,6 +21,9 @@ fi
 bash -n "${repository_root}/deploy/deploy.sh"
 bash -n "${repository_root}/deploy/renewal-hooks/reload-nginx.sh"
 node --check "${repository_root}/server/kucoin-quote-cache.mjs"
+for script in api event-index protocol rpc; do
+    node --check "${repository_root}/server/${script}.mjs"
+done
 
 python3 -c 'import pathlib, sys; compile(pathlib.Path(sys.argv[1]).read_text(), sys.argv[1], "exec")' \
     "${repository_root}/deploy/render.py"
@@ -75,5 +78,14 @@ grep -Fq 'ExecStart=/usr/bin/node /srv/chainjump-website/server/kucoin-quote-cac
     "${repository_root}/deploy/systemd/chainjump-kucoin-cache.service"
 grep -Fq 'RestrictAddressFamilies=AF_INET AF_UNIX' \
     "${repository_root}/deploy/systemd/chainjump-kucoin-cache.service"
+
+for route in /api/history /api/rpc; do
+    grep -Fq "location = ${route} {" "${repository_root}/deploy/nginx/chainjump.conf"
+done
+grep -Fq 'proxy_cache off;' "${repository_root}/deploy/nginx/chainjump.conf"
+grep -Fq 'proxy_set_header X-Chainjump-Client-IP $remote_addr;' "${repository_root}/deploy/nginx/chainjump.conf"
+grep -Fq 'EnvironmentFile=/etc/chainjump-website/rpc.env' "${repository_root}/deploy/systemd/chainjump-api.service"
+grep -Fq 'StateDirectory=chainjump-api' "${repository_root}/deploy/systemd/chainjump-api.service"
+grep -Fq 'DynamicUser=true' "${repository_root}/deploy/systemd/chainjump-api.service"
 
 echo "Repository validation passed."

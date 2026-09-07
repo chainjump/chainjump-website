@@ -20,6 +20,10 @@ interface HistoryProps {
   nowSeconds: number;
   chainTimestamp: number;
   expiringSwapId: Hex | null;
+  pendingRefundIds?: Hex[];
+  indexedBlock?: bigint;
+  indexedAt?: number;
+  indexStale?: boolean;
   onConnect: () => void;
   onRefresh: () => void;
   onExpire: (swap: SwapHistory) => void;
@@ -98,12 +102,14 @@ function SwapCard({
   nowSeconds,
   chainTimestamp,
   expiring,
+  stale,
   onExpire,
 }: {
   swap: SwapHistory;
   nowSeconds: number;
   chainTimestamp: number;
   expiring: boolean;
+  stale: boolean;
   onExpire: () => void;
 }) {
   const status = deriveSwapStatus(swap, chainTimestamp);
@@ -161,8 +167,8 @@ function SwapCard({
       {status === "refundable" ? (
         <div className="refund-callout">
           <p><strong>Your intent was not filled.</strong> You can reclaim the ETH{winningBid ? " and solver bond" : ""}.</p>
-          <button type="button" onClick={onExpire} disabled={expiring}>
-            {expiring ? "Confirming…" : "Claim refund"}
+          <button type="button" onClick={onExpire} disabled={expiring || stale}>
+            {expiring ? "Confirming…" : stale ? "Waiting for index update…" : "Claim refund"}
             {expiring ? <span className="button-spinner dark" /> : null}
           </button>
         </div>
@@ -188,6 +194,10 @@ export function History({
   nowSeconds,
   chainTimestamp,
   expiringSwapId,
+  pendingRefundIds = [],
+  indexedBlock,
+  indexedAt,
+  indexStale = false,
   onConnect,
   onRefresh,
   onExpire,
@@ -218,10 +228,18 @@ export function History({
         ) : null}
       </div>
 
+      {account && indexedBlock !== undefined ? (
+        <p className={`index-status${indexStale ? " stale" : ""}`} role="status">
+          {indexStale ? "History index is catching up. Status may be outdated." : "History synchronized"}
+          {` · block ${formatInteger(indexedBlock)}`}
+          {indexedAt ? ` · checked ${Math.max(0, Math.floor(nowSeconds - indexedAt / 1000))}s ago` : ""}
+        </p>
+      ) : null}
+
       {!account ? (
         <div className="history-empty">
           <h3>Connect to see your history</h3>
-          <p>Your swaps are read directly from Ethereum.</p>
+          <p>Your swaps are read from the indexed Ethereum contract history.</p>
           <button className="secondary-button" type="button" onClick={onConnect}>Connect wallet</button>
         </div>
       ) : loading && swaps.length === 0 ? (
@@ -229,7 +247,7 @@ export function History({
           <div className="skeleton skeleton-wide" />
           <div className="skeleton" />
           <div className="skeleton skeleton-short" />
-          <span>Scanning Chainjump events…</span>
+          <span>Loading indexed Chainjump history…</span>
         </div>
       ) : error ? (
         <div className="history-empty">
@@ -262,7 +280,8 @@ export function History({
                 swap={swap}
                 nowSeconds={nowSeconds}
                 chainTimestamp={chainTimestamp}
-                expiring={expiringSwapId === swap.swapId}
+                expiring={expiringSwapId === swap.swapId || pendingRefundIds.includes(swap.swapId)}
+                stale={indexStale}
                 onExpire={() => onExpire(swap)}
               />
             ))}

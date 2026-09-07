@@ -1,0 +1,35 @@
+[Unit]
+Description=Chainjump event index and restricted Ethereum read API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=true
+StateDirectory=chainjump-api
+StateDirectoryMode=0700
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=CHAINJUMP_INDEX_PATH=/var/lib/chainjump-api/history.sqlite
+EnvironmentFile=/etc/chainjump-website/rpc.env
+ExecStart=/usr/bin/env node /srv/chainjump-website/server/api.mjs
+Restart=always
+RestartSec=10s
+TimeoutStopSec=45s
+UMask=0077
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryMax=512M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

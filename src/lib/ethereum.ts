@@ -2,13 +2,13 @@ import {
   createPublicClient,
   createWalletClient,
   custom,
-  fallback,
   getAddress,
   http,
   keccak256,
   stringToHex,
   type Address,
   type EIP1193Provider,
+  type Transport,
 } from "viem";
 import { mainnet } from "viem/chains";
 
@@ -31,18 +31,35 @@ const BASIS_POINTS = 10_000n;
 const attestationClients = RPC_URLS.map((url) =>
   createPublicClient({
     chain: mainnet,
-    batch: { multicall: true },
+    cacheTime: 0,
     transport: http(url, { retryCount: 1, timeout: 12_000 }),
   }),
 );
 
+export const liveRpcTransport: Transport = (options) => {
+  const origin = typeof window === "undefined" ? "http://localhost" : window.location.origin;
+  const transport = http(new URL("/api/rpc", origin).href, {
+    batch: false,
+    retryCount: 0,
+    timeout: 30_000,
+    fetchOptions: { cache: "no-store" },
+  })(options);
+  return {
+    ...transport,
+    // Some viem actions opt into in-flight deduplication themselves. Override
+    // that option at the transport boundary as well as disabling value caches.
+    request: ((args, requestOptions) => transport.request(args, {
+      ...requestOptions, dedupe: false,
+    })) as typeof transport.request,
+  };
+};
+
 export const publicClient = createPublicClient({
   chain: mainnet,
-  batch: { multicall: true },
-  transport: fallback(
-    RPC_URLS.map((url) => http(url, { retryCount: 1, timeout: 12_000 })),
-    { rank: false, retryCount: 0 },
-  ),
+  ccipRead: false,
+  cacheTime: 0,
+  batch: { multicall: false },
+  transport: liveRpcTransport,
 });
 
 export function maximumIntentValue(

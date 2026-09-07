@@ -1,349 +1,89 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { stringToHex, toHex, type Hash } from "viem";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { toHex } from "viem";
+import { CONTRACT_ADDRESS, CONTRACT_DEPLOYMENT_BLOCK } from "./contract";
+import { deriveSwapStatus, loadSwapHistory, parseHistoryPage, type SwapHistory } from "./history";
 
-import { CONTRACT_DEPLOYMENT_BLOCK } from "./contract";
-import { deriveSwapStatus, loadSwapHistory, type SwapHistory, type SwapHistorySnapshot } from "./history";
-
-const rpc = vi.hoisted(() => ({ getBlock: vi.fn(), getLogs: vi.fn() }));
-vi.mock("./ethereum", () => ({ publicClient: rpc }));
-
-beforeEach(() => vi.resetAllMocks());
-
+const USER = "0x1111111111111111111111111111111111111111";
+const HASH = toHex(1n, { size: 32 });
 const BASE_SWAP: SwapHistory = {
-  swapId: `0x${"11".repeat(32)}`,
-  user: "0x1111111111111111111111111111111111111111",
-  recipientAddress: "4".repeat(95),
-  ethPrincipal: 1n,
-  minimumXmrAmount: 1n,
-  minimumPaymentHeight: 1n,
-  randomxDifficulty: 1n,
-  auctionEndTimestamp: 100,
-  deadlineTimestamp: 200,
-  events: [
-    {
-      kind: "created",
-      transactionHash: `0x${"22".repeat(32)}`,
-      blockNumber: 1n,
-      logIndex: 0,
-    },
-  ],
+  swapId: HASH, user: USER, recipientAddress: "4".repeat(95), ethPrincipal: 1n, minimumXmrAmount: 1n,
+  minimumPaymentHeight: 1n, randomxDifficulty: 1n, auctionEndTimestamp: 100, deadlineTimestamp: 3700,
+  events: [{ kind: "created", transactionHash: HASH, blockNumber: CONTRACT_DEPLOYMENT_BLOCK, logIndex: 0, timestamp: 39 }],
 };
-
-const CACHED_HEAD = CONTRACT_DEPLOYMENT_BLOCK + 40n;
-const NEW_SWAP_ID = toHex(2n, { size: 32 });
-
-function header(blockNumber: bigint) {
-  return { number: blockNumber, hash: toHex(blockNumber, { size: 32 }), timestamp: blockNumber * 12n };
+function page(swaps = [BASE_SWAP]) {
+  return JSON.parse(JSON.stringify({ chainId: 1, contract: CONTRACT_ADDRESS, deploymentBlock: CONTRACT_DEPLOYMENT_BLOCK,
+    user: USER, blockNumber: CONTRACT_DEPLOYMENT_BLOCK + 5n, blockHash: HASH, blockTimestamp: 99,
+    finalizedBlockNumber: CONTRACT_DEPLOYMENT_BLOCK, indexedAt: Date.now(), stale: false, swaps, nextCursor: null },
+  (_, value) => typeof value === "bigint" ? value.toString() : value));
 }
-
-function mockBlocks(head: bigint, changedHashes = new Map<bigint, Hash>()) {
-  rpc.getBlock.mockImplementation(async ({ blockNumber = head }: { blockNumber?: bigint }) => ({
-    ...header(blockNumber),
-    hash: changedHashes.get(blockNumber) ?? header(blockNumber).hash,
-  }));
-}
-
-function knownSwap(createdAt = CONTRACT_DEPLOYMENT_BLOCK + 1n, swapId = BASE_SWAP.swapId): SwapHistory {
-  return {
-    ...BASE_SWAP,
-    swapId,
-    events: [{
-      kind: "created",
-      transactionHash: toHex(createdAt, { size: 32 }),
-      blockNumber: createdAt,
-      logIndex: 0,
-      timestamp: 39,
-    }],
-  };
-}
-
-function cachedSnapshot(swaps = [knownSwap()]): SwapHistorySnapshot {
-  return {
-    user: BASE_SWAP.user,
-    swaps,
-    blockNumber: CACHED_HEAD,
-    blockHash: header(CACHED_HEAD).hash,
-    blockTimestamp: Number(header(CACHED_HEAD).timestamp),
-    checkpointBlockNumber: CACHED_HEAD - 12n,
-    checkpointBlockHash: header(CACHED_HEAD - 12n).hash,
-  };
-}
-
-interface FixtureLog {
-  args: Record<string, unknown>;
-  transactionHash: Hash;
-  blockNumber: bigint;
-  logIndex: number;
-}
-
-function creationLog(blockNumber: bigint, swapId = BASE_SWAP.swapId): FixtureLog {
-  return {
-    args: {
-      swapId,
-      user: BASE_SWAP.user,
-      recipientAddress: stringToHex(BASE_SWAP.recipientAddress),
-      ethPrincipal: BASE_SWAP.ethPrincipal,
-      minXmrAmount: BASE_SWAP.minimumXmrAmount,
-      minPaymentHeight: BASE_SWAP.minimumPaymentHeight,
-      randomxDifficulty: BASE_SWAP.randomxDifficulty,
-      auctionEndTimestamp: BigInt(BASE_SWAP.auctionEndTimestamp),
-      deadlineTimestamp: BigInt(BASE_SWAP.deadlineTimestamp),
-    },
-    transactionHash: toHex(blockNumber, { size: 32 }),
-    blockNumber,
-    logIndex: 0,
-  };
-}
-
-function mockLogs(events: Record<string, FixtureLog[]> = {}) {
-  rpc.getLogs.mockImplementation(async (request: {
-    event: { name: string };
-    fromBlock: bigint;
-    toBlock: bigint;
-  }) => (events[request.event.name] ?? []).filter(
-    (log) => log.blockNumber >= request.fromBlock && log.blockNumber <= request.toBlock,
-  ));
-}
+const fetchMock = vi.fn();
+beforeEach(() => { vi.resetAllMocks(); vi.stubGlobal("fetch", fetchMock); });
+afterEach(() => vi.unstubAllGlobals());
 
 describe("swap lifecycle derivation", () => {
-  it("derives auction and no-bid refund states", () => {
+  it("uses chain timestamps for auction and no-bid refunds", () => {
     expect(deriveSwapStatus(BASE_SWAP, 99)).toBe("auction");
     expect(deriveSwapStatus(BASE_SWAP, 100)).toBe("refundable");
   });
-
   it("derives winning settlement and deadline refund states", () => {
-    const bidSwap: SwapHistory = {
-      ...BASE_SWAP,
-      events: [
-        ...BASE_SWAP.events,
-        {
-          kind: "bid",
-          transactionHash: `0x${"33".repeat(32)}`,
-          blockNumber: 2n,
-          logIndex: 0,
-        },
-      ],
-    };
-    expect(deriveSwapStatus(bidSwap, 100)).toBe("settlement");
-    expect(deriveSwapStatus(bidSwap, 200)).toBe("refundable");
+    const swap: SwapHistory = { ...BASE_SWAP, events: [...BASE_SWAP.events, { kind: "bid", transactionHash: HASH, blockNumber: CONTRACT_DEPLOYMENT_BLOCK + 1n, logIndex: 0 }] };
+    expect(deriveSwapStatus(swap, 100)).toBe("settlement");
+    expect(deriveSwapStatus(swap, 3700)).toBe("refundable");
   });
-
-  it("prioritizes terminal events", () => {
-    const settled: SwapHistory = {
-      ...BASE_SWAP,
-      events: [
-        ...BASE_SWAP.events,
-        {
-          kind: "settled",
-          transactionHash: `0x${"44".repeat(32)}`,
-          blockNumber: 3n,
-          logIndex: 0,
-        },
-      ],
-    };
-    expect(deriveSwapStatus(settled, 1_000)).toBe("settled");
+  it.each(["settled", "expired"] as const)("prioritizes %s events", (kind) => {
+    const swap: SwapHistory = { ...BASE_SWAP, events: [...BASE_SWAP.events, { kind, transactionHash: HASH, blockNumber: CONTRACT_DEPLOYMENT_BLOCK + 1n, logIndex: 0 }] };
+    expect(deriveSwapStatus(swap, 10000)).toBe(kind === "settled" ? "settled" : "refunded");
   });
 });
 
-describe("history snapshot", () => {
-  it("pairs creation events with the timestamp of their scan's upper block bound", async () => {
-    const blockNumber = CONTRACT_DEPLOYMENT_BLOCK + 5n;
-    rpc.getBlock.mockImplementation(async ({ blockNumber: requested = blockNumber }: { blockNumber?: bigint }) => ({
-      ...header(requested),
-      timestamp: requested === blockNumber ? 99n : header(requested).timestamp,
-    }));
-    mockLogs({ IntentCreated: [creationLog(CONTRACT_DEPLOYMENT_BLOCK)] });
-
-    const snapshot = await loadSwapHistory(BASE_SWAP.user);
-
-    expect(snapshot.blockNumber).toBe(blockNumber);
-    expect(snapshot.blockTimestamp).toBe(99);
-    expect(snapshot.swaps).toHaveLength(1);
-    expect(rpc.getBlock.mock.calls.filter(([request]) => request.blockTag === "latest")).toHaveLength(1);
-    for (const [request] of rpc.getLogs.mock.calls) expect(request.toBlock).toBe(blockNumber);
-    expect(deriveSwapStatus(snapshot.swaps[0]!, snapshot.blockTimestamp)).toBe("auction");
+describe("indexed history", () => {
+  it("reads the same-origin index and retains snapshot freshness and bigint amounts", async () => {
+    fetchMock.mockResolvedValue(Response.json(page()));
+    const result = await loadSwapHistory(USER);
+    expect(result.swaps).toEqual([BASE_SWAP]);
+    expect(result.blockTimestamp).toBe(99);
+    expect(result.stale).toBe(false);
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining(`/api/history?user=${USER}`), expect.objectContaining({ cache: "no-store" }));
   });
-
-  it("returns the observation block even when the wallet has no intents", async () => {
-    mockBlocks(CONTRACT_DEPLOYMENT_BLOCK);
-    mockLogs();
-
-    await expect(loadSwapHistory(BASE_SWAP.user)).resolves.toMatchObject({
-      user: BASE_SWAP.user,
-      swaps: [],
-      blockNumber: CONTRACT_DEPLOYMENT_BLOCK,
-      blockHash: header(CONTRACT_DEPLOYMENT_BLOCK).hash,
-    });
+  it("supports wallets with no events without a public RPC scan", async () => {
+    fetchMock.mockResolvedValue(Response.json(page([])));
+    await expect(loadSwapHistory(USER)).resolves.toMatchObject({ swaps: [] });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
-});
-
-describe("incremental history", () => {
-  it("discovers new intents and deduplicates replayed lifecycle events within the overlap", async () => {
-    const previous = cachedSnapshot();
-    const bidBlock = CACHED_HEAD - 2n;
-    previous.swaps[0]!.events.push({
-      kind: "bid",
-      blockNumber: bidBlock,
-      transactionHash: toHex(bidBlock, { size: 32 }),
-      logIndex: 1,
-      timestamp: 1,
-      xmrAmount: 2n,
-    });
-    const before = structuredClone(previous);
-    const bid: FixtureLog = {
-      args: { swapId: BASE_SWAP.swapId, bestSolver: BASE_SWAP.user, bidXmrAmount: 3n },
-      blockNumber: bidBlock,
-      transactionHash: toHex(bidBlock, { size: 32 }),
-      logIndex: 1,
-    };
-    mockBlocks(CACHED_HEAD + 1n);
-    mockLogs({
-      IntentCreated: [creationLog(CACHED_HEAD + 1n, NEW_SWAP_ID)],
-      BestBidChanged: [bid, bid],
-    });
-
-    const snapshot = await loadSwapHistory(BASE_SWAP.user, previous);
-
-    expect(snapshot.swaps).toHaveLength(2);
-    expect(snapshot.swaps.some(({ swapId }) => swapId === NEW_SWAP_ID)).toBe(true);
-    const bids = snapshot.swaps.find(({ swapId }) => swapId === BASE_SWAP.swapId)!.events
-      .filter(({ kind }) => kind === "bid");
-    expect(bids).toHaveLength(1);
-    expect(bids[0]?.xmrAmount).toBe(3n);
-    expect(bids[0]?.timestamp).toBe(Number(header(bidBlock).timestamp));
-    for (const [request] of rpc.getLogs.mock.calls) {
-      expect(request.fromBlock).toBe(CACHED_HEAD - 11n);
-      expect(request.toBlock).toBe(CACHED_HEAD + 1n);
-    }
-    expect(previous).toEqual(before);
-
-    mockBlocks(CACHED_HEAD + 2n);
-    const next = await loadSwapHistory(BASE_SWAP.user, snapshot);
-    expect(next.swaps).toHaveLength(2);
-    expect(next.swaps.find(({ swapId }) => swapId === BASE_SWAP.swapId)!.events).toHaveLength(2);
+  it("loads multiple pages at one coherent head", async () => {
+    const first = { ...page(), nextCursor: "next" };
+    const second = page([{ ...BASE_SWAP, swapId: toHex(2n, { size: 32 }) }]);
+    fetchMock.mockResolvedValueOnce(Response.json(first)).mockResolvedValueOnce(Response.json(second));
+    await expect(loadSwapHistory(USER)).resolves.toMatchObject({ swaps: [BASE_SWAP, { ...BASE_SWAP, swapId: toHex(2n, { size: 32 }) }] });
+    expect(fetchMock.mock.calls[1]![0]).toContain("cursor=next");
   });
-
-  it("does no log scan when the block number and hash are unchanged", async () => {
-    const previous = cachedSnapshot();
-    mockBlocks(CACHED_HEAD);
-
-    await expect(loadSwapHistory(BASE_SWAP.user, previous)).resolves.toBe(previous);
-    expect(rpc.getLogs).not.toHaveBeenCalled();
-    expect(rpc.getBlock).toHaveBeenCalledTimes(1);
+  it("restarts pagination after a reorg or changing snapshot", async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ ...page(), nextCursor: "next" }))
+      .mockResolvedValueOnce(new Response("", { status: 409 })).mockResolvedValueOnce(Response.json(page()));
+    await expect(loadSwapHistory(USER)).resolves.toMatchObject({ swaps: [BASE_SWAP] });
+    expect(fetchMock.mock.calls[2]![0]).not.toContain("cursor=");
   });
-
-  it.each(["bid", "settled", "expired"] as const)("removes orphaned creations and %s events on a shallow reorg", async (kind) => {
-    const previous = cachedSnapshot([knownSwap(), knownSwap(CACHED_HEAD - 1n, NEW_SWAP_ID)]);
-    previous.swaps[0]!.events.push({
-      kind,
-      blockNumber: CACHED_HEAD,
-      transactionHash: toHex(50n, { size: 32 }),
-      logIndex: 1,
-      timestamp: 500,
-    });
-    mockBlocks(CACHED_HEAD, new Map([[CACHED_HEAD, toHex(999n, { size: 32 })]]));
-    mockLogs();
-
-    const snapshot = await loadSwapHistory(BASE_SWAP.user, previous);
-
-    expect(snapshot.swaps).toHaveLength(1);
-    expect(snapshot.swaps[0]?.swapId).toBe(BASE_SWAP.swapId);
-    expect(snapshot.swaps[0]?.events.map((event) => event.kind)).toEqual(["created"]);
-    expect(previous.swaps[0]?.events).toHaveLength(2);
-    expect(rpc.getLogs.mock.calls[0]?.[0].fromBlock).toBe(CACHED_HEAD - 11n);
+  it("does not cache or coalesce separate history fetches", async () => {
+    fetchMock.mockImplementation(async () => Response.json(page()));
+    await Promise.all([loadSwapHistory(USER), loadSwapHistory(USER)]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
-
-  it("reloads from deployment when the reorg changes the retained checkpoint", async () => {
-    const previous = cachedSnapshot();
-    mockBlocks(CACHED_HEAD + 1n, new Map([
-      [previous.checkpointBlockNumber, toHex(999n, { size: 32 })],
-    ]));
-    mockLogs();
-
-    const snapshot = await loadSwapHistory(BASE_SWAP.user, previous);
-
-    expect(snapshot.swaps).toEqual([]);
-    expect(rpc.getLogs.mock.calls[0]?.[0].fromBlock).toBe(CONTRACT_DEPLOYMENT_BLOCK);
+  it("reports index startup and preserves stale flags", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("", { status: 503 }));
+    await expect(loadSwapHistory(USER)).rejects.toThrow("synchronizing");
+    fetchMock.mockResolvedValueOnce(Response.json({ ...page(), stale: true }));
+    await expect(loadSwapHistory(USER)).resolves.toMatchObject({ stale: true });
   });
-
-  it("rewinds recent history when the reported head moves backwards", async () => {
-    const previous = cachedSnapshot([knownSwap(), knownSwap(CACHED_HEAD, NEW_SWAP_ID)]);
-    mockBlocks(CACHED_HEAD - 2n);
-    mockLogs();
-
-    const snapshot = await loadSwapHistory(BASE_SWAP.user, previous);
-
-    expect(snapshot.blockNumber).toBe(CACHED_HEAD - 2n);
-    expect(snapshot.swaps.map(({ swapId }) => swapId)).toEqual([BASE_SWAP.swapId]);
-    expect(rpc.getLogs.mock.calls[0]?.[0].fromBlock).toBe(CACHED_HEAD - 11n);
+  it.each(["chainId", "contract", "user", "deploymentBlock"])("rejects the wrong %s binding", (field) => {
+    const payload = page(); payload[field] = field === "chainId" ? 2 : "0";
+    expect(() => parseHistoryPage(payload, USER)).toThrow();
   });
-
-  it("preserves the previous cursor and events if any lifecycle query fails", async () => {
-    const previous = cachedSnapshot();
-    const before = structuredClone(previous);
-    mockBlocks(CACHED_HEAD + 1n);
-    mockLogs({ IntentCreated: [creationLog(CACHED_HEAD + 1n, NEW_SWAP_ID)] });
-    const successfulQuery = rpc.getLogs.getMockImplementation()!;
-    rpc.getLogs.mockImplementation(async (request) => {
-      if (request.event.name === "BestBidChanged") throw new Error("RPC unavailable");
-      return successfulQuery(request);
-    });
-
-    await expect(loadSwapHistory(BASE_SWAP.user, previous)).rejects.toThrow("RPC unavailable");
-    expect(previous).toEqual(before);
-  });
-
-  it("rejects a scan if its upper block changes before completion", async () => {
-    const previous = cachedSnapshot();
-    const before = structuredClone(previous);
-    mockBlocks(CACHED_HEAD + 1n, new Map([[CACHED_HEAD + 1n, toHex(999n, { size: 32 })]]));
-    rpc.getBlock.mockResolvedValueOnce(header(CACHED_HEAD + 1n));
-    mockLogs();
-
-    await expect(loadSwapHistory(BASE_SWAP.user, previous)).rejects.toThrow("reorganized during");
-    expect(previous).toEqual(before);
-  });
-
-  it("retains older terminal swaps without re-querying their lifecycle or timestamps", async () => {
-    const previous = cachedSnapshot();
-    const settledBlock = CACHED_HEAD - 20n;
-    previous.swaps[0]!.events.push({
-      kind: "settled",
-      blockNumber: settledBlock,
-      transactionHash: toHex(settledBlock, { size: 32 }),
-      logIndex: 1,
-      timestamp: 500,
-    });
-    mockBlocks(CACHED_HEAD + 1n);
-    mockLogs();
-
-    const snapshot = await loadSwapHistory(BASE_SWAP.user, previous);
-
-    expect(snapshot.swaps).toEqual(previous.swaps);
-    expect(rpc.getLogs).toHaveBeenCalledTimes(1);
-    expect(rpc.getBlock).not.toHaveBeenCalledWith({ blockNumber: settledBlock });
-  });
-
-  it("continues discovering intents after an initially empty history scan", async () => {
-    const previous = cachedSnapshot([]);
-    mockBlocks(CACHED_HEAD + 1n);
-    mockLogs({ IntentCreated: [creationLog(CACHED_HEAD + 1n, NEW_SWAP_ID)] });
-
-    const snapshot = await loadSwapHistory(BASE_SWAP.user, previous);
-
-    expect(snapshot.swaps[0]?.swapId).toBe(NEW_SWAP_ID);
-    expect(rpc.getLogs.mock.calls[0]?.[0].fromBlock).toBe(CACHED_HEAD - 11n);
-  });
-
-  it("does not reuse one wallet's cursor for another wallet", async () => {
-    const otherUser = "0x2222222222222222222222222222222222222222";
-    mockBlocks(CACHED_HEAD + 1n);
-    mockLogs();
-
-    const snapshot = await loadSwapHistory(otherUser, cachedSnapshot());
-
-    expect(snapshot.user).toBe(otherUser);
-    expect(snapshot.swaps).toEqual([]);
-    expect(rpc.getLogs.mock.calls[0]?.[0].fromBlock).toBe(CONTRACT_DEPLOYMENT_BLOCK);
+  it("rejects future events, malformed amounts and repeated pagination", async () => {
+    const future = page(); future.swaps[0].events[0].blockNumber = String(CONTRACT_DEPLOYMENT_BLOCK + 100n);
+    expect(() => parseHistoryPage(future, USER)).toThrow("outside");
+    const invalid = page(); invalid.swaps[0].ethPrincipal = "1.5";
+    expect(() => parseHistoryPage(invalid, USER)).toThrow("quantity");
+    fetchMock.mockImplementation(async () => Response.json({ ...page(), nextCursor: "again" }));
+    await expect(loadSwapHistory(USER)).rejects.toThrow("repeated");
   });
 });

@@ -3,7 +3,6 @@ import {
   stringToHex,
   type Address,
   type Hash,
-  type Hex,
 } from "viem";
 
 import { formatEthAmount, formatInteger, formatXmrAmount, parseEthAmount } from "../lib/amounts";
@@ -29,7 +28,8 @@ import {
   type KucoinQuote,
 } from "../lib/quote";
 import { requireIntentCreated, type IntentTerms } from "../lib/receipts";
-import { trackTransaction, type TransactionTracker } from "../lib/transaction-tracker";
+import type { TransactionTracker } from "../lib/transaction-tracker";
+import type { PendingTransaction } from "../lib/pending-transactions";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -79,7 +79,8 @@ interface IntentFormProps {
   refreshQuote: () => Promise<KucoinQuote>;
   connectWallet: () => Promise<Address | null>;
   switchNetwork: () => Promise<boolean>;
-  onCreated: (hash: Hash, swapId: Hex) => Promise<void> | void;
+  onSubmitted: (record: PendingTransaction) => TransactionTracker;
+  restoredIntentPending: boolean;
 }
 
 function validationError(action: () => unknown): string | null {
@@ -356,7 +357,8 @@ export function IntentForm({
   refreshQuote,
   connectWallet,
   switchNetwork,
-  onCreated,
+  onSubmitted,
+  restoredIntentPending,
 }: IntentFormProps) {
   const [ethAmount, setEthAmount] = useState("");
   const [recipientAddress, setRecipientAddress] = useState("");
@@ -383,7 +385,7 @@ export function IntentForm({
     mounted.current = true;
     return () => {
       mounted.current = false;
-      pendingTransaction.current?.stop();
+      // The application-level monitor survives component/tab/wallet changes.
       pendingTransaction.current = null;
       clearTimeout(confirmationTimer.current);
     };
@@ -577,27 +579,26 @@ export function IntentForm({
         const fromBlock = await publicClient.getBlockNumber({ cacheTime: 0 });
         const wallet = browserWalletClient(provider, account);
         const hash = await wallet.writeContract(request);
+        tracker = onSubmitted({ hash, account, fromBlock, action: { kind: "intent", terms: reviewSnapshot } });
         if (!mounted.current) return;
         setTransactionHash(hash);
-        tracker = trackTransaction({ hash, account, fromBlock });
         pendingTransaction.current = tracker;
         const submittedTracker = tracker;
         // Attach completion exactly once. "Check again" never adds a second
         // success handler, starts another watcher, or requests a signature.
         void tracker.receipt.then(async (receipt) => {
-          if (pendingTransaction.current !== submittedTracker) return;
+          if (!mounted.current || pendingTransaction.current !== submittedTracker) return;
           pendingTransaction.current = null;
           finishConfirmationWait();
           setTransactionHash(null);
           setRisksApproved(false);
           try {
-            const swapId = requireIntentCreated(receipt, reviewSnapshot);
+            requireIntentCreated(receipt, reviewSnapshot);
             setSubmitError(null);
             setReviewOpen(false);
             setReviewSnapshot(null);
             setEthAmount("");
             setRecipientAddress("");
-            await onCreated(receipt.transactionHash, swapId);
           } catch (error) {
             setSubmitError(readableWalletError(error));
             setReviewError(readableWalletError(error));
@@ -622,6 +623,8 @@ export function IntentForm({
 
   const buttonLabel = transactionHash
     ? "View pending intent"
+    : restoredIntentPending
+      ? "Intent awaiting confirmation"
     : !account
       ? "Connect wallet"
       : chainId !== 1
@@ -735,7 +738,7 @@ export function IntentForm({
       <button
         className="primary-button intent-submit"
         type="button"
-        disabled={(!transactionHash && Boolean(account) && chainId === 1 && !formValid) || reviewing || submitting}
+        disabled={(!transactionHash && (restoredIntentPending || (Boolean(account) && chainId === 1 && !formValid))) || reviewing || submitting}
         onClick={() => void openReview()}
       >
         {buttonLabel}

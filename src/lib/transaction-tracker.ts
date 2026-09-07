@@ -30,13 +30,17 @@ export function trackTransaction({
   hash,
   account,
   fromBlock,
+  nonce: savedNonce,
+  onNonce,
 }: {
   hash: Hash;
   account: Address;
   // Read before requesting the wallet signature, not after receiving its hash.
   fromBlock: bigint;
+  nonce?: number;
+  onNonce?: (nonce: number) => void;
 }): TransactionTracker {
-  let nonce: number | undefined;
+  let nonce: number | undefined = savedNonce;
   let stopped = false;
   let polling = false;
   let checkRequested = false;
@@ -52,7 +56,9 @@ export function trackTransaction({
     );
     if (!replacement) return undefined;
     const confirmed = await readReceipt(replacement.hash);
-    if (!confirmed || confirmed.blockHash !== block.hash) {
+    if (!confirmed || confirmed.blockHash !== block.hash || confirmed.blockNumber !== blockNumber ||
+        confirmed.transactionHash.toLowerCase() !== replacement.hash.toLowerCase() ||
+        confirmed.from.toLowerCase() !== account.toLowerCase()) {
       throw new Error("Replacement receipt is not yet consistent with its block.");
     }
     return confirmed;
@@ -66,11 +72,13 @@ export function trackTransaction({
         const transaction = await publicClient.getTransaction({ hash });
         if (
           transaction.hash.toLowerCase() !== hash.toLowerCase() ||
-          transaction.from.toLowerCase() !== account.toLowerCase()
+          transaction.from.toLowerCase() !== account.toLowerCase() ||
+          !Number.isSafeInteger(transaction.nonce) || transaction.nonce < 0
         ) {
           throw new Error("RPC returned a different submitted transaction.");
         }
         nonce = transaction.nonce;
+        onNonce?.(nonce);
       } catch {
         // Still check the original receipt if transaction lookup is unavailable.
         // Without its actual nonce we cannot safely infer a replacement.
@@ -78,7 +86,15 @@ export function trackTransaction({
     }
 
     const originalReceipt = await readReceipt(hash);
-    if (originalReceipt) return originalReceipt;
+    if (originalReceipt) {
+      if (originalReceipt.transactionHash.toLowerCase() !== hash.toLowerCase() ||
+          originalReceipt.from.toLowerCase() !== account.toLowerCase() || originalReceipt.blockNumber < fromBlock) {
+        throw new Error("RPC returned a different receipt.");
+      }
+      const block = await publicClient.getBlock({ blockNumber: originalReceipt.blockNumber });
+      if (block.hash !== originalReceipt.blockHash) throw new Error("Receipt is not canonical yet.");
+      return originalReceipt;
+    }
     if (nonce === undefined) return undefined;
 
     const head = await publicClient.getBlockNumber({ cacheTime: 0 });

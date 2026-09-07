@@ -7,10 +7,19 @@ at [`docs.chainjump.org`](https://docs.chainjump.org).
 The application creates ETH-to-XMR intents against the immutable Ethereum
 mainnet contract at
 [`0x06e5bea7e937e3b437a1d3009e338191a60c5285`](https://etherscan.io/address/0x06e5bea7e937e3b437a1d3009e338191a60c5285).
-It has no account, database, or indexing backend. Contract reads, event history,
-Ethereum writes, and Monero network observations happen in the browser. A small
-server-side service refreshes both KuCoin tickers every 25 seconds and atomically
-publishes one combined, read-only quote for all frontends.
+It has no hosted wallet or user-account service. A small backend indexes all
+events from this deployment into persistent SQLite storage and exposes a
+restricted, mainnet-only Ethereum read gateway. The browser uses same-origin
+`/api/history` and `/api/rpc` routes. Wallet signing/submission and independent
+Monero observations remain in the browser. The existing KuCoin service continues
+to publish its combined quote every 25 seconds.
+
+**Live Ethereum RPC reads are neither cached nor deduplicated.** Identical
+accepted requests, concurrent or sequential, each make an upstream request.
+JSON-RPC batches and Multicall are disabled on this path; viem value caches and
+in-flight deduplication are explicitly disabled too. API responses use
+`Cache-Control: no-store`, and Nginx proxy caching is off. The persistent event
+index and existing KuCoin cache are separate, intentional data stores.
 
 ## Protocol mapping
 
@@ -30,27 +39,33 @@ publishes one combined, read-only quote for all frontends.
   more than three blocks or if the highest difficulty exceeds the lowest by more
   than 10%. The difficulty tolerance is a frontend safety policy, not a consensus
   rule.
-- The history view reconstructs each wallet's intents from `IntentCreated`,
-  `BestBidChanged`, `SwapSettled`, and `SwapExpired` logs. No hosted indexer is
-  required. While the page is visible, history refreshes every 12 seconds when
-  there are active swaps or History is open, and immediately when opening History
-  or returning to the page. An initial scan loads the wallet's history; subsequent
-  refreshes scan only new blocks plus a 12-block reorg overlap, replacing events in
-  that overlap rather than appending duplicates. Unchanged heads need no log scan.
-  A changed checkpoint hash triggers a full reload after a deeper reorg. The cursor
-  and cached history stay in memory for the connected-wallet session, and failed
-  scans do not advance them. Concurrent refreshes share one request. Refund status
-  uses the timestamp of the block covered by the event scan; a locally elapsed
-  countdown shows "Updating status…" until a chain update confirms the outcome.
+- The backend backfills `IntentCreated`, `BestBidChanged`, `SwapSettled`, and
+  `SwapExpired` once, with adaptive block ranges. It then follows new blocks on
+  a 12-second schedule independent of visitor traffic, advancing chain timestamps
+  even on empty blocks. SQLite stores canonical events, header checkpoints,
+  finalized checkpoints, and the restart cursor outside the release directory.
+  Reorganizations roll back to a common checkpoint and replay the affected range;
+  a changed finalized checkpoint fails closed for operator review. Failed scans
+  mark history stale and never claim full synchronization.
+- `/api/history?user=0x...&limit=100` serves only the local index, including empty
+  results for previously unseen wallets. Pagination cursors are pinned to a block
+  hash; a changing snapshot returns 409 and the browser restarts pagination.
+  Browser history refreshes every 12 seconds while visible with active swaps or
+  History open, and on focus/manual refresh. Refund eligibility uses the indexed
+  block timestamp, never just a locally elapsed countdown. The UI exposes index
+  height/age and disables refunds on stale snapshots or while catching up to a
+  newly confirmed receipt.
 - Refundable intents expose the contract's `expire` transaction in the history
   view.
-- Intent confirmation monitoring continues after the UI's three-minute wait.
-  The read-only "Check again" action reuses the same monitor. Once observed, the
-  original sender/nonce and submission block bound are retained across RPC errors
-  to locate replacements mined in missed blocks. Success or cancellation is handled
-  once. This state survives in-page tab navigation, but not page reloads. If no RPC
-  ever exposes the original transaction's nonce, the app keeps it pending rather
-  than guessing which transaction replaced it.
+- Intent and refund confirmations use one application-level tracker independent
+  of wallet connection/network changes. Hash, sender, reviewed intent/refund terms,
+  original nonce once observed, and the pre-signing block bound are stored in
+  browser local storage, bound to this deployment. Reloads resume read-only
+  tracking without another signature. Storage failure produces a warning rather
+  than abandoning the transaction. UI timeouts never report an unproven on-chain
+  failure; "Check again" follows the same submission. A nonce never observed is
+  not guessed. Replacements/cancellations are located through historical nonce
+  reads, with bounded block-body recovery if historical state is unavailable.
 - Intent and refund success messages require matching contract events in the
   confirmed receipt, including when a wallet replaces or cancels a transaction.
 - At startup, the application verifies Ethereum chain ID, deployed bytecode,
@@ -105,15 +120,17 @@ or modify the previous contract; its on-chain refund mechanism remains unchanged
 ## Repository layout
 
 - `src/` contains the React application, protocol adapters, and unit tests.
-- `server/` contains the dependency-free KuCoin cache poller and its tests.
+- `server/` contains the Ethereum index/gateway, tests, and existing KuCoin poller.
 - `content/index.md` is the pre-existing authored Markdown document, now served
   as the documentation site.
 - `deploy/render.py` converts that Markdown to a self-contained documentation
   page.
-- `deploy/nginx/chainjump.conf` serves the Vite bundle, the cached quote, and the
-  rendered document on the docs hostname.
+- `deploy/nginx/chainjump.conf` serves the Vite bundle and cached quote, routes the
+  two read APIs through the loopback backend, and serves the docs hostname.
 - `deploy/systemd/chainjump-kucoin-cache.service` keeps the market cache warm and
   forces its outbound KuCoin connections over IPv4.
+- `deploy/systemd/chainjump-api.service` runs the read API as a sandboxed dynamic
+  user with persistent storage under `/var/lib/chainjump-api`.
 - `deploy/renewal-hooks/reload-nginx.sh` checks and reloads Nginx after Certbot
   successfully renews either Chainjump certificate.
 - `deploy/deploy.sh` builds, stages, installs, validates, and reloads the live
@@ -125,12 +142,18 @@ are never stored in Git.
 
 ## Local development
 
-Node.js 22 or newer is required.
+Node.js 22.13+ (with `node:sqlite`) or 24+ is required.
 
 ```sh
 npm ci
 npm run dev
 ```
+
+Run `npm run server` in a separate shell with `CHAINJUMP_WEB_RPC_PRIMARY` and a
+writable `CHAINJUMP_INDEX_PATH` configured privately. For local browser testing,
+include the exact dev origin in `CHAINJUMP_WEB_ORIGINS` (comma-separated). Vite
+forwards the two Ethereum API routes to `127.0.0.1:8787`. Browser tests mock these
+routes and never submit live wallet transactions.
 
 Run the unit, type, build, and deployment-structure validation with:
 
@@ -144,16 +167,23 @@ responsive and injected-wallet browser checks with `npm run test:e2e`.
 
 ## Production deployment
 
-The server needs Nginx, Certbot, rsync, systemd, Node.js 22+, Python 3, and
-`markdown-it-py` (the Ubuntu package is `python3-markdown-it`). Then run:
+The server needs Nginx, Certbot, rsync, curl, systemd, Node.js 22.13+ or 24+,
+Python 3, and `markdown-it-py` (the Ubuntu package is `python3-markdown-it`).
+Create `/etc/chainjump-website/rpc.env` from `deploy/rpc.env.example`, root-owned
+with mode 0600. Use website-specific endpoints, not the solver's credentials.
+One endpoint is sufficient; a second HTTPS endpoint is optional failover. Neither
+URLs nor credentials belong in Git, `VITE_` variables, or the frontend bundle.
+Then run:
 
 ```sh
 sudo ./deploy/deploy.sh
 ```
 
-The script installs an exact staged copy under `/srv/chainjump-website`, installs
-and verifies the KuCoin cache service, tests the Nginx configuration, and reloads
-Nginx. `LETSENCRYPT_EMAIL` is required only when an apex or `.st` certificate does
+The script installs an exact staged copy and locked production dependencies under
+`/srv/chainjump-website`, verifies backend synchronization and the KuCoin service,
+tests Nginx, and reloads it. The API uses Node from `/usr/local/bin` before
+`/usr/bin`, and deployment checks that this runtime supports SQLite.
+`LETSENCRYPT_EMAIL` is required only when an apex or `.st` certificate does
 not exist yet. Deployment also installs an executable Certbot deploy hook at
 `/etc/letsencrypt/renewal-hooks/deploy/chainjump-reload-nginx` before enabling
 `certbot.timer`, so renewed certificates are loaded by Nginx. This hook covers
@@ -164,3 +194,37 @@ For the docs hostname, create an `A`/`AAAA` record (or a `CNAME` to
 script detects that DNS change and expands the existing `chainjump.org`
 certificate to cover `docs.chainjump.org` before enabling the production
 configuration.
+
+## RPC restrictions and operational limits
+
+The public gateway accepts one bounded JSON-RPC request at a time, never a batch,
+and does not forward browser-supplied URLs, headers, state overrides, arbitrary
+contract calls, traces, log scans, or transaction submissions. Simulations allow
+only canonical calls from this UI to the pinned contract, with a 500,000-gas
+ceiling. Transaction/receipt hashes and tracking block ranges are validated;
+receipt/replacement reads necessarily include cancelled or replacement
+transactions outside the contract. These are limited reads, not authentication
+that proves the caller owns a transaction.
+
+Requests/responses are bounded at 16 KiB/4 MiB. The gateway limits each client to
+four concurrent RPC requests and the service to sixteen, with weighted token
+limits (default 240/client/minute and 1,200 globally/minute). Block bodies and
+simulations each cost eight admission units. Nginx overwrites the client-IP
+header and adds an outer 10-request/second IP limit. Origin checks are additional
+browser hygiene, not an anti-bot guarantee. API access logs are disabled to avoid
+recording wallet-query associations, and upstream error messages are sanitized.
+
+Persistent UTC-day request caps default to **20,000 live requests** and
+**100,000 background-index requests**, with every upstream attempt—including
+failover and failure—counted. These are request caps, not currency or provider-RU
+budgets. They can be adjusted in the private environment file. Different
+credentials do not by themselves guarantee separate provider account quotas;
+reserve capacity at the provider if website and solver allocations share one.
+
+`curl --fail http://127.0.0.1:8787/api/health` checks local synchronization.
+The index remains queryable but marked stale during upstream failures after the
+initial backfill; startup does not expose incomplete history as an empty wallet.
+Keep the SQLite database/WAL together when backing up a running service, or stop
+the service and back up the database. Release deployment never deletes index
+state or resets the daily request budget. The existing independent public-RPC
+deployment attestation and multi-daemon Monero checks are retained.

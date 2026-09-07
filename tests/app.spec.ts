@@ -1,10 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { encodeFunctionResult, multicall3Abi, toHex } from "viem";
+import { encodeFunctionResult, encodeEventTopics, multicall3Abi, toHex } from "viem";
+import { CONTRACT_ADDRESS, CONTRACT_DEPLOYMENT_BLOCK, CHAINJUMP_ABI } from "../src/lib/contract";
 
 const TEST_ACCOUNT = "0x1111111111111111111111111111111111111111";
 
 async function blockExternalRequests(page: Page) {
   await page.route(/^https:\/\//, (route) => route.abort("blockedbyclient"));
+  await page.route("**/api/rpc", (route) => route.abort("blockedbyclient"));
+  await page.route("**/api/history?*", (route) => route.abort("blockedbyclient"));
 }
 
 async function installMetaMaskStub(page: Page) {
@@ -58,8 +61,8 @@ async function mockEthereumForMaximumBalance(page: Page) {
     "rpc.mevblocker.io",
     "mainnet.gateway.tenderly.co",
   ]);
-  await page.route(/^https:\/\//, async (route) => {
-    if (!rpcHosts.has(new URL(route.request().url()).hostname)) {
+  await page.route(/^(https:\/\/|http:\/\/[^/]+\/api\/rpc)/, async (route) => {
+    if (new URL(route.request().url()).pathname !== "/api/rpc" && !rpcHosts.has(new URL(route.request().url()).hostname)) {
       await route.abort("blockedbyclient");
       return;
     }
@@ -104,7 +107,82 @@ async function mockEthereumForMaximumBalance(page: Page) {
       body: JSON.stringify(Array.isArray(payload) ? payload.map(respond) : respond(payload)),
     });
   });
+  await page.route("**/api/history?*", async (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({
+    chainId: 1, contract: CONTRACT_ADDRESS, deploymentBlock: String(CONTRACT_DEPLOYMENT_BLOCK), user: TEST_ACCOUNT,
+    blockNumber: String(CONTRACT_DEPLOYMENT_BLOCK + 5n), blockHash: toHex(1n, { size: 32 }),
+    blockTimestamp: Math.floor(Date.now() / 1000), finalizedBlockNumber: String(CONTRACT_DEPLOYMENT_BLOCK),
+    indexedAt: Date.now(), stale: false, swaps: [], nextCursor: null,
+  }) }));
 }
+
+test("refund tracking survives reload and wallet disconnection without a second signature", async ({ page }) => {
+  const hash = toHex(31n, { size: 32 });
+  const swapId = toHex(32n, { size: 32 });
+  const blockNumber = CONTRACT_DEPLOYMENT_BLOCK + 50n;
+  const blockHash = toHex(blockNumber, { size: 32 });
+  let mined = false;
+  let receiptReads = 0;
+  await blockExternalRequests(page);
+  await page.addInitScript(({ account, hash }) => {
+    let connected = false;
+    const state = window as unknown as { ethereum: unknown; signatureRequests: number };
+    state.signatureRequests = 0;
+    state.ethereum = { isMetaMask: true, on() {}, removeListener() {}, request: async ({ method }: { method: string }) => {
+      if (method === "eth_accounts") return connected ? [account] : [];
+      if (method === "eth_requestAccounts") { connected = true; return [account]; }
+      if (method === "eth_chainId") return "0x1";
+      if (method === "eth_sendTransaction") { state.signatureRequests++; return hash; }
+      throw new Error(`Unexpected wallet request: ${method}`);
+    } };
+  }, { account: TEST_ACCOUNT, hash });
+  await page.route("**/api/history?*", async (route) => {
+    const now = Math.floor(Date.now() / 1000);
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ chainId: 1, contract: CONTRACT_ADDRESS,
+      deploymentBlock: String(CONTRACT_DEPLOYMENT_BLOCK), user: TEST_ACCOUNT, blockNumber: String(blockNumber), blockHash,
+      blockTimestamp: now, finalizedBlockNumber: String(CONTRACT_DEPLOYMENT_BLOCK), indexedAt: Date.now(), stale: false,
+      nextCursor: null, swaps: [{ swapId, user: TEST_ACCOUNT, recipientAddress: "4".repeat(95), ethPrincipal: "1000000000000000",
+        minimumXmrAmount: "1", minimumPaymentHeight: "1", randomxDifficulty: "1", auctionEndTimestamp: now - 60,
+        deadlineTimestamp: now + 3540, events: [{ kind: "created", transactionHash: toHex(30n, { size: 32 }),
+          blockNumber: String(CONTRACT_DEPLOYMENT_BLOCK), logIndex: 0, timestamp: now - 121 },
+        ...(mined ? [{ kind: "expired", transactionHash: hash, blockNumber: String(blockNumber), logIndex: 0, timestamp: now }] : [])] }] }) });
+  });
+  await page.route("**/api/rpc", async (route) => {
+    const body = route.request().postDataJSON();
+    let result: unknown = "0x0";
+    if (body.method === "eth_call") result = "0x";
+    else if (body.method === "eth_chainId") result = "0x1";
+    else if (body.method === "eth_getBalance") result = toHex(10n ** 18n);
+    else if (body.method === "eth_blockNumber") result = toHex(blockNumber);
+    else if (body.method === "eth_getTransactionCount") result = "0x7";
+    else if (body.method === "eth_getTransactionByHash") result = { hash, from: TEST_ACCOUNT, to: CONTRACT_ADDRESS, nonce: "0x7", type: "0x2" };
+    else if (body.method === "eth_getBlockByNumber") result = { number: toHex(blockNumber), hash: blockHash, timestamp: toHex(Math.floor(Date.now() / 1000)), transactions: [] };
+    else if (body.method === "eth_getTransactionReceipt") {
+      receiptReads++;
+      result = mined ? { transactionHash: hash, blockHash, blockNumber: toHex(blockNumber), from: TEST_ACCOUNT, to: CONTRACT_ADDRESS,
+        transactionIndex: "0x0", status: "0x1", type: "0x2", cumulativeGasUsed: "0x5208", gasUsed: "0x5208", effectiveGasPrice: "0x1",
+        logsBloom: "0x", contractAddress: null, logs: [{ address: CONTRACT_ADDRESS, transactionHash: hash, transactionIndex: "0x0",
+          blockHash, blockNumber: toHex(blockNumber), logIndex: "0x0", removed: false, data: "0x",
+          topics: encodeEventTopics({ abi: CHAINJUMP_ABI, eventName: "SwapExpired", args: { swapId } }) }] } : null;
+    }
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ jsonrpc: "2.0", id: body.id, result }) });
+  });
+  await page.goto("/#history");
+  await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("button", { name: "Claim refund" }).click();
+  await expect(page.getByText("Refund submitted", { exact: true })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("chainjump.pending.v1") ?? "{}").transactions?.[0]?.nonce)).toBe(7);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { signatureRequests: number }).signatureRequests)).toBe(1);
+  const before = receiptReads;
+  await page.reload();
+  await expect(page.getByRole("banner").getByRole("button", { name: "Connect wallet" })).toBeVisible();
+  await expect(page.getByText(/1 transaction awaiting confirmation/)).toBeVisible();
+  await expect.poll(() => receiptReads).toBeGreaterThan(before);
+  mined = true;
+  await page.getByRole("button", { name: "Check again" }).click();
+  await expect(page.getByText("Escrow refunded", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { signatureRequests: number }).signatureRequests)).toBe(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("chainjump.pending.v1") ?? "{}").transactions)).toEqual([]);
+});
 
 test("renders only the tabbed swap widget and docs prompt when upstreams are unavailable", async ({ page }) => {
   await blockExternalRequests(page);

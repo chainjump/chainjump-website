@@ -1,31 +1,7 @@
-import {
-  hexToString,
-  type Address,
-  type Hash,
-  type Hex,
-} from "viem";
+import { getAddress, type Address, type Hash, type Hex } from "viem";
+import { CONTRACT_ADDRESS, CONTRACT_DEPLOYMENT_BLOCK } from "./contract";
 
-import {
-  BEST_BID_CHANGED_EVENT,
-  CONTRACT_ADDRESS,
-  CONTRACT_DEPLOYMENT_BLOCK,
-  EXPECTED_DEPLOYMENT,
-  INTENT_CREATED_EVENT,
-  SWAP_EXPIRED_EVENT,
-  SWAP_SETTLED_EVENT,
-} from "./contract";
-import { publicClient } from "./ethereum";
-
-const LOG_BLOCK_RANGE = 10_000n;
-const REORG_OVERLAP_BLOCKS = 12n;
-
-export type SwapStatus =
-  | "auction"
-  | "settlement"
-  | "refundable"
-  | "settled"
-  | "refunded";
-
+export type SwapStatus = "auction" | "settlement" | "refundable" | "settled" | "refunded";
 export interface HistoryEvent {
   kind: "created" | "bid" | "settled" | "expired";
   transactionHash: Hash;
@@ -36,7 +12,6 @@ export interface HistoryEvent {
   xmrAmount?: bigint;
   paymentTxid?: Hex;
 }
-
 export interface SwapHistory {
   swapId: Hex;
   user: Address;
@@ -49,243 +24,112 @@ export interface SwapHistory {
   deadlineTimestamp: number;
   events: HistoryEvent[];
 }
-
 export interface SwapHistorySnapshot {
   user: Address;
   swaps: SwapHistory[];
   blockNumber: bigint;
   blockHash: Hash;
   blockTimestamp: number;
-  checkpointBlockNumber: bigint;
-  checkpointBlockHash: Hash;
+  finalizedBlockNumber: bigint;
+  indexedAt: number;
+  stale: boolean;
 }
 
-async function collectInChunks<T>(
-  fromBlock: bigint,
-  toBlock: bigint,
-  query: (rangeStart: bigint, rangeEnd: bigint) => Promise<readonly T[]>,
-): Promise<T[]> {
-  const collected: T[] = [];
-  for (let rangeStart = fromBlock; rangeStart <= toBlock; rangeStart += LOG_BLOCK_RANGE) {
-    const rangeEnd =
-      rangeStart + LOG_BLOCK_RANGE - 1n < toBlock
-        ? rangeStart + LOG_BLOCK_RANGE - 1n
-        : toBlock;
-    collected.push(...(await query(rangeStart, rangeEnd)));
+type ObjectValue = Record<string, unknown>;
+function object(value: unknown): ObjectValue {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Malformed history response.");
+  return value as ObjectValue;
+}
+function integer(value: unknown): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) throw new Error("Invalid history timestamp or position.");
+  return value;
+}
+function quantity(value: unknown): bigint {
+  if (typeof value !== "string" || !/^(0|[1-9]\d{0,77})$/.test(value) || BigInt(value) >= 1n << 256n) throw new Error("Invalid history quantity.");
+  return BigInt(value);
+}
+function hash(value: unknown): Hash {
+  if (typeof value !== "string" || !/^0x[\da-f]{64}$/i.test(value)) throw new Error("Invalid history hash.");
+  return value as Hash;
+}
+function address(value: unknown): Address {
+  if (typeof value !== "string" || !/^0x[\da-f]{40}$/i.test(value)) throw new Error("Invalid history account.");
+  return getAddress(value.toLowerCase());
+}
+
+export function parseHistoryPage(payload: unknown, user: Address): { snapshot: SwapHistorySnapshot; nextCursor: string | null } {
+  const page = object(payload);
+  if (page.chainId !== 1 || String(page.contract).toLowerCase() !== CONTRACT_ADDRESS.toLowerCase() ||
+      quantity(page.deploymentBlock) !== CONTRACT_DEPLOYMENT_BLOCK || address(page.user).toLowerCase() !== user.toLowerCase() ||
+      !Array.isArray(page.swaps) || page.swaps.length > 100 || typeof page.stale !== "boolean" ||
+      !(page.nextCursor === null || (typeof page.nextCursor === "string" && page.nextCursor.length <= 128))) {
+    throw new Error("History is not bound to this wallet and deployment.");
   }
-  return collected;
-}
-
-function eventPosition(left: HistoryEvent, right: HistoryEvent): number {
-  if (left.blockNumber !== right.blockNumber) return left.blockNumber < right.blockNumber ? -1 : 1;
-  return left.logIndex - right.logIndex;
-}
-
-async function addEventTimestamps(swaps: SwapHistory[]): Promise<void> {
-  const blocks = new Set<bigint>();
-  swaps.forEach((swap) =>
-    swap.events.forEach((event) => {
-      if (event.kind !== "created" && event.timestamp === undefined) blocks.add(event.blockNumber);
-    }),
-  );
-
-  const timestamps = new Map<bigint, number>();
-  for (const blockNumber of blocks) {
-    // Older events retain their timestamp in the snapshot. Replayed events must
-    // use fresh block data: a block-number-only cache is unsafe across reorgs.
-    const block = await publicClient.getBlock({ blockNumber });
-    timestamps.set(blockNumber, Number(block.timestamp));
-  }
-
-  swaps.forEach((swap) =>
-    swap.events.forEach((event) => {
-      if (event.timestamp !== undefined) return;
-      if (event.kind === "created") {
-        event.timestamp = swap.auctionEndTimestamp - EXPECTED_DEPLOYMENT.auctionSeconds;
-      } else {
-        event.timestamp = timestamps.get(event.blockNumber);
-      }
-    }),
-  );
-}
-
-export async function loadSwapHistory(
-  user: Address,
-  previous?: SwapHistorySnapshot,
-): Promise<SwapHistorySnapshot> {
-  // Status transitions must use the same chain snapshot as the event scan,
-  // rather than advancing old event data using the browser's clock.
-  const block = await publicClient.getBlock({ blockTag: "latest" });
-  const latestBlock = block.number;
-  let cached = previous?.user.toLowerCase() === user.toLowerCase() ? previous : undefined;
-  if (cached?.blockNumber === latestBlock && cached.blockHash === block.hash) return cached;
-
-  let scanFromBlock = CONTRACT_DEPLOYMENT_BLOCK;
-  if (cached && latestBlock >= cached.checkpointBlockNumber) {
-    const checkpoint = await publicClient.getBlock({ blockNumber: cached.checkpointBlockNumber });
-    if (checkpoint.hash === cached.checkpointBlockHash) {
-      const overlapStart = cached.checkpointBlockNumber + 1n;
-      if (overlapStart > scanFromBlock) scanFromBlock = overlapStart;
-    } else {
-      cached = undefined; // The reorg reached the retained prefix: reload it too.
+  const blockNumber = quantity(page.blockNumber);
+  const blockTimestamp = integer(page.blockTimestamp);
+  if (blockNumber < CONTRACT_DEPLOYMENT_BLOCK || quantity(page.finalizedBlockNumber) > blockNumber) throw new Error("Invalid history head.");
+  const swaps = page.swaps.map((value): SwapHistory => {
+    const swap = object(value);
+    if (address(swap.user).toLowerCase() !== user.toLowerCase() || typeof swap.recipientAddress !== "string" ||
+        swap.recipientAddress.length !== 95 || !Array.isArray(swap.events) || !swap.events.length) throw new Error("Invalid indexed swap.");
+    const events = swap.events.map((value): HistoryEvent => {
+      const event = object(value);
+      if (!["created", "bid", "settled", "expired"].includes(String(event.kind))) throw new Error("Invalid history event.");
+      const number = quantity(event.blockNumber);
+      const timestamp = integer(event.timestamp);
+      if (number < CONTRACT_DEPLOYMENT_BLOCK || number > blockNumber || timestamp > blockTimestamp) throw new Error("Event is outside its snapshot.");
+      return { kind: event.kind as HistoryEvent["kind"], transactionHash: hash(event.transactionHash),
+        blockNumber: number, logIndex: integer(event.logIndex), timestamp,
+        ...(event.kind === "bid" ? { solver: address(event.solver), xmrAmount: quantity(event.xmrAmount) } : {}),
+        ...(event.kind === "settled" ? { paymentTxid: hash(event.paymentTxid) } : {}) };
+    });
+    if (events[0]?.kind !== "created" || events.slice(1).some((event, i) => event.kind === "created" ||
+        event.blockNumber < events[i]!.blockNumber || (event.blockNumber === events[i]!.blockNumber && event.logIndex <= events[i]!.logIndex))) {
+      throw new Error("Indexed event order is invalid.");
     }
-  } else {
-    cached = undefined;
-  }
-
-  const swapsById = new Map<Hex, SwapHistory>();
-  for (const swap of cached?.swaps ?? []) {
-    const creation = swap.events.find(({ kind }) => kind === "created");
-    if (!creation || creation.blockNumber >= scanFromBlock) continue;
-    swapsById.set(swap.swapId, {
-      ...swap,
-      // Replace the overlap, rather than appending to it. This also removes
-      // orphaned bids/settlements/refunds and leaves the previous snapshot intact.
-      events: swap.events
-        .filter(({ blockNumber }) => blockNumber < scanFromBlock)
-        .map((event) => ({ ...event })),
-    });
-  }
-
-  const creationLogs = await collectInChunks(
-    scanFromBlock,
-    latestBlock,
-    (fromBlock, toBlock) =>
-      publicClient.getLogs({
-        address: CONTRACT_ADDRESS,
-        event: INTENT_CREATED_EVENT,
-        args: { user },
-        fromBlock,
-        toBlock,
-        strict: true,
-      }),
-  );
-
-  for (const creation of creationLogs) {
-    const { args } = creation;
-    swapsById.set(args.swapId, {
-      swapId: args.swapId,
-      user: args.user,
-      recipientAddress: hexToString(args.recipientAddress),
-      ethPrincipal: args.ethPrincipal,
-      minimumXmrAmount: args.minXmrAmount,
-      minimumPaymentHeight: args.minPaymentHeight,
-      randomxDifficulty: args.randomxDifficulty,
-      auctionEndTimestamp: Number(args.auctionEndTimestamp),
-      deadlineTimestamp: Number(args.deadlineTimestamp),
-      events: [{
-        kind: "created",
-        transactionHash: creation.transactionHash,
-        blockNumber: creation.blockNumber,
-        logIndex: creation.logIndex,
-      }],
-    });
-  }
-
-  // Terminal swaps in the retained prefix cannot change unless that prefix is
-  // reorged. Recent terminal events were removed above and will be fetched again.
-  const activeSwaps = [...swapsById.values()].filter(
-    (swap) => !swap.events.some(({ kind }) => kind === "settled" || kind === "expired"),
-  );
-  const swapIds = activeSwaps.map(({ swapId }) => swapId);
-  const firstCreationBlock = activeSwaps.reduce((earliest, swap) => {
-    const creation = swap.events.find(({ kind }) => kind === "created");
-    return creation && creation.blockNumber < earliest ? creation.blockNumber : earliest;
-  }, latestBlock);
-  const lifecycleFromBlock = firstCreationBlock > scanFromBlock ? firstCreationBlock : scanFromBlock;
-  const [bidLogs, settledLogs, expiredLogs] = swapIds.length === 0 ? [[], [], []] as const : await Promise.allSettled([
-    collectInChunks(lifecycleFromBlock, latestBlock, (rangeStart, rangeEnd) =>
-      publicClient.getLogs({
-        address: CONTRACT_ADDRESS,
-        event: BEST_BID_CHANGED_EVENT,
-        args: { swapId: swapIds },
-        fromBlock: rangeStart,
-        toBlock: rangeEnd,
-        strict: true,
-      }),
-    ),
-    collectInChunks(lifecycleFromBlock, latestBlock, (rangeStart, rangeEnd) =>
-      publicClient.getLogs({
-        address: CONTRACT_ADDRESS,
-        event: SWAP_SETTLED_EVENT,
-        args: { swapId: swapIds },
-        fromBlock: rangeStart,
-        toBlock: rangeEnd,
-        strict: true,
-      }),
-    ),
-    collectInChunks(lifecycleFromBlock, latestBlock, (rangeStart, rangeEnd) =>
-      publicClient.getLogs({
-        address: CONTRACT_ADDRESS,
-        event: SWAP_EXPIRED_EVENT,
-        args: { swapId: swapIds },
-        fromBlock: rangeStart,
-        toBlock: rangeEnd,
-        strict: true,
-      }),
-    ),
-  ]).then(([bids, settlements, expirations]) => {
-    // Finish all readers before releasing the shared refresh, even on failure.
-    if (bids.status === "rejected") throw bids.reason;
-    if (settlements.status === "rejected") throw settlements.reason;
-    if (expirations.status === "rejected") throw expirations.reason;
-    return [bids.value, settlements.value, expirations.value] as const;
+    return { swapId: hash(swap.swapId), user: address(swap.user), recipientAddress: swap.recipientAddress,
+      ethPrincipal: quantity(swap.ethPrincipal), minimumXmrAmount: quantity(swap.minimumXmrAmount),
+      minimumPaymentHeight: quantity(swap.minimumPaymentHeight), randomxDifficulty: quantity(swap.randomxDifficulty),
+      auctionEndTimestamp: integer(swap.auctionEndTimestamp), deadlineTimestamp: integer(swap.deadlineTimestamp), events };
   });
+  return { snapshot: { user, swaps, blockNumber, blockHash: hash(page.blockHash), blockTimestamp,
+    finalizedBlockNumber: quantity(page.finalizedBlockNumber), indexedAt: integer(page.indexedAt), stale: page.stale },
+    nextCursor: page.nextCursor as string | null };
+}
 
-  bidLogs.forEach((log) => {
-    swapsById.get(log.args.swapId)?.events.push({
-      kind: "bid",
-      transactionHash: log.transactionHash,
-      blockNumber: log.blockNumber,
-      logIndex: log.logIndex,
-      solver: log.args.bestSolver,
-      xmrAmount: log.args.bidXmrAmount,
-    });
-  });
-  settledLogs.forEach((log) => {
-    swapsById.get(log.args.swapId)?.events.push({
-      kind: "settled",
-      transactionHash: log.transactionHash,
-      blockNumber: log.blockNumber,
-      logIndex: log.logIndex,
-      paymentTxid: log.args.txid,
-    });
-  });
-  expiredLogs.forEach((log) => {
-    swapsById.get(log.args.swapId)?.events.push({
-      kind: "expired",
-      transactionHash: log.transactionHash,
-      blockNumber: log.blockNumber,
-      logIndex: log.logIndex,
-    });
-  });
-
-  const swaps = [...swapsById.values()];
-  for (const swap of swaps) {
-    const uniqueEvents = new Map(
-      swap.events.map((event) => [`${event.transactionHash.toLowerCase()}-${event.logIndex}`, event]),
-    );
-    swap.events = [...uniqueEvents.values()].sort(eventPosition);
+export async function loadSwapHistory(user: Address): Promise<SwapHistorySnapshot> {
+  // Pages are read only from the persistent index. No wallet address or cache
+  // miss can cause this route to backfill or make an upstream RPC call.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let cursor: string | null = null;
+    let snapshot: SwapHistorySnapshot | undefined;
+    const cursors = new Set<string>();
+    const swaps = new Set<string>();
+    let restart = false;
+    do {
+      const query = new URLSearchParams({ user, limit: "100", ...(cursor ? { cursor } : {}) });
+      const response = await fetch(`/api/history?${query}`, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
+      if (response.status === 409) { restart = true; break; }
+      if (!response.ok) throw new Error(response.status === 503 ? "History index is synchronizing. Please retry shortly." : "History service is unavailable. Please retry shortly.");
+      const page = parseHistoryPage(await response.json(), user);
+      if (snapshot && (snapshot.blockHash !== page.snapshot.blockHash || snapshot.blockNumber !== page.snapshot.blockNumber)) {
+        restart = true; break;
+      }
+      if (!snapshot) snapshot = { ...page.snapshot, swaps: [] };
+      snapshot.stale ||= page.snapshot.stale;
+      for (const swap of page.snapshot.swaps) {
+        if (swaps.has(swap.swapId.toLowerCase())) throw new Error("History pagination repeated a swap.");
+        swaps.add(swap.swapId.toLowerCase()); snapshot.swaps.push(swap);
+      }
+      cursor = page.nextCursor;
+      if (cursor) {
+        if (cursors.has(cursor)) throw new Error("History pagination did not advance.");
+        cursors.add(cursor);
+      }
+    } while (cursor);
+    if (!restart && snapshot) return snapshot;
   }
-
-  await addEventTimestamps(swaps);
-  const checkpointBlockNumber = latestBlock > REORG_OVERLAP_BLOCKS ? latestBlock - REORG_OVERLAP_BLOCKS : 0n;
-  const checkpoint = await publicClient.getBlock({ blockNumber: checkpointBlockNumber });
-  const confirmedHead = await publicClient.getBlock({ blockNumber: latestBlock });
-  if (confirmedHead.hash !== block.hash) {
-    throw new Error("Ethereum reorganized during the history scan. History will be retried.");
-  }
-  return {
-    user,
-    blockNumber: latestBlock,
-    blockHash: block.hash,
-    blockTimestamp: Number(block.timestamp),
-    checkpointBlockNumber,
-    checkpointBlockHash: checkpoint.hash,
-    swaps: swaps.sort((left, right) =>
-      left.auctionEndTimestamp > right.auctionEndTimestamp ? -1 : 1,
-    ),
-  };
+  throw new Error("History changed during loading. Please retry.");
 }
 
 /** Use the timestamp of the last scanned block, not wall-clock time. */
@@ -299,13 +143,8 @@ export function deriveSwapStatus(swap: SwapHistory, chainTimestamp: number): Swa
 }
 
 export function currentWinningBid(swap: SwapHistory): HistoryEvent | undefined {
-  for (let index = swap.events.length - 1; index >= 0; index -= 1) {
-    const event = swap.events[index];
-    if (event?.kind === "bid") return event;
-  }
+  for (let index = swap.events.length - 1; index >= 0; index--) if (swap.events[index]?.kind === "bid") return swap.events[index];
   return undefined;
 }
 
-export function transactionUrl(hash: Hash): string {
-  return `https://etherscan.io/tx/${hash}`;
-}
+export function transactionUrl(hash: Hash): string { return `https://etherscan.io/tx/${hash}`; }

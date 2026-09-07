@@ -1430,3 +1430,20 @@ summary:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+.transaction-monitor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  border: 1px solid #d4d4d4;
+  border-radius: 0.75rem;
+  font-size: 0.85rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.transaction-monitor button { padding: 0.4rem 0.7rem; }
+.index-status { font-size: 0.8rem; color: #636363; overflow-wrap: anywhere; }
+.index-status.stale { color: #936011; }

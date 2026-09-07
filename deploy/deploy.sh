@@ -12,6 +12,8 @@ readonly kucoin_service="chainjump-kucoin-cache.service"
 readonly kucoin_service_source="${deploy_root}/deploy/systemd/${kucoin_service}"
 readonly kucoin_service_target="/etc/systemd/system/${kucoin_service}"
 readonly kucoin_cache_file="/var/cache/chainjump/kucoin-quote.json"
+readonly api_service="chainjump-api.service"
+readonly api_environment="/etc/chainjump-website/rpc.env"
 readonly acme_webroot="/var/lib/letsencrypt"
 readonly org_certificate="/etc/letsencrypt/live/chainjump.org/fullchain.pem"
 readonly st_certificate="/etc/letsencrypt/live/chainjump.st/fullchain.pem"
@@ -81,13 +83,19 @@ if [[ "${source_root}" == "${deploy_root}" ]]; then
     fail "run this script from a source checkout, not ${deploy_root}"
 fi
 
-for required_command in certbot getent nginx node npm openssl python3 rsync stat systemctl; do
+for required_command in certbot curl getent nginx node npm openssl python3 rsync stat systemctl; do
     command -v "${required_command}" >/dev/null \
         || fail "required command not found: ${required_command}"
 done
 
 node -e 'const major = Number(process.versions.node.split(".")[0]); process.exit(major >= 22 ? 0 : 1)' \
     || fail "Node.js 22 or newer is required"
+/usr/bin/env PATH=/usr/local/bin:/usr/bin:/bin node --input-type=module \
+    -e 'import { DatabaseSync } from "node:sqlite"; const db = new DatabaseSync(":memory:"); db.close()' \
+    || fail "The API service requires Node.js with node:sqlite (22.13+ or 24+)"
+[[ -s "${api_environment}" ]] || fail "configure the private website RPC environment at ${api_environment} first"
+[[ "$(stat -c '%u:%a' "${api_environment}")" == "0:600" ]] \
+    || fail "${api_environment} must be owned by root with mode 0600"
 python3 -c 'import markdown_it' \
     || fail "required Python package not found: markdown-it-py"
 
@@ -116,8 +124,17 @@ rsync --archive --delete \
     --exclude='playwright-report/' \
     --exclude='.playwright/' \
     --exclude='*.log' \
+    --exclude='.env*' \
+    --exclude='*.sqlite*' \
     --exclude='.DS_Store' \
     "${source_root}/" "${staging_root}/"
+
+# The backend uses only the exact locked production dependencies. No endpoint
+# credentials, databases, or development dependencies enter the release tree.
+(
+    cd "${staging_root}"
+    npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+)
 
 install -d -m 0755 "${staging_root}/dist" "${staging_root}/build"
 rsync --archive --delete "${source_root}/dist/" "${staging_root}/dist/"
@@ -128,7 +145,25 @@ python3 "${source_root}/deploy/render.py" \
 install -d -o root -g root -m 0755 \
     "${deploy_root}" \
     "${acme_webroot}/.well-known/acme-challenge"
-rsync --archive --delete --chown=root:root "${staging_root}/" "${deploy_root}/"
+# Install the backend first. Keep the currently served app/docs intact until
+# the index is ready and Nginx has enabled the API routes.
+rsync --archive --delete --chown=root:root --exclude='dist/' --exclude='build/' \
+    "${staging_root}/" "${deploy_root}/"
+
+install -m 0644 "${deploy_root}/deploy/systemd/${api_service}" "/etc/systemd/system/${api_service}"
+systemctl daemon-reload
+systemctl enable "${api_service}"
+systemctl restart "${api_service}"
+api_ready=false
+for _ in {1..180}; do
+    if curl --silent --fail --max-time 2 http://127.0.0.1:8787/api/health >/dev/null; then
+        api_ready=true
+        break
+    fi
+    sleep 1
+done
+systemctl is-active --quiet "${api_service}" || fail "${api_service} did not remain active"
+[[ "${api_ready}" == true ]] || fail "${api_service} did not synchronize within three minutes"
 
 previous_cache_inode="$(stat -c '%i' "${kucoin_cache_file}" 2>/dev/null || true)"
 install -m 0644 "${kucoin_service_source}" "${kucoin_service_target}"
@@ -218,6 +253,11 @@ remove_legacy_config
 nginx -t
 systemctl enable --now nginx
 systemctl reload nginx
+# Publish only after the read API and its routes are available. Delay updates
+# and removals so newly referenced assets arrive before old assets disappear.
+install -d -o root -g root -m 0755 "${deploy_root}/dist" "${deploy_root}/build"
+rsync --archive --delete-delay --delay-updates --chown=root:root "${staging_root}/dist/" "${deploy_root}/dist/"
+rsync --archive --delete-delay --delay-updates --chown=root:root "${staging_root}/build/" "${deploy_root}/build/"
 # Directory hooks also apply to certificates obtained before this deployment;
 # certonly/webroot does not install Nginx's automatic renewal integration.
 install -d -o root -g root -m 0755 "${renewal_hook_directory}"

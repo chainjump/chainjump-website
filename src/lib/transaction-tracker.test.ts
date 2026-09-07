@@ -75,6 +75,23 @@ afterEach(() => {
 });
 
 describe("page-lifetime transaction tracking", () => {
+  it("resumes with a persisted nonce even after the original disappeared", async () => {
+    rpc.getTransaction.mockRejectedValue(new Error("unknown original"));
+    head = 140n; minedAt = 112n;
+    const tracker = trackTransaction({ hash: ORIGINAL_HASH, account: ACCOUNT, fromBlock: 100n, nonce: NONCE });
+    trackers.push(tracker);
+    await expect(tracker.receipt).resolves.toEqual(confirmedReceipt(REPLACEMENT_HASH, 112n));
+    expect(rpc.getTransaction).not.toHaveBeenCalled();
+  });
+
+  it("rejects a receipt from an orphaned block and continues monitoring", async () => {
+    const receipt = { ...confirmedReceipt(ORIGINAL_HASH, 101n), blockHash: toHex(999n, { size: 32 }) };
+    rpc.getTransactionReceipt.mockResolvedValue(receipt);
+    const tracker = startTracker(); const completed = vi.fn(); void tracker.receipt.then(completed);
+    await vi.advanceTimersByTimeAsync(4000); expect(completed).not.toHaveBeenCalled();
+    rpc.getTransactionReceipt.mockResolvedValue(confirmedReceipt(ORIGINAL_HASH, 101n));
+    await vi.advanceTimersByTimeAsync(4000); expect(completed).toHaveBeenCalledTimes(1);
+  });
   it("recovers an older replacement after the UI timeout and an RPC failure, exactly once", async () => {
     const tracker = startTracker();
     const onConfirmed = vi.fn();

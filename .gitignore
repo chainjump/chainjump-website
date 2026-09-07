@@ -6,3 +6,5 @@ test-results/
 .playwright/
 *.log
 .DS_Store
+.env*
+*.sqlite*
