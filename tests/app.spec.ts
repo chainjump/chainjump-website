@@ -389,7 +389,7 @@ test("uses the connected balance minus twice the create-intent gas estimate", as
   expect(balanceReads).toBe(initialReads + 2);
 });
 
-test("history polling, manual refresh, and focus read only the event index", async ({ page }) => {
+test("3-second history polling, manual refresh, and focus read only the event index", async ({ page }) => {
   await page.clock.install();
   await blockExternalRequests(page);
   await installMetaMaskStub(page);
@@ -408,8 +408,10 @@ test("history polling, manual refresh, and focus read only the event index", asy
   expect(historyReads).toBe(1);
   expect(balanceReads).toBe(0);
   const beforePolling = historyReads;
-  await page.clock.runFor(36_001);
-  await expect.poll(() => historyReads).toBeGreaterThanOrEqual(beforePolling + 3);
+  await page.clock.runFor(3_001);
+  await expect.poll(() => historyReads).toBe(beforePolling + 1);
+  await page.clock.runFor(6_000);
+  await expect.poll(() => historyReads).toBe(beforePolling + 3);
   const beforeFocus = historyReads;
   await page.evaluate(() => {
     window.dispatchEvent(new Event("focus"));

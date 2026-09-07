@@ -26,7 +26,7 @@ import { observeKucoinQuote, type KucoinQuote } from "./lib/quote";
 import type { PendingTransaction } from "./lib/pending-transactions";
 
 type ActiveTab = "swap" | "history";
-const HISTORY_REFRESH_INTERVAL_MS = 12_000;
+const HISTORY_REFRESH_INTERVAL_MS = 3_000;
 
 interface Notice {
   tone: "success" | "pending" | "error";

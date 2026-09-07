@@ -55,7 +55,7 @@ index and existing KuCoin cache are separate, intentional data stores.
   results for previously unseen wallets. Pagination cursors are pinned to a block
   hash; a changing snapshot returns 409 and the browser restarts pagination.
   Browser history loads once per wallet/network or view change and refreshes
-  every 12 seconds while visible with active swaps or
+  every 3 seconds while visible with active swaps or
   History open, and on focus/manual refresh. Refund eligibility uses the indexed
   block timestamp, never just a locally elapsed countdown. The UI exposes index
   height/age and disables refunds on stale snapshots or while catching up to a
