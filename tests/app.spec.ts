@@ -68,7 +68,7 @@ async function mockIndexedHistory(page: Page, onRead = () => {}) {
       chainId: 1, contract: CONTRACT_ADDRESS, deploymentBlock: String(CONTRACT_DEPLOYMENT_BLOCK),
       user: new URL(route.request().url()).searchParams.get("user"),
       blockNumber: String(CONTRACT_DEPLOYMENT_BLOCK + 5n), blockHash: toHex(1n, { size: 32 }),
-      blockTimestamp: Math.floor(now / 1000), finalizedBlockNumber: String(CONTRACT_DEPLOYMENT_BLOCK),
+      blockTimestamp: Math.floor(now / 1000),
       indexedAt: now, stale: false, swaps: [], nextCursor: null,
     }) });
   });
@@ -192,7 +192,7 @@ for (const scenario of [
     const now = Math.floor(Date.now() / 1000);
     await route.fulfill({ contentType: "application/json", body: JSON.stringify({ chainId: 1, contract: CONTRACT_ADDRESS,
       deploymentBlock: String(CONTRACT_DEPLOYMENT_BLOCK), user: TEST_ACCOUNT, blockNumber: String(blockNumber), blockHash,
-      blockTimestamp: now, finalizedBlockNumber: String(CONTRACT_DEPLOYMENT_BLOCK), indexedAt: Date.now(), stale: false,
+      blockTimestamp: now, indexedAt: Date.now(), stale: false,
       nextCursor: null, swaps: [{ swapId, user: TEST_ACCOUNT, recipientAddress: "4".repeat(95), ethPrincipal: "1000000000000000",
         minimumXmrAmount: "1", minimumPaymentHeight: "1", randomxDifficulty: "1", auctionEndTimestamp: now - 60,
         deadlineTimestamp: now + 3540, events: [{ kind: "created", transactionHash: toHex(30n, { size: 32 }),
@@ -498,7 +498,7 @@ test("history changes wallets and networks once, ignoring the previous wallet's 
     if (user === TEST_ACCOUNT) await firstResponse;
     await route.fulfill({ json: { chainId: 1, contract: CONTRACT_ADDRESS, deploymentBlock: String(CONTRACT_DEPLOYMENT_BLOCK), user,
       blockNumber: String(CONTRACT_DEPLOYMENT_BLOCK + (user === TEST_ACCOUNT ? 5n : 8n)), blockHash: toHex(1n, { size: 32 }),
-      blockTimestamp: Math.floor(Date.now() / 1000), finalizedBlockNumber: String(CONTRACT_DEPLOYMENT_BLOCK),
+      blockTimestamp: Math.floor(Date.now() / 1000),
       indexedAt: Date.now(), stale: false, swaps: [], nextCursor: null } });
   });
   await page.goto("/#history");

@@ -30,7 +30,6 @@ export interface SwapHistorySnapshot {
   blockNumber: bigint;
   blockHash: Hash;
   blockTimestamp: number;
-  finalizedBlockNumber: bigint;
   indexedAt: number;
   stale: boolean;
 }
@@ -67,7 +66,7 @@ export function parseHistoryPage(payload: unknown, user: Address): { snapshot: S
   }
   const blockNumber = quantity(page.blockNumber);
   const blockTimestamp = integer(page.blockTimestamp);
-  if (blockNumber < CONTRACT_DEPLOYMENT_BLOCK || quantity(page.finalizedBlockNumber) > blockNumber) throw new Error("Invalid history head.");
+  if (blockNumber < CONTRACT_DEPLOYMENT_BLOCK) throw new Error("Invalid history head.");
   const swaps = page.swaps.map((value): SwapHistory => {
     const swap = object(value);
     if (address(swap.user).toLowerCase() !== user.toLowerCase() || typeof swap.recipientAddress !== "string" ||
@@ -93,7 +92,7 @@ export function parseHistoryPage(payload: unknown, user: Address): { snapshot: S
       auctionEndTimestamp: integer(swap.auctionEndTimestamp), deadlineTimestamp: integer(swap.deadlineTimestamp), events };
   });
   return { snapshot: { user, swaps, blockNumber, blockHash: hash(page.blockHash), blockTimestamp,
-    finalizedBlockNumber: quantity(page.finalizedBlockNumber), indexedAt: integer(page.indexedAt), stale: page.stale },
+    indexedAt: integer(page.indexedAt), stale: page.stale },
     nextCursor: page.nextCursor as string | null };
 }
 

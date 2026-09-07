@@ -46,11 +46,19 @@ index and existing KuCoin cache are separate, intentional data stores.
 - The backend backfills `IntentCreated`, `BestBidChanged`, `SwapSettled`, and
   `SwapExpired` once, with adaptive block ranges. It then follows new blocks on
   a 12-second schedule independent of visitor traffic, advancing chain timestamps
-  even on empty blocks. SQLite stores canonical events, header checkpoints,
-  finalized checkpoints, and the restart cursor outside the release directory.
-  Reorganizations roll back to a common checkpoint and replay the affected range;
-  a changed finalized checkpoint fails closed for operator review. Failed scans
-  mark history stale and never claim full synchronization.
+  even on empty blocks. SQLite stores canonical events, the latest indexed header,
+  and the restart cursor outside the release directory. Like the solver, the
+  indexer assumes only the current tip can be replaced: a block with one canonical
+  successor is treated as stable. This is an application assumption, not Ethereum
+  consensus finality. A replaced tip's events are atomically replaced, including
+  by an empty event set. Detected deeper changes and regressed RPC heads fail
+  closed; failed scans mark history stale and never claim full synchronization.
+  No `finalized` polling or general multi-block rollback is performed.
+  A normal single-successor cycle uses three RPC calls (latest header, new logs,
+  and one range-end hash check); an unchanged tip uses one. Catch-up, tip
+  replacements, event-block timestamps, and retries can require more. Existing
+  databases resume without rebuilding events or resetting RPC usage; obsolete
+  header checkpoints and finality metadata are pruned on a successful sync.
 - `/api/history?user=0x...&limit=100` serves only the local index, including empty
   results for previously unseen wallets. Pagination cursors are pinned to a block
   hash; a changing snapshot returns 409 and the browser restarts pagination.

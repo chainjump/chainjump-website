@@ -52,20 +52,7 @@ export class EventIndex {
     catch (error) { this.db.exec("ROLLBACK"); throw error; }
   }
 
-  rollback(number) {
-    this.transaction(() => {
-      this.db.prepare("DELETE FROM events WHERE block_number > ?").run(number);
-      this.db.prepare("DELETE FROM headers WHERE number > ?").run(number);
-      const anchor = this.db.prepare("SELECT * FROM headers WHERE number=?").get(number);
-      const old = this.state();
-      this.setMeta("state", anchor ? {
-        ...old, blockNumber: anchor.number, blockHash: anchor.hash, blockTimestamp: anchor.timestamp,
-        stale: true, caughtUp: false,
-      } : null);
-    });
-  }
-
-  applyRange(from, end, logs, headers) {
+  applyRange(from, end, logs, headers, stableBlockNumber) {
     const records = logs.map((log) => {
       const number = Number(BigInt(log.blockNumber));
       const position = Number(BigInt(log.logIndex));
@@ -85,16 +72,14 @@ export class EventIndex {
         payload: json({ args, timestamp: header.timestamp }) };
     });
     this.transaction(() => {
-      const insertHeader = this.db.prepare("INSERT OR REPLACE INTO headers VALUES (?, ?, ?, ?)");
-      for (const h of headers.values()) insertHeader.run(h.number, h.hash, h.parentHash, h.timestamp);
-      insertHeader.run(end.number, end.hash, end.parentHash, end.timestamp);
+      this.db.prepare("INSERT OR REPLACE INTO headers VALUES (?, ?, ?, ?)").run(end.number, end.hash, end.parentHash, end.timestamp);
       // A replay replaces canonical event positions; this is index correctness,
       // not caching or deduplicating incoming RPC requests.
       this.db.prepare("DELETE FROM events WHERE block_number BETWEEN ? AND ?").run(from, end.number);
       const insert = this.db.prepare("INSERT INTO events VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
       for (const r of records) insert.run(r.number, r.position, r.hash, r.tx, r.swapId, r.kind, r.user, r.payload);
       this.setMeta("state", { ...this.state(), blockNumber: end.number, blockHash: end.hash,
-        blockTimestamp: end.timestamp, caughtUp: false, stale: true });
+        blockTimestamp: end.timestamp, stableBlockNumber, caughtUp: false, stale: true });
     });
   }
 
@@ -126,7 +111,7 @@ export class EventIndex {
     });
     return { chainId: 1, contract: this.contract, deploymentBlock: String(this.firstBlock), user: user.toLowerCase(),
       blockNumber: String(state.blockNumber), blockHash: state.blockHash, blockTimestamp: state.blockTimestamp,
-      finalizedBlockNumber: String(state.finalizedBlockNumber ?? 0), indexedAt: state.indexedAt ?? 0,
+      indexedAt: state.indexedAt ?? 0,
       stale: Boolean(state.stale || !state.caughtUp || this.now() - state.indexedAt > 60_000 ||
         this.now() - state.blockTimestamp * 1000 > 120_000),
       swaps, nextCursor: creations.length > limit ? `${snapshot}:${offset + limit}` : null };
@@ -145,37 +130,47 @@ export async function verifyDeployment(request) {
 export async function syncIndex(index, request, { chunkSize = 1000, maximumChunks = 100, now = Date.now } = {}) {
   try {
     const head = blockHeader(await request("eth_getBlockByNumber", ["latest", false]));
-    const finalized = blockHeader(await request("eth_getBlockByNumber", ["finalized", false]));
-    if (head.number < index.firstBlock || finalized.number > head.number) throw new Error("RPC head is inconsistent.");
-    let state = index.state();
+    if (head.number < index.firstBlock) throw new Error("RPC head is inconsistent.");
+    const state = index.state();
+    let from = state ? state.blockNumber + 1 : index.firstBlock;
+    let replacement;
     if (state) {
-      if (head.number < (state.finalizedBlockNumber ?? 0)) throw new Error("RPC head is behind the stored finalized checkpoint.");
-      const anchor = head.number >= state.blockNumber
-        ? blockHeader(await request("eth_getBlockByNumber", [hex(state.blockNumber), false])) : null;
-      if (!anchor || anchor.hash !== state.blockHash) {
-        if (state.finalizedBlockHash && state.finalizedBlockNumber >= index.firstBlock) {
-          const stable = blockHeader(await request("eth_getBlockByNumber", [hex(state.finalizedBlockNumber), false]));
-          if (stable.hash !== state.finalizedBlockHash) throw new Error("Previously finalized history changed; operator review required.");
+      // Match the solver's operating assumption: only the current tip can be
+      // replaced; one canonical successor makes its parent stable. This is not
+      // Ethereum consensus finality. Old databases already retain the tip header.
+      const stable = state.stableBlockNumber ?? state.blockNumber - 1;
+      if (head.number < state.blockNumber || head.number <= stable) throw new Error("RPC head regressed behind the indexed checkpoint.");
+      const stored = index.db.prepare("SELECT * FROM headers WHERE number=?").get(state.blockNumber);
+      if (!stored || stored.hash !== state.blockHash) throw new Error("Index tip checkpoint is missing or inconsistent.");
+      if (head.number === state.blockNumber) {
+        if (head.hash !== state.blockHash) replacement = head;
+      } else if (head.number !== state.blockNumber + 1 || head.parentHash !== state.blockHash) {
+        const anchor = blockHeader(await request("eth_getBlockByNumber", [hex(state.blockNumber), false]));
+        if (anchor.number !== state.blockNumber || (head.number === state.blockNumber + 1 && anchor.hash !== head.parentHash)) {
+          throw new Error("RPC checkpoint does not match the selected head.");
         }
-        // Only stored block boundaries are needed: replay from a common boundary,
-        // which may predate the fork, instead of storing every empty block.
-        const candidates = index.db.prepare("SELECT * FROM headers WHERE number <= ? ORDER BY number DESC").iterate(Math.min(head.number, state.blockNumber - 1));
-        let common = index.firstBlock - 1;
-        for (const candidate of candidates) {
-          const canonical = blockHeader(await request("eth_getBlockByNumber", [hex(candidate.number), false]));
-          if (canonical.hash === candidate.hash) { common = candidate.number; break; }
-          if (candidate.number <= (state.finalizedBlockNumber ?? 0)) throw new Error("Previously finalized history changed; operator review required.");
+        if (anchor.hash !== state.blockHash) replacement = anchor;
+      }
+      if (replacement) {
+        if (stable >= state.blockNumber || replacement.parentHash !== stored.parent_hash) {
+          throw new Error("Reorganization exceeds the supported one-block tip model; operator review required.");
         }
-        index.rollback(common);
-        state = index.state();
+        // Keep the old snapshot stale until its tip is atomically replaced,
+        // including when the replacement block contains no contract events.
+        from = state.blockNumber;
+        index.setMeta("state", { ...state, stale: true, caughtUp: false });
+      } else if (head.number > state.blockNumber) {
+        // Persist this observation even if fetching the successor's logs fails.
+        index.setMeta("state", { ...state, stableBlockNumber: state.blockNumber });
       }
     }
-    let from = state ? state.blockNumber + 1 : index.firstBlock;
     let width = chunkSize;
     let chunks = 0;
     while (from <= head.number && chunks < maximumChunks) {
       const to = Math.min(head.number, from + width - 1);
       const before = to === head.number ? head : blockHeader(await request("eth_getBlockByNumber", [hex(to), false]));
+      if (before.number !== to) throw new Error("RPC returned the wrong range-end block.");
+      if (to === head.number - 1 && before.hash !== head.parentHash) throw new Error("RPC range end does not match the selected head's parent.");
       let logs;
       try {
         logs = await request("eth_getLogs", [{ address: index.contract, fromBlock: hex(from), toBlock: hex(to) }]);
@@ -185,38 +180,32 @@ export async function syncIndex(index, request, { chunkSize = 1000, maximumChunk
         throw error;
       }
       const headers = new Map([[before.number, before]]);
+      if (replacement && replacement.number >= from && replacement.number <= to) {
+        if (replacement.number === to && replacement.hash !== before.hash) throw new Error("Ethereum reorganized during indexing.");
+        headers.set(replacement.number, replacement);
+      }
       for (const log of logs) {
         const number = Number(BigInt(log.blockNumber));
+        if (!Number.isSafeInteger(number) || number < from || number > to) throw new Error("Inconsistent indexed event block.");
         if (!headers.has(number)) headers.set(number, blockHeader(await request("eth_getBlockByNumber", [hex(number), false])));
+        if (headers.get(number).number !== number) throw new Error("RPC returned the wrong event block.");
       }
       const after = blockHeader(await request("eth_getBlockByNumber", [hex(to), false]));
-      if (before.hash !== after.hash) throw new Error("Ethereum reorganized during indexing.");
-      const previous = index.state();
-      if (previous) {
-        const checked = blockHeader(await request("eth_getBlockByNumber", [hex(previous.blockNumber), false]));
-        if (checked.hash !== previous.blockHash) throw new Error("Index checkpoint changed during indexing.");
-      }
-      index.applyRange(from, after, logs, headers);
+      if (after.number !== to || before.hash !== after.hash) throw new Error("Ethereum reorganized during indexing.");
+      index.applyRange(from, after, logs, headers, Math.min(to, head.number - 1));
       from = to + 1;
       chunks++;
     }
-    const checkedHead = blockHeader(await request("eth_getBlockByNumber", [hex(head.number), false]));
-    if (checkedHead.hash !== head.hash) throw new Error("Ethereum reorganized during indexing.");
     const current = index.state();
     const caughtUp = current?.blockNumber === head.number;
     if (current) index.transaction(() => {
-      if (finalized.number >= index.firstBlock && finalized.number <= current.blockNumber) {
-        index.db.prepare("INSERT OR REPLACE INTO headers VALUES (?, ?, ?, ?)")
-          .run(finalized.number, finalized.hash, finalized.parentHash, finalized.timestamp);
-        // Events retain their own timestamps. Only the finalized boundary and
-        // recent headers are needed for rollback; empty-block headers must not
-        // grow indefinitely alongside a tiny contract event history.
-        index.db.prepare("DELETE FROM headers WHERE number < ?").run(finalized.number);
-      }
-      index.setMeta("state", { ...current, initialized: Boolean(current.initialized || caughtUp),
-        caughtUp, stale: !caughtUp, indexedAt: caughtUp ? now() : current.indexedAt,
-        finalizedBlockNumber: Math.min(finalized.number, current.blockNumber),
-        finalizedBlockHash: finalized.number <= current.blockNumber ? finalized.hash : current.blockHash });
+      // Event timestamps are stored with events. The tip's parent hash is all
+      // we need to bound a replacement; older header checkpoints can be pruned.
+      index.db.prepare("DELETE FROM headers WHERE number <> ?").run(current.blockNumber);
+      index.setMeta("state", { blockNumber: current.blockNumber, blockHash: current.blockHash,
+        blockTimestamp: current.blockTimestamp, stableBlockNumber: current.stableBlockNumber ?? current.blockNumber - 1,
+        initialized: Boolean(current.initialized || caughtUp), caughtUp, stale: !caughtUp,
+        indexedAt: caughtUp ? now() : current.indexedAt });
     });
     return index.state();
   } catch (error) {

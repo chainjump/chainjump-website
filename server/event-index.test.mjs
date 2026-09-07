@@ -12,7 +12,7 @@ const OTHER = "0x2222222222222222222222222222222222222222";
 const hash = (n) => toHex(BigInt(n), { size: 32 });
 
 export function chainFixture() {
-  const chain = { head: 110, finalized: 100, forkAt: Infinity, fork: 0, logs: [], calls: [], maxRange: Infinity };
+  const chain = { head: 110, forkAt: Infinity, fork: 0, logs: [], calls: [], maxRange: Infinity };
   chain.hash = (n) => hash(n + (n >= chain.forkAt ? chain.fork * 10000 : 0));
   chain.header = (n) => ({ number: hex(n), hash: chain.hash(n), parentHash: chain.hash(n - 1), timestamp: hex(n * 12) });
   chain.event = (name, n, id = 1, user = USER, logIndex = 0) => {
@@ -29,7 +29,7 @@ export function chainFixture() {
   chain.request = async (method, params) => {
     chain.calls.push({ method, params });
     if (method === "eth_getBlockByNumber") {
-      const number = params[0] === "latest" ? chain.head : params[0] === "finalized" ? chain.finalized : Number(BigInt(params[0]));
+      const number = params[0] === "latest" ? chain.head : Number(BigInt(params[0]));
       return chain.header(number);
     }
     if (method === "eth_getLogs") {
@@ -80,20 +80,73 @@ test("restart resumes the saved cursor and advances the timestamp on empty block
   } finally { index.close(); await rm(directory, { recursive: true }); }
 });
 
-test("shallow and deeper unfinalized reorgs remove orphaned creations and terminal events", async () => {
-  const c = chainFixture(); c.head = 105;
-  c.logs = [c.event("IntentCreated", 101)];
+test("normal successor scans use three RPC calls and an unchanged tip uses one", async () => {
+  const c = chainFixture();
+  let now = 1_000;
+  const index = new EventIndex(":memory:", { firstBlock: 100 });
+  try {
+    await syncIndex(index, c.request, { now: () => now });
+    for (let i = 0; i < 5; i++) {
+      c.head++; c.calls = []; now += 12_000;
+      // Both an empty block and an event in the new tip take exactly three reads.
+      if (i === 0) c.logs.push(c.event("IntentCreated", c.head));
+      await syncIndex(index, c.request, { now: () => now });
+      assert.deepEqual(c.calls, [
+        { method: "eth_getBlockByNumber", params: ["latest", false] },
+        { method: "eth_getLogs", params: [{ address: CONTRACT, fromBlock: hex(c.head), toBlock: hex(c.head) }] },
+        { method: "eth_getBlockByNumber", params: [hex(c.head), false] },
+      ]);
+      assert.equal(index.state().stableBlockNumber, c.head - 1);
+      assert.equal(index.state().blockTimestamp, c.head * 12);
+      assert.equal(index.db.prepare("SELECT COUNT(*) AS count FROM headers").get().count, 1);
+      c.calls = []; now += 12_000;
+      await syncIndex(index, c.request, { now: () => now });
+      assert.deepEqual(c.calls, [{ method: "eth_getBlockByNumber", params: ["latest", false] }]);
+      assert.equal(index.state().indexedAt, now);
+      assert.equal(index.state().stale, false);
+    }
+    assert.equal(Object.hasOwn(index.history(USER), "finalizedBlockNumber"), false);
+  } finally { index.close(); }
+});
+
+for (const eventName of ["IntentCreated", "BestBidChanged", "SwapSettled", "SwapExpired"]) {
+  for (const advance of [0, 1, 5]) test(`removes a replaced tip ${eventName} when the next poll advances ${advance} blocks`, async () => {
+    const c = chainFixture();
+    const created = c.event("IntentCreated", 101);
+    c.logs = [created, c.event(eventName, 110, eventName === "IntentCreated" ? 2 : 1)];
+    const index = new EventIndex(":memory:", { firstBlock: 100 });
+    try {
+      await syncIndex(index, c.request);
+      const oldHash = index.state().blockHash;
+      c.forkAt = 110; c.fork = 1; c.logs = [created]; c.head += advance; c.calls = [];
+      await syncIndex(index, c.request);
+      assert.equal(index.history(USER).swaps.length, 1);
+      assert.deepEqual(index.history(USER).swaps[0].events.map(event => event.kind), ["created"]);
+      assert.equal(index.state().blockNumber, c.head);
+      assert.notEqual(index.state().blockHash, oldHash);
+      assert.equal(index.state().blockHash, c.hash(c.head));
+      assert.equal(index.state().stale, false);
+      assert.equal(c.calls.find(call => call.method === "eth_getLogs").params[0].fromBlock, hex(110));
+    } finally { index.close(); }
+  });
+}
+
+test("a tip replacement replays new events and invalidates same-height pagination", async () => {
+  const c = chainFixture();
+  const created = c.event("IntentCreated", 101);
+  c.logs = [created, c.event("IntentCreated", 110, 2)];
   const index = new EventIndex(":memory:", { firstBlock: 100 });
   try {
     await syncIndex(index, c.request);
-    c.head = 110; c.logs.push(c.event("SwapExpired", 108), c.event("IntentCreated", 109, 2));
+    const cursor = index.history(USER, { limit: 1 }).nextCursor;
+    c.forkAt = 110; c.fork = 1; c.logs = [created, c.event("BestBidChanged", 110)];
     await syncIndex(index, c.request);
-    assert.equal(index.history(USER).swaps.length, 2);
-    c.forkAt = 107; c.fork = 1; c.logs = [c.logs[0], c.event("BestBidChanged", 108)];
-    await syncIndex(index, c.request);
+    assert.throws(() => index.history(USER, { cursor }), error => error.status === 409);
     assert.equal(index.history(USER).swaps.length, 1);
     assert.deepEqual(index.history(USER).swaps[0].events.map((event) => event.kind), ["created", "bid"]);
-    c.forkAt = 103; c.fork = 2; c.logs = [c.logs[0], c.event("SwapSettled", 104)];
+    assert.equal(index.history(USER).swaps[0].events[1].timestamp, 110 * 12);
+    // Another replacement of the same still-unconfirmed tip is supported too.
+    c.fork = 2; c.logs = [created, c.event("SwapSettled", 110)];
     await syncIndex(index, c.request);
     assert.deepEqual(index.history(USER).swaps[0].events.map((event) => event.kind), ["created", "settled"]);
   } finally { index.close(); }
@@ -143,6 +196,72 @@ test("inconsistent log hashes and head changes fail closed", async () => {
   } finally { index.close(); }
 });
 
+test("a tip reorg during log retrieval discards the range and recovers on the next poll", async () => {
+  const c = chainFixture();
+  const created = c.event("IntentCreated", 101);
+  c.logs = [created];
+  const index = new EventIndex(":memory:", { firstBlock: 100 });
+  try {
+    await syncIndex(index, c.request);
+    c.head++; c.logs.push(c.event("SwapExpired", 111));
+    await assert.rejects(syncIndex(index, async (method, params) => {
+      const result = await c.request(method, params);
+      if (method === "eth_getLogs") { c.forkAt = 111; c.fork = 1; c.logs = [created]; }
+      return result;
+    }), /reorganized/);
+    assert.equal(index.state().blockNumber, 110);
+    assert.equal(index.state().stableBlockNumber, 110);
+    assert.equal(index.state().stale, true);
+    assert.deepEqual(index.history(USER).swaps[0].events.map(event => event.kind), ["created"]);
+    c.calls = [];
+    await syncIndex(index, c.request);
+    assert.equal(c.calls.length, 3);
+    assert.equal(index.state().blockHash, c.hash(111));
+    assert.equal(index.state().stale, false);
+  } finally { index.close(); }
+});
+
+test("chunked catch-up replaces only the old tip and preserves event timestamps", async () => {
+  const c = chainFixture();
+  const created = c.event("IntentCreated", 101);
+  c.logs = [created, c.event("SwapExpired", 110)];
+  const index = new EventIndex(":memory:", { firstBlock: 100 });
+  try {
+    await syncIndex(index, c.request);
+    c.forkAt = 110; c.fork = 1; c.head = 116; c.maxRange = 2;
+    c.logs = [created, c.event("BestBidChanged", 110), c.event("SwapSettled", 113), c.event("IntentCreated", 116, 2)];
+    await syncIndex(index, c.request, { chunkSize: 8, maximumChunks: 1 });
+    assert.equal(index.state().blockNumber, 111);
+    assert.equal(index.state().stableBlockNumber, 111);
+    assert.equal(index.history(USER).stale, true);
+    await syncIndex(index, c.request, { chunkSize: 2 });
+    assert.equal(index.state().blockNumber, 116);
+    assert.equal(index.state().stableBlockNumber, 115);
+    assert.equal(index.state().stale, false);
+    const history = index.history(USER);
+    assert.equal(history.swaps.length, 2);
+    assert.deepEqual(history.swaps[1].events.map(event => [event.kind, event.timestamp]), [
+      ["created", 101 * 12], ["bid", 110 * 12], ["settled", 113 * 12],
+    ]);
+    assert.equal(index.db.prepare("SELECT COUNT(*) AS count FROM headers").get().count, 1);
+  } finally { index.close(); }
+});
+
+test("a provider returning a checkpoint from a different branch cannot rewrite events", async () => {
+  const c = chainFixture(); c.logs = [c.event("IntentCreated", 101)];
+  const index = new EventIndex(":memory:", { firstBlock: 100 });
+  try {
+    await syncIndex(index, c.request);
+    c.head++; c.forkAt = 110; c.fork = 1;
+    await assert.rejects(syncIndex(index, async (method, params) => {
+      const result = await c.request(method, params);
+      return method === "eth_getBlockByNumber" && params[0] === hex(110) ? { ...result, hash: hash(110) } : result;
+    }), /checkpoint does not match/);
+    assert.equal(index.state().blockHash, hash(110));
+    assert.equal(index.history(USER).stale, true);
+  } finally { index.close(); }
+});
+
 test("pagination rejects snapshots changed by a new head", async () => {
   const c = chainFixture(); c.logs = [c.event("IntentCreated", 101, 1), c.event("IntentCreated", 102, 2)];
   const index = new EventIndex(":memory:", { firstBlock: 100 });
@@ -154,16 +273,119 @@ test("pagination rejects snapshots changed by a new head", async () => {
   } finally { index.close(); }
 });
 
-test("a changed finalized checkpoint or regressed RPC head is never silently accepted", async () => {
-  const c = chainFixture(); c.finalized = 105; c.logs = [c.event("IntentCreated", 101)];
+test("a regressed RPC head never rolls back the saved index", async () => {
+  const c = chainFixture(); c.logs = [c.event("IntentCreated", 101)];
+  const now = () => c.head * 12000;
+  const index = new EventIndex(":memory:", { firstBlock: 100, now });
+  try {
+    await syncIndex(index, c.request, { now });
+    c.head = 109;
+    await assert.rejects(syncIndex(index, c.request), /regressed/);
+    assert.equal(index.state().blockNumber, 110);
+    assert.equal(index.history(USER).stale, true);
+    c.head = 110;
+    await syncIndex(index, c.request, { now });
+    assert.equal(index.history(USER).stale, false);
+  } finally { index.close(); }
+});
+
+for (const advance of [0, 1, 5]) test(`a deeper reorg fails closed after ${advance} successor blocks`, async () => {
+  const c = chainFixture(); c.logs = [c.event("IntentCreated", 101), c.event("SwapExpired", 110)];
   const index = new EventIndex(":memory:", { firstBlock: 100 });
   try {
     await syncIndex(index, c.request);
-    c.head = 104; c.finalized = 100;
-    await assert.rejects(syncIndex(index, c.request), /behind.*finalized/);
+    const savedEvents = index.db.prepare("SELECT * FROM events ORDER BY block_number, log_index").all();
+    c.head += advance; c.forkAt = 109; c.fork = 1;
+    await assert.rejects(syncIndex(index, c.request), /exceeds.*one-block/);
     assert.equal(index.state().blockNumber, 110);
-    c.head = 110; c.finalized = 105; c.forkAt = 104; c.fork = 1;
-    await assert.rejects(syncIndex(index, c.request), /finalized history changed/);
+    assert.deepEqual(index.db.prepare("SELECT * FROM events ORDER BY block_number, log_index").all(), savedEvents);
     assert.equal(index.history(USER).stale, true);
   } finally { index.close(); }
+});
+
+test("failed tip replay retains the old events as stale until atomic replacement succeeds", async () => {
+  const c = chainFixture();
+  const created = c.event("IntentCreated", 101);
+  c.logs = [created, c.event("SwapExpired", 110)];
+  const now = () => c.head * 12000;
+  const index = new EventIndex(":memory:", { firstBlock: 100, now });
+  try {
+    await syncIndex(index, c.request, { now });
+    c.forkAt = 110; c.fork = 1; c.logs = [created];
+    await assert.rejects(syncIndex(index, async (method, params) => {
+      if (method === "eth_getLogs") throw Object.assign(new Error("budget exceeded"), { status: 429 });
+      return c.request(method, params);
+    }));
+    assert.equal(index.state().blockHash, hash(110));
+    assert.equal(index.history(USER).stale, true);
+    assert.deepEqual(index.history(USER).swaps[0].events.map(event => event.kind), ["created", "expired"]);
+    await syncIndex(index, c.request, { now });
+    assert.equal(index.state().blockHash, c.hash(110));
+    assert.equal(index.history(USER).stale, false);
+    assert.deepEqual(index.history(USER).swaps[0].events.map(event => event.kind), ["created"]);
+  } finally { index.close(); }
+});
+
+test("a successor observed before a failed scan makes the saved tip stable", async () => {
+  const c = chainFixture(); c.logs = [c.event("IntentCreated", 101)];
+  const index = new EventIndex(":memory:", { firstBlock: 100 });
+  try {
+    await syncIndex(index, c.request); c.head++;
+    await assert.rejects(syncIndex(index, async (method, params) => {
+      if (method === "eth_getLogs") throw Object.assign(new Error("budget exceeded"), { status: 429 });
+      return c.request(method, params);
+    }));
+    assert.equal(index.state().blockNumber, 110);
+    assert.equal(index.state().stableBlockNumber, 110);
+    c.head = 110;
+    await assert.rejects(syncIndex(index, c.request), /regressed/);
+    c.head = 111; c.forkAt = 110; c.fork = 1;
+    await assert.rejects(syncIndex(index, c.request), /exceeds.*one-block/);
+    assert.equal(index.history(USER).stale, true);
+  } finally { index.close(); }
+});
+
+test("an interrupted backfill checkpoint below the observed head is already stable", async () => {
+  const c = chainFixture(); c.logs = [c.event("IntentCreated", 101)];
+  const index = new EventIndex(":memory:", { firstBlock: 100 });
+  try {
+    await syncIndex(index, c.request, { chunkSize: 3, maximumChunks: 1 });
+    assert.equal(index.state().blockNumber, 102);
+    assert.equal(index.state().stableBlockNumber, 102);
+    c.forkAt = 102; c.fork = 1;
+    await assert.rejects(syncIndex(index, c.request), /exceeds.*one-block/);
+    assert.equal(index.state().blockNumber, 102);
+    assert.throws(() => index.history(USER), /synchronizing/);
+  } finally { index.close(); }
+});
+
+test("existing checkpoints upgrade on restart without rescanning events or resetting budgets", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "chainjump-index-upgrade-"));
+  const file = path.join(directory, "history.sqlite");
+  const c = chainFixture(); c.logs = [c.event("IntentCreated", 101)];
+  let index = new EventIndex(file, { firstBlock: 100 });
+  try {
+    await syncIndex(index, c.request);
+    const { stableBlockNumber, ...oldState } = index.state();
+    index.setMeta("state", { ...oldState, finalizedBlockNumber: 100, finalizedBlockHash: hash(100) });
+    for (const number of [100, 101, 109]) index.db.prepare("INSERT INTO headers VALUES (?, ?, ?, ?)").run(number, hash(number), hash(number - 1), number * 12);
+    assert.ok(index.spendRequest("index", 100000));
+    assert.ok(index.spendRequest("live", 500000));
+    const events = index.db.prepare("SELECT * FROM events").all();
+    const budgets = index.db.prepare("SELECT * FROM rpc_budget ORDER BY scope").all();
+    index.close(); index = new EventIndex(file, { firstBlock: 100 });
+    c.calls = [];
+    await syncIndex(index, c.request);
+    assert.equal(c.calls.length, 1);
+    assert.equal(index.state().stableBlockNumber, stableBlockNumber);
+    assert.equal(Object.hasOwn(index.state(), "finalizedBlockNumber"), false);
+    assert.equal(Object.hasOwn(index.state(), "finalizedBlockHash"), false);
+    assert.deepEqual(index.db.prepare("SELECT number FROM headers").all().map(row => row.number), [110]);
+    assert.deepEqual(index.db.prepare("SELECT * FROM events").all(), events);
+    assert.deepEqual(index.db.prepare("SELECT * FROM rpc_budget ORDER BY scope").all(), budgets);
+    c.head = 111; c.calls = [];
+    await syncIndex(index, c.request);
+    assert.equal(c.calls.length, 3);
+    assert.equal(index.history(USER).swaps.length, 1);
+  } finally { index.close(); await rm(directory, { recursive: true }); }
 });

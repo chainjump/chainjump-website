@@ -13,7 +13,7 @@ const BASE_SWAP: SwapHistory = {
 function page(swaps = [BASE_SWAP]) {
   return JSON.parse(JSON.stringify({ chainId: 1, contract: CONTRACT_ADDRESS, deploymentBlock: CONTRACT_DEPLOYMENT_BLOCK,
     user: USER, blockNumber: CONTRACT_DEPLOYMENT_BLOCK + 5n, blockHash: HASH, blockTimestamp: 99,
-    finalizedBlockNumber: CONTRACT_DEPLOYMENT_BLOCK, indexedAt: Date.now(), stale: false, swaps, nextCursor: null },
+    indexedAt: Date.now(), stale: false, swaps, nextCursor: null },
   (_, value) => typeof value === "bigint" ? value.toString() : value));
 }
 const fetchMock = vi.fn();
@@ -43,6 +43,7 @@ describe("indexed history", () => {
     expect(result.swaps).toEqual([BASE_SWAP]);
     expect(result.blockTimestamp).toBe(99);
     expect(result.stale).toBe(false);
+    expect(result).not.toHaveProperty("finalizedBlockNumber");
     expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining(`/api/history?user=${USER}`), expect.objectContaining({ cache: "no-store" }));
   });
   it("supports wallets with no events without a public RPC scan", async () => {
@@ -79,6 +80,8 @@ describe("indexed history", () => {
     expect(() => parseHistoryPage(payload, USER)).toThrow();
   });
   it("rejects future events, malformed amounts and repeated pagination", async () => {
+    const oldHead = page(); oldHead.blockNumber = String(CONTRACT_DEPLOYMENT_BLOCK - 1n);
+    expect(() => parseHistoryPage(oldHead, USER)).toThrow("history head");
     const future = page(); future.swaps[0].events[0].blockNumber = String(CONTRACT_DEPLOYMENT_BLOCK + 100n);
     expect(() => parseHistoryPage(future, USER)).toThrow("outside");
     const invalid = page(); invalid.swaps[0].ethPrincipal = "1.5";
