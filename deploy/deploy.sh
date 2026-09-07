@@ -152,7 +152,7 @@ rsync --archive --delete --chown=root:root --exclude='/dist/' --exclude='/build/
 # Import from the installed release, not the source tree: dependency packages
 # can have their own dist/build directories and must survive the copy intact.
 /usr/bin/env PATH=/usr/local/bin:/usr/bin:/bin node --input-type=module \
-    -e 'await import(process.argv[1])' "${deploy_root}/server/api.mjs" \
+    -e 'await import(process.argv[2])' check-release "${deploy_root}/server/api.mjs" \
     || fail "the installed API release could not load its runtime dependencies"
 
 install -m 0644 "${deploy_root}/deploy/systemd/${api_service}" "/etc/systemd/system/${api_service}"

@@ -24,6 +24,9 @@ node --check "${repository_root}/server/kucoin-quote-cache.mjs"
 for script in api event-index protocol rpc; do
     node --check "${repository_root}/server/${script}.mjs"
 done
+# Import without making the module look like the process entry point; this
+# checks dependencies without starting the API or opening its production DB.
+node --input-type=module -e 'await import(process.argv[2])' check-release "${repository_root}/server/api.mjs"
 
 python3 -c 'import pathlib, sys; compile(pathlib.Path(sys.argv[1]).read_text(), sys.argv[1], "exec")' \
     "${repository_root}/deploy/render.py"
