@@ -1,7 +1,5 @@
 import { formatEther, formatUnits } from "viem";
 
-const UINT64_MAX = (1n << 64n) - 1n;
-
 function parseDecimal(value: string, decimals: number, label: string): bigint {
   const trimmed = value.trim();
   const normalized = trimmed.startsWith(".") ? `0${trimmed}` : trimmed;
@@ -23,17 +21,6 @@ export function parseEthAmount(value: string): bigint {
   const amount = parseDecimal(value, 18, "ETH amount");
   if (amount === 0n) {
     throw new Error("ETH amount must be greater than zero.");
-  }
-  return amount;
-}
-
-export function parseXmrAmount(value: string): bigint {
-  const amount = parseDecimal(value, 12, "XMR amount");
-  if (amount === 0n) {
-    throw new Error("XMR amount must be greater than zero.");
-  }
-  if (amount > UINT64_MAX) {
-    throw new Error("XMR amount is larger than the contract allows.");
   }
   return amount;
 }

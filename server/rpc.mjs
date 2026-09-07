@@ -64,9 +64,8 @@ export function validateRpc(body) {
           if (!/^[123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz]{95}$/.test(hexToString(recipient)) ||
               amount <= 0n || height <= 0n || difficulty <= 0n || window < 3600 || window > 86400 ||
               !call.from || BigInt(call.value ?? "0x0") <= 0n) throw new Error();
-        } else {
-          if (BigInt(call.value ?? "0x0") !== 0n) throw new Error();
-          if (decoded.functionName === "expire" && !call.from) throw new Error();
+        } else if (decoded.functionName !== "expire" || !call.from || BigInt(call.value ?? "0x0") !== 0n) {
+          throw new Error();
         }
       } catch { throw new ApiError("Unsupported or malformed Chainjump call."); }
       forwarded = [{ ...call, gas: call.gas ?? "0x7a120" }, ...params.slice(1)];

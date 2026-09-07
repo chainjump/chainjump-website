@@ -90,4 +90,10 @@ describe("KuCoin market quotes", () => {
     expect(() => parseSlippageBps("60")).toThrow("between 0% and 50%");
     expect(() => parseSlippageBps("50.01")).toThrow("between 0% and 50%");
   });
+
+  it("rejects calculated XMR minima outside the contract's uint64 range", () => {
+    const quote = { ethUsdt: 1n, xmrUsdt: 1n };
+    expect(() => calculateMinimumXmr(1n, quote, 0)).toThrow("rounds to zero");
+    expect(() => calculateMinimumXmr(18_446_745n * 10n ** 18n, quote, 0)).toThrow("larger than the contract allows");
+  });
 });

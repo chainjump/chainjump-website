@@ -47,7 +47,6 @@ export function useWallet() {
   const [state, setState] = useState<WalletState>(EMPTY_WALLET);
   const locallyDisconnected = useRef(wasLocallyDisconnected());
   const provider = window.ethereum;
-  const isMetaMaskAvailable = Boolean(provider?.isMetaMask);
 
   const refresh = useCallback(async () => {
     if (!provider || locallyDisconnected.current) {
@@ -164,10 +163,8 @@ export function useWallet() {
   return {
     ...state,
     provider,
-    isMetaMaskAvailable,
     connect,
     disconnect,
-    refresh,
     switchToMainnet,
   };
 }

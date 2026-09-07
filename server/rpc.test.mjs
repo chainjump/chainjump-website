@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { encodeFunctionData } from "viem";
+import { encodeFunctionData, stringToHex, toFunctionSelector } from "viem";
 import { EventIndex } from "./event-index.mjs";
 import { Admission, UpstreamRpc, validateRpc } from "./rpc.mjs";
 import { ABI, CONTRACT, FIRST_BLOCK, hex } from "./protocol.mjs";
@@ -27,6 +27,23 @@ test("RPC allowlist rejects broad access, batches, multicall, overrides, and exp
   assert.throws(() => validateRpc(request("eth_call", [{ ...call, data: `${call.data}00` }, "latest"])));
   assert.throws(() => validateRpc(request("eth_call", [{ ...call, authorizationList: [] }, "latest"])));
   assert.equal(validateRpc(request("eth_getTransactionCount", [ACCOUNT, hex(FIRST_BLOCK)])).method, "eth_getTransactionCount");
+});
+
+test("RPC simulations permit intent creation and refunds but reject unused getters", () => {
+  const create = { to: CONTRACT, from: ACCOUNT, value: "0x1", data: encodeFunctionData({ abi: ABI,
+    functionName: "createIntent", args: [stringToHex("4".padEnd(95, "1")), 2n, 1n, 1n, 86400] }) };
+  const refund = { to: CONTRACT, from: ACCOUNT, data: encodeFunctionData({ abi: ABI, functionName: "expire", args: [HASH] }) };
+  for (const method of ["eth_call", "eth_estimateGas"]) {
+    assert.equal(validateRpc(request(method, [create, "latest"])).method, method);
+    assert.equal(validateRpc(request(method, [refund, "latest"])).method, method);
+    assert.throws(() => validateRpc(request(method, [{ ...refund, from: undefined }, "latest"])));
+    assert.throws(() => validateRpc(request(method, [{ ...refund, value: "0x1" }, "latest"])));
+    for (const signature of ["intentCounter()", "BOND_BPS()", "AUCTION_SECONDS()", "MIN_SETTLEMENT_WINDOW_SECONDS()",
+      "MAX_SETTLEMENT_WINDOW_SECONDS()", "PROGRAM_VKEY()", "SP1_VERIFIER()"]) {
+      assert.throws(() => validateRpc(request(method, [{ to: CONTRACT, data: toFunctionSelector(signature) }, "latest"])),
+        /Unsupported or malformed Chainjump call/);
+    }
+  }
 });
 
 test("identical concurrent and sequential live requests all reach the upstream", async () => {
@@ -104,6 +121,7 @@ test("HTTP gateway rejects unsafe requests and never uses RPC for history", asyn
     assert.equal((await post([request("eth_chainId")])).status, 400);
     assert.equal((await post(request("eth_chainId"), { origin: "https://evil.invalid" })).status, 403);
     assert.equal((await post({ padding: "x".repeat(17000) })).status, 413);
+    assert.equal((await post(request("eth_call", [{ to: CONTRACT, data: toFunctionSelector("BOND_BPS()") }, "latest"]))).status, 400);
     assert.equal(calls, 0);
     const results = await Promise.all([post(request("eth_chainId")), post(request("eth_chainId"))]);
     assert.equal(calls, 2); assert.ok(results.every((response) => response.status === 200 && response.headers.get("cache-control") === "no-store"));

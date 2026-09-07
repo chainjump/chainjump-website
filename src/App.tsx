@@ -98,26 +98,29 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    // History needs neither Monero observations nor market quote polling.
+    if (activeTab !== "swap") return;
     void refreshNetwork().catch(() => undefined);
-  }, [refreshNetwork]);
-
-  useEffect(() => {
     void refreshQuote().catch(() => undefined);
     const interval = window.setInterval(() => void refreshQuote().catch(() => undefined), 30_000);
     return () => window.clearInterval(interval);
-  }, [refreshQuote]);
+  }, [activeTab, refreshNetwork, refreshQuote]);
 
   const refreshHistory = useCallback(async () => {
     const sequence = ++historyRequest.current;
-    if (!wallet.account || wallet.chainId !== 1) {
+    const account = wallet.account;
+    if (!account || wallet.chainId !== 1) {
       setHistorySnapshot(null);
       setHistoryError(null);
+      setHistoryLoading(false);
       return;
     }
+    // Preserve this wallet's snapshot during refresh, never a previous wallet's.
+    setHistorySnapshot((current) => current?.user.toLowerCase() === account.toLowerCase() ? current : null);
     setHistoryLoading(true);
     setHistoryError(null);
     try {
-      const history = await loadSwapHistory(wallet.account);
+      const history = await loadSwapHistory(account);
       if (sequence === historyRequest.current) setHistorySnapshot(history);
     } catch (error) {
       if (sequence === historyRequest.current) setHistoryError(error instanceof Error ? error.message : "Ethereum history request failed.");
@@ -161,14 +164,9 @@ export default function App() {
   const transactions = useTransactions(handleTransactionResult);
 
   useEffect(() => {
-    setHistorySnapshot(null);
-    if (!wallet.account || wallet.chainId !== 1) {
-      ++historyRequest.current;
-      setHistoryLoading(false);
-      return;
-    }
+    // One refresh per wallet/network or view change, not two on History startup.
     void refreshHistory();
-  }, [refreshHistory, wallet.account, wallet.chainId]);
+  }, [activeTab, refreshHistory]);
 
   useEffect(() => {
     setBalance(null);
@@ -188,12 +186,6 @@ export default function App() {
       window.removeEventListener("focus", refreshVisibleBalance);
     };
   }, [activeTab, refreshBalance, wallet.account, wallet.chainId]);
-
-  useEffect(() => {
-    if (activeTab === "history" && wallet.account && wallet.chainId === 1) {
-      void refreshHistory();
-    }
-  }, [activeTab, refreshHistory, wallet.account, wallet.chainId]);
 
   const hasActiveSwaps = swaps.some((swap) =>
     !swap.events.some(({ kind }) => kind === "settled" || kind === "expired"),

@@ -39,6 +39,10 @@ index and existing KuCoin cache are separate, intentional data stores.
   more than three blocks or if the highest difficulty exceeds the lowest by more
   than 10%. The difficulty tolerance is a frontend safety policy, not a consensus
   rule.
+- Monero observations and the browser's 30-second KuCoin quote polling start on
+  entering Swap and stop scheduling reads on History. Returning to Swap refreshes
+  both, and every new intent review independently refreshes Monero state, the
+  quote, and the wallet balance before creating the reviewed snapshot.
 - The backend backfills `IntentCreated`, `BestBidChanged`, `SwapSettled`, and
   `SwapExpired` once, with adaptive block ranges. It then follows new blocks on
   a 12-second schedule independent of visitor traffic, advancing chain timestamps
@@ -50,7 +54,8 @@ index and existing KuCoin cache are separate, intentional data stores.
 - `/api/history?user=0x...&limit=100` serves only the local index, including empty
   results for previously unseen wallets. Pagination cursors are pinned to a block
   hash; a changing snapshot returns 409 and the browser restarts pagination.
-  Browser history refreshes every 12 seconds while visible with active swaps or
+  Browser history loads once per wallet/network or view change and refreshes
+  every 12 seconds while visible with active swaps or
   History open, and on focus/manual refresh. Refund eligibility uses the indexed
   block timestamp, never just a locally elapsed countdown. The UI exposes index
   height/age and disables refunds on stale snapshots or while catching up to a
@@ -89,8 +94,10 @@ chain membership. The interface states this boundary before a user can sign.
 
 The browser interface is compatible with protocol revision
 `f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f` (v0.5). The recipient-bound nullifier update
-preserves `createIntent`, `expire`, the immutable getters, and all four history
-events used here. Only the contract and solver consume settlement nullifiers:
+preserves `createIntent`, `expire`, and all four history events used here. The
+browser ABI and gateway call allowlist contain only these two user actions;
+unused contract getters are not exposed through the gateway. Only the contract
+and solver consume settlement nullifiers:
 `usedOutputKey` is indexed by
 `keccak256(abi.encode(recipientAddress, outputKey))`, not by the raw output key.
 The website neither submits settlements nor queries that mapping, so no browser

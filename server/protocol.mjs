@@ -8,11 +8,6 @@ export const FIRST_BLOCK = deployment.deploymentBlock;
 export const ABI = parseAbi([
   "function createIntent(bytes recipientAddress, uint64 minXmrAmount, uint64 minPaymentHeight, uint128 randomxDifficulty, uint32 settlementWindowSeconds) payable returns (bytes32 swapId)",
   "function expire(bytes32 swapId)",
-  "function intentCounter() view returns (uint256)",
-  "function BOND_BPS() view returns (uint32)",
-  "function AUCTION_SECONDS() view returns (uint32)",
-  "function MIN_SETTLEMENT_WINDOW_SECONDS() view returns (uint32)",
-  "function MAX_SETTLEMENT_WINDOW_SECONDS() view returns (uint32)",
   "event IntentCreated(bytes32 indexed swapId, address indexed user, bytes recipientAddress, uint256 ethPrincipal, uint64 minXmrAmount, uint64 minPaymentHeight, uint128 randomxDifficulty, uint256 auctionEndTimestamp, uint256 deadlineTimestamp)",
   "event BestBidChanged(bytes32 indexed swapId, address indexed bestSolver, uint64 bidXmrAmount)",
   "event SwapSettled(bytes32 indexed swapId, bytes32 indexed txid)",

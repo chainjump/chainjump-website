@@ -7,6 +7,7 @@ const TEST_ACCOUNT = "0x1111111111111111111111111111111111111111";
 
 async function blockExternalRequests(page: Page) {
   await page.route(/^https:\/\//, (route) => route.abort("blockedbyclient"));
+  await page.route("**/api/kucoin/**", (route) => route.abort("blockedbyclient"));
   await page.route("**/api/rpc", (route) => route.abort("blockedbyclient"));
   await page.route("**/api/history?*", (route) => route.abort("blockedbyclient"));
 }
@@ -62,12 +63,13 @@ async function emitWalletEvent(page: Page, event: string, value: unknown) {
 async function mockIndexedHistory(page: Page, onRead = () => {}) {
   await page.route("**/api/history?*", async (route) => {
     onRead();
+    const now = await page.evaluate(() => Date.now());
     await route.fulfill({ contentType: "application/json", body: JSON.stringify({
       chainId: 1, contract: CONTRACT_ADDRESS, deploymentBlock: String(CONTRACT_DEPLOYMENT_BLOCK),
       user: new URL(route.request().url()).searchParams.get("user"),
       blockNumber: String(CONTRACT_DEPLOYMENT_BLOCK + 5n), blockHash: toHex(1n, { size: 32 }),
-      blockTimestamp: Math.floor(Date.now() / 1000), finalizedBlockNumber: String(CONTRACT_DEPLOYMENT_BLOCK),
-      indexedAt: Date.now(), stale: false, swaps: [], nextCursor: null,
+      blockTimestamp: Math.floor(now / 1000), finalizedBlockNumber: String(CONTRACT_DEPLOYMENT_BLOCK),
+      indexedAt: now, stale: false, swaps: [], nextCursor: null,
     }) });
   });
 }
@@ -75,14 +77,15 @@ async function mockIndexedHistory(page: Page, onRead = () => {}) {
 async function mockKucoinMarket(page: Page, requests: string[] = []) {
   await page.route("**/api/kucoin/**", async (route) => {
     requests.push(new URL(route.request().url()).pathname);
+    const now = await page.evaluate(() => Date.now());
     await route.fulfill({
       contentType: "application/json",
       body: JSON.stringify({
         source: "KuCoin",
         ethUsdt: "2500",
         xmrUsdt: "500",
-        marketTimestamp: Date.now(),
-        cachedAt: Date.now(),
+        marketTimestamp: now,
+        cachedAt: now,
       }),
     });
   });
@@ -106,6 +109,17 @@ async function mockEthereumForMaximumBalance(page: Page) {
   await mockIndexedHistory(page);
 }
 
+async function mockMoneroNetwork(page: Page, onRead = () => {}) {
+  for (const { url } of MONERO_NODES) {
+    await page.route(`${url}/get_info`, (route) => {
+      onRead();
+      return route.fulfill({ contentType: "application/json",
+        body: JSON.stringify({ status: "OK", mainnet: true, synchronized: true, untrusted: false,
+          height: 3_750_000, target_height: 0, wide_difficulty: "0x1000" }) });
+    });
+  }
+}
+
 for (const gatewayAvailable of [true, false]) test(
   gatewayAvailable ? "intent review needs no public Ethereum RPCs and still enforces the wallet network"
     : "an unavailable gateway blocks intent review without requesting a wallet signature",
@@ -121,11 +135,7 @@ for (const gatewayAvailable of [true, false]) test(
     await installMetaMaskStub(page);
     await mockEthereumForMaximumBalance(page);
     await mockKucoinMarket(page);
-    for (const { url } of MONERO_NODES) {
-      await page.route(`${url}/get_info`, (route) => route.fulfill({ contentType: "application/json",
-        body: JSON.stringify({ status: "OK", mainnet: true, synchronized: true, untrusted: false,
-          height: 3_750_000, target_height: 0, wide_difficulty: "0x1000" }) }));
-    }
+    await mockMoneroNetwork(page);
     if (!gatewayAvailable) await page.route("**/api/rpc", (route) => route.fulfill({ status: 503, body: "Unavailable" }));
     await page.goto("/");
     await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
@@ -224,7 +234,7 @@ for (const scenario of [
   expect(balanceReads).toBe(0); // History and pending tracking do not poll balances.
   mined = true;
   await page.getByRole("button", { name: "Check again" }).click();
-  await expect(page.getByText(scenario.reverted ? "Refund not completed" : "Escrow refunded", { exact: true })).toBeVisible();
+  await expect(page.locator(".toast").getByText(scenario.reverted ? "Refund not completed" : "Escrow refunded", { exact: true })).toBeVisible();
   await expect.poll(() => balanceReads).toBe(scenario.reconnect ? 1 : 0);
   expect(await page.evaluate(() => (window as unknown as { signatureRequests: number }).signatureRequests)).toBe(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("chainjump.pending.v1") ?? "{}").transactions)).toEqual([]);
@@ -395,6 +405,7 @@ test("history polling, manual refresh, and focus read only the event index", asy
   await page.goto("/#history");
   await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
   await expect(page.getByText(/History synchronized/)).toBeVisible();
+  expect(historyReads).toBe(1);
   expect(balanceReads).toBe(0);
   const beforePolling = historyReads;
   await page.clock.runFor(36_001);
@@ -423,6 +434,93 @@ test("history polling, manual refresh, and focus read only the event index", asy
   expect(balanceReads).toBe(beforeReturning);
   await page.getByRole("navigation").getByRole("button", { name: "Swap", exact: true }).click();
   await expect.poll(() => balanceReads).toBe(beforeReturning + 1);
+});
+
+test("Monero observations and quote polling run only on Swap, with fresh reads for each review", async ({ page }) => {
+  await page.clock.install();
+  await blockExternalRequests(page);
+  await installMetaMaskStub(page);
+  await mockEthereumForMaximumBalance(page);
+  const quoteRequests: string[] = [];
+  let moneroRequests = 0;
+  await mockKucoinMarket(page, quoteRequests);
+  await mockMoneroNetwork(page, () => { moneroRequests++; });
+  await page.goto("/#history");
+  await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
+  await expect(page.getByText(/History synchronized/)).toBeVisible();
+  await page.clock.runFor(60_001);
+  expect(quoteRequests).toHaveLength(0);
+  expect(moneroRequests).toBe(0);
+
+  const navigation = page.getByRole("navigation");
+  await navigation.getByRole("button", { name: "Swap", exact: true }).click();
+  await expect(page.getByText("KuCoin market · 1 ETH = 5 XMR")).toBeVisible();
+  await expect.poll(() => moneroRequests).toBe(MONERO_NODES.length);
+  expect(quoteRequests).toHaveLength(1);
+  await page.clock.runFor(30_001);
+  await expect.poll(() => quoteRequests.length).toBe(2);
+  expect(moneroRequests).toBe(MONERO_NODES.length);
+
+  await navigation.getByRole("button", { name: "History", exact: true }).click();
+  await page.clock.runFor(60_001);
+  expect(quoteRequests).toHaveLength(2);
+  expect(moneroRequests).toBe(MONERO_NODES.length);
+
+  await navigation.getByRole("button", { name: "Swap", exact: true }).click();
+  await expect.poll(() => quoteRequests.length).toBe(3);
+  await expect.poll(() => moneroRequests).toBe(MONERO_NODES.length * 2);
+  await page.getByLabel("ETH to swap").fill("0.01");
+  await page.getByRole("textbox", { name: "Monero recipient" }).fill(
+    "8AW7SotwFrqfAKnibspuuhfowW4g3asvpQvdrTmPcpNr2GmXPtBBSxUPZQATAt8Vw2hiX9GDyxB4tMNgHjwt8qYsCeFDVvn",
+  );
+  for (const reviewNumber of [1, 2]) {
+    await page.getByRole("button", { name: "Review swap", exact: true }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect(quoteRequests).toHaveLength(3 + reviewNumber);
+    expect(moneroRequests).toBe(MONERO_NODES.length * (2 + reviewNumber));
+    await page.getByRole("button", { name: "Close review" }).click();
+  }
+});
+
+test("history changes wallets and networks once, ignoring the previous wallet's late response", async ({ page }) => {
+  await page.clock.install();
+  await blockExternalRequests(page);
+  await installMetaMaskStub(page);
+  const secondAccount = "0x2222222222222222222222222222222222222222";
+  const historyReads: string[] = [];
+  let releaseFirst!: () => void;
+  const firstResponse = new Promise<void>((resolve) => { releaseFirst = resolve; });
+  await page.route("**/api/history?*", async (route) => {
+    const user = new URL(route.request().url()).searchParams.get("user")!;
+    historyReads.push(user);
+    if (user === TEST_ACCOUNT) await firstResponse;
+    await route.fulfill({ json: { chainId: 1, contract: CONTRACT_ADDRESS, deploymentBlock: String(CONTRACT_DEPLOYMENT_BLOCK), user,
+      blockNumber: String(CONTRACT_DEPLOYMENT_BLOCK + (user === TEST_ACCOUNT ? 5n : 8n)), blockHash: toHex(1n, { size: 32 }),
+      blockTimestamp: Math.floor(Date.now() / 1000), finalizedBlockNumber: String(CONTRACT_DEPLOYMENT_BLOCK),
+      indexedAt: Date.now(), stale: false, swaps: [], nextCursor: null } });
+  });
+  await page.goto("/#history");
+  await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
+  await expect.poll(() => historyReads).toEqual([TEST_ACCOUNT]);
+  await emitWalletEvent(page, "accountsChanged", [secondAccount]);
+  const secondBlockLabel = `block ${Number(CONTRACT_DEPLOYMENT_BLOCK + 8n).toLocaleString("en-US")}`;
+  await expect(page.locator(".index-status")).toContainText(secondBlockLabel);
+  expect(historyReads).toEqual([TEST_ACCOUNT, secondAccount]);
+  const lateResponse = page.waitForResponse((response) => response.url().includes(`/api/history?user=${TEST_ACCOUNT}`));
+  releaseFirst();
+  await (await lateResponse).finished();
+  await page.clock.runFor(32);
+  await expect(page.locator(".index-status")).toContainText(secondBlockLabel);
+  await emitWalletEvent(page, "chainChanged", "0xa");
+  await expect(page.locator(".index-status")).toHaveCount(0);
+  expect(historyReads).toHaveLength(2);
+  await emitWalletEvent(page, "chainChanged", "0x1");
+  await expect(page.locator(".index-status")).toContainText(secondBlockLabel);
+  expect(historyReads).toEqual([TEST_ACCOUNT, secondAccount, secondAccount]);
+  await emitWalletEvent(page, "accountsChanged", []);
+  await expect(page.getByText("Connect to see your history")).toBeVisible();
+  await expect(page.locator(".index-status")).toHaveCount(0);
+  expect(historyReads).toHaveLength(3);
 });
 
 test("balance refreshes follow wallet changes and ignore late replies from a previous account", async ({ page }) => {
