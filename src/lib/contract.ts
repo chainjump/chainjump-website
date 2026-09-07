@@ -1,9 +1,10 @@
 import { parseAbi, parseAbiItem } from "viem";
 
-export const CONTRACT_ADDRESS = "0xf4990379eb483325373b8fa21c9c82f3aaafa56e" as const;
-export const CONTRACT_DEPLOYMENT_BLOCK = 25_893_052n;
+// Keep these bindings together; see fixtures/v05-mainnet-deployment.json.
+export const CONTRACT_ADDRESS = "0x06e5bea7e937e3b437a1d3009e338191a60c5285" as const;
+export const CONTRACT_DEPLOYMENT_BLOCK = 25_922_159n;
 export const EXPECTED_RUNTIME_CODE_HASH =
-  "0x362c01d694d02569af4a2bd2bfd881aa6e39b2ac273292087e58b49150c9d3ed" as const;
+  "0x4988a9a5a7781bea1a261457cf16ee0c35c4f9bea19eee67aefb3e5dc16f4d4b" as const;
 
 export const EXPECTED_DEPLOYMENT = {
   chainId: 1,
