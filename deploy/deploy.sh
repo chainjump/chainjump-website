@@ -147,8 +147,13 @@ install -d -o root -g root -m 0755 \
     "${acme_webroot}/.well-known/acme-challenge"
 # Install the backend first. Keep the currently served app/docs intact until
 # the index is ready and Nginx has enabled the API routes.
-rsync --archive --delete --chown=root:root --exclude='dist/' --exclude='build/' \
+rsync --archive --delete --chown=root:root --exclude='/dist/' --exclude='/build/' \
     "${staging_root}/" "${deploy_root}/"
+# Import from the installed release, not the source tree: dependency packages
+# can have their own dist/build directories and must survive the copy intact.
+/usr/bin/env PATH=/usr/local/bin:/usr/bin:/bin node --input-type=module \
+    -e 'await import(process.argv[1])' "${deploy_root}/server/api.mjs" \
+    || fail "the installed API release could not load its runtime dependencies"
 
 install -m 0644 "${deploy_root}/deploy/systemd/${api_service}" "/etc/systemd/system/${api_service}"
 systemctl daemon-reload

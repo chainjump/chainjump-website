@@ -88,4 +88,17 @@ grep -Fq 'EnvironmentFile=/etc/chainjump-website/rpc.env' "${repository_root}/de
 grep -Fq 'StateDirectory=chainjump-api' "${repository_root}/deploy/systemd/chainjump-api.service"
 grep -Fq 'DynamicUser=true' "${repository_root}/deploy/systemd/chainjump-api.service"
 
+# Release exclusions must match only the top-level frontend/docs output, never
+# a dependency's nested dist/build directories. Exercise the actual copy rule.
+install -d "${temporary_directory}/release/dist" "${temporary_directory}/release/build" \
+    "${temporary_directory}/release/node_modules/example/dist" "${temporary_directory}/installed"
+touch "${temporary_directory}/release/dist/app.js" "${temporary_directory}/release/build/index.html" \
+    "${temporary_directory}/release/node_modules/example/dist/index.js"
+release_exclusions="$(sed -n '/^rsync --archive --delete --chown=root:root /p' "${repository_root}/deploy/deploy.sh")"
+[[ "${release_exclusions}" == "rsync --archive --delete --chown=root:root --exclude='/dist/' --exclude='/build/' "* ]]
+rsync --archive --delete --exclude='/dist/' --exclude='/build/' \
+    "${temporary_directory}/release/" "${temporary_directory}/installed/"
+[[ -f "${temporary_directory}/installed/node_modules/example/dist/index.js" ]]
+[[ ! -e "${temporary_directory}/installed/dist" && ! -e "${temporary_directory}/installed/build" ]]
+
 echo "Repository validation passed."
