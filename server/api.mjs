@@ -114,7 +114,7 @@ async function run() {
       if (!failureReported) console.error("Event index refresh failed; the last stored snapshot is marked stale.");
       failureReported = true;
     }
-    if (!stopped) await new Promise((resolve) => setTimeout(resolve, positiveInteger("CHAINJUMP_INDEX_POLL_MS", 12000)));
+    if (!stopped) await new Promise((resolve) => setTimeout(resolve, positiveInteger("CHAINJUMP_INDEX_POLL_MS", 3000)));
   }
   index.close();
 }

@@ -45,7 +45,7 @@ index and existing KuCoin cache are separate, intentional data stores.
   quote, and the wallet balance before creating the reviewed snapshot.
 - The backend backfills `IntentCreated`, `BestBidChanged`, `SwapSettled`, and
   `SwapExpired` once, with adaptive block ranges. It then follows new blocks on
-  a 12-second schedule independent of visitor traffic, advancing chain timestamps
+  a 3-second schedule independent of visitor traffic, advancing chain timestamps
   even on empty blocks. SQLite stores canonical events, the latest indexed header,
   and the restart cursor outside the release directory. Like the solver, the
   indexer assumes only the current tip can be replaced: a block with one canonical

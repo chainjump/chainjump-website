@@ -80,14 +80,14 @@ test("restart resumes the saved cursor and advances the timestamp on empty block
   } finally { index.close(); await rm(directory, { recursive: true }); }
 });
 
-test("normal successor scans use three RPC calls and an unchanged tip uses one", async () => {
+test("3-second polling uses six RPC calls per 12-second block: three for a new tip and one per idle check", async () => {
   const c = chainFixture();
   let now = 1_000;
   const index = new EventIndex(":memory:", { firstBlock: 100 });
   try {
     await syncIndex(index, c.request, { now: () => now });
     for (let i = 0; i < 5; i++) {
-      c.head++; c.calls = []; now += 12_000;
+      c.head++; c.calls = []; now += 3_000;
       // Both an empty block and an event in the new tip take exactly three reads.
       if (i === 0) c.logs.push(c.event("IntentCreated", c.head));
       await syncIndex(index, c.request, { now: () => now });
@@ -99,11 +99,16 @@ test("normal successor scans use three RPC calls and an unchanged tip uses one",
       assert.equal(index.state().stableBlockNumber, c.head - 1);
       assert.equal(index.state().blockTimestamp, c.head * 12);
       assert.equal(index.db.prepare("SELECT COUNT(*) AS count FROM headers").get().count, 1);
-      c.calls = []; now += 12_000;
-      await syncIndex(index, c.request, { now: () => now });
-      assert.deepEqual(c.calls, [{ method: "eth_getBlockByNumber", params: ["latest", false] }]);
-      assert.equal(index.state().indexedAt, now);
-      assert.equal(index.state().stale, false);
+      let cycleCalls = c.calls.length;
+      for (let idle = 0; idle < 3; idle++) {
+        c.calls = []; now += 3_000;
+        await syncIndex(index, c.request, { now: () => now });
+        assert.deepEqual(c.calls, [{ method: "eth_getBlockByNumber", params: ["latest", false] }]);
+        cycleCalls += c.calls.length;
+        assert.equal(index.state().indexedAt, now);
+        assert.equal(index.state().stale, false);
+      }
+      assert.equal(cycleCalls, 6);
     }
     assert.equal(Object.hasOwn(index.history(USER), "finalizedBlockNumber"), false);
   } finally { index.close(); }
