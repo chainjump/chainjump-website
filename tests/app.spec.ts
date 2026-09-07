@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { encodeFunctionResult, encodeEventTopics, multicall3Abi, toHex } from "viem";
+import { encodeEventTopics, toHex } from "viem";
 import { CONTRACT_ADDRESS, CONTRACT_DEPLOYMENT_BLOCK, CHAINJUMP_ABI } from "../src/lib/contract";
+import { MONERO_NODES } from "../src/lib/monero-network";
 
 const TEST_ACCOUNT = "0x1111111111111111111111111111111111111111";
 
@@ -15,10 +16,13 @@ async function installMetaMaskStub(page: Page) {
     let connected = false;
     let selectedAccount = account;
     let selectedChain = "0x1";
+    const walletRequests: string[] = [];
+    Object.defineProperty(window, "walletRequests", { value: walletRequests });
     const listeners = new Map<string, (...parameters: unknown[]) => void>();
     const provider = {
       isMetaMask: true,
       request: async ({ method }: { method: string }) => {
+        walletRequests.push(method);
         if (method === "eth_accounts") return connected ? [selectedAccount] : [];
         if (method === "eth_requestAccounts") {
           connected = true;
@@ -86,64 +90,68 @@ async function mockKucoinMarket(page: Page, requests: string[] = []) {
 }
 
 async function mockEthereumForMaximumBalance(page: Page) {
-  const rpcHosts = new Set([
-    "eth.drpc.org",
-    "rpc.mevblocker.io",
-    "mainnet.gateway.tenderly.co",
-  ]);
-  await page.route(/^(https:\/\/|http:\/\/[^/]+\/api\/rpc)/, async (route) => {
-    if (new URL(route.request().url()).pathname !== "/api/rpc" && !rpcHosts.has(new URL(route.request().url()).hostname)) {
-      await route.abort("blockedbyclient");
-      return;
-    }
-
-    type RpcRequest = { id: number; method: string; params?: unknown[] };
-    const payload = JSON.parse(route.request().postData() ?? "{}") as
-      | RpcRequest
-      | RpcRequest[];
-    const respond = ({ id, method, params }: RpcRequest) => {
-      const results: Record<string, unknown> = {
-        eth_blockNumber: "0x18b18bc",
-        eth_call: "0x",
-        eth_chainId: "0x1",
-        eth_estimateGas: "0x186a0",
-        eth_gasPrice: "0x2540be400",
-        eth_getBalance: "0xde0b6b3a7640000",
-        eth_getBlockByNumber: {
-          number: "0x18b18bc",
-          hash: `0x${"11".repeat(32)}`,
-          timestamp: toHex(Math.floor(Date.now() / 1_000)),
-          transactions: [],
-        },
-        eth_getCode: "0x",
-        eth_getLogs: [],
-      };
-      const isBalanceMulticall =
-        method === "eth_call" && JSON.stringify(params).includes("4d2301cc");
-      const result = isBalanceMulticall
-        ? encodeFunctionResult({
-            abi: multicall3Abi,
-            functionName: "aggregate3",
-            result: [{
-              success: true,
-              returnData: toHex(1_000_000_000_000_000_000n, { size: 32 }),
-            }],
-          })
-        : results[method] ?? "0x";
-      return { jsonrpc: "2.0", id, result };
+  await page.route(/^https:\/\//, (route) => route.abort("blockedbyclient"));
+  await page.route("**/api/rpc", async (route) => {
+    const payload = route.request().postDataJSON();
+    const results: Record<string, string> = {
+      eth_estimateGas: "0x186a0",
+      eth_gasPrice: "0x2540be400",
+      eth_getBalance: "0xde0b6b3a7640000",
     };
-    await route.fulfill({
-      contentType: "application/json",
-      body: JSON.stringify(Array.isArray(payload) ? payload.map(respond) : respond(payload)),
-    });
+    expect(Array.isArray(payload)).toBe(false);
+    expect(results).toHaveProperty(payload.method);
+    await route.fulfill({ contentType: "application/json",
+      body: JSON.stringify({ jsonrpc: "2.0", id: payload.id, result: results[payload.method] }) });
   });
-  await page.route("**/api/history?*", async (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({
-    chainId: 1, contract: CONTRACT_ADDRESS, deploymentBlock: String(CONTRACT_DEPLOYMENT_BLOCK), user: TEST_ACCOUNT,
-    blockNumber: String(CONTRACT_DEPLOYMENT_BLOCK + 5n), blockHash: toHex(1n, { size: 32 }),
-    blockTimestamp: Math.floor(Date.now() / 1000), finalizedBlockNumber: String(CONTRACT_DEPLOYMENT_BLOCK),
-    indexedAt: Date.now(), stale: false, swaps: [], nextCursor: null,
-  }) }));
+  await mockIndexedHistory(page);
 }
+
+for (const gatewayAvailable of [true, false]) test(
+  gatewayAvailable ? "intent review needs no public Ethereum RPCs and still enforces the wallet network"
+    : "an unavailable gateway blocks intent review without requesting a wallet signature",
+  async ({ page }) => {
+    const unexpectedExternalRequests: string[] = [];
+    const ethereumMethods: string[] = [];
+    const moneroOrigins = new Set(MONERO_NODES.map(({ url }) => new URL(url).origin));
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (url.protocol === "https:" && !moneroOrigins.has(url.origin)) unexpectedExternalRequests.push(url.origin);
+      if (url.pathname === "/api/rpc") ethereumMethods.push(request.postDataJSON().method);
+    });
+    await installMetaMaskStub(page);
+    await mockEthereumForMaximumBalance(page);
+    await mockKucoinMarket(page);
+    for (const { url } of MONERO_NODES) {
+      await page.route(`${url}/get_info`, (route) => route.fulfill({ contentType: "application/json",
+        body: JSON.stringify({ status: "OK", mainnet: true, synchronized: true, untrusted: false,
+          height: 3_750_000, target_height: 0, wide_difficulty: "0x1000" }) }));
+    }
+    if (!gatewayAvailable) await page.route("**/api/rpc", (route) => route.fulfill({ status: 503, body: "Unavailable" }));
+    await page.goto("/");
+    await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
+    await page.getByLabel("ETH to swap").fill("0.01");
+    await page.getByRole("textbox", { name: "Monero recipient" }).fill(
+      "8AW7SotwFrqfAKnibspuuhfowW4g3asvpQvdrTmPcpNr2GmXPtBBSxUPZQATAt8Vw2hiX9GDyxB4tMNgHjwt8qYsCeFDVvn",
+    );
+    await page.getByRole("button", { name: "Review swap", exact: true }).click();
+    if (gatewayAvailable) {
+      const review = page.getByRole("dialog");
+      await expect(review).toBeVisible();
+      await review.getByRole("checkbox").check();
+      await emitWalletEvent(page, "chainChanged", "0xa");
+      await review.locator(".review-submit").click();
+      await expect(review.getByText(/Reconnect the reviewed wallet on Ethereum mainnet/)).toBeVisible();
+    } else {
+      await expect(page.getByText("Could not refresh your ETH balance. Try again.", { exact: true })).toBeVisible();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    }
+    expect(unexpectedExternalRequests).toEqual([]);
+    expect(ethereumMethods.length).toBeGreaterThan(0);
+    expect(ethereumMethods.every((method) => method === "eth_getBalance")).toBe(true);
+    const walletRequests = await page.evaluate(() => (window as unknown as { walletRequests: string[] }).walletRequests);
+    expect(walletRequests).not.toContain("eth_sendTransaction");
+  },
+);
 
 for (const scenario of [
   { name: "wallet disconnection", reconnect: false, reverted: false },

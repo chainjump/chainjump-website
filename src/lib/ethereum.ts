@@ -4,7 +4,6 @@ import {
   custom,
   getAddress,
   http,
-  keccak256,
   stringToHex,
   type Address,
   type EIP1193Provider,
@@ -12,29 +11,11 @@ import {
 } from "viem";
 import { mainnet } from "viem/chains";
 
-import {
-  CHAINJUMP_ABI,
-  CONTRACT_ADDRESS,
-  EXPECTED_DEPLOYMENT,
-  EXPECTED_RUNTIME_CODE_HASH,
-} from "./contract";
+import { CHAINJUMP_ABI, CONTRACT_ADDRESS } from "./contract";
 
-const RPC_URLS = [
-  "https://eth.drpc.org",
-  "https://rpc.mevblocker.io",
-  "https://mainnet.gateway.tenderly.co",
-] as const;
 const GAS_ESTIMATE_RECIPIENT = "4".padEnd(95, "1");
 const GAS_RESERVE_BPS = 20_000n;
 const BASIS_POINTS = 10_000n;
-
-const attestationClients = RPC_URLS.map((url) =>
-  createPublicClient({
-    chain: mainnet,
-    cacheTime: 0,
-    transport: http(url, { retryCount: 1, timeout: 12_000 }),
-  }),
-);
 
 export const liveRpcTransport: Transport = (options) => {
   const origin = typeof window === "undefined" ? "http://localhost" : window.location.origin;
@@ -92,86 +73,6 @@ export async function estimateMaximumIntentValue(account: Address, balance: bigi
     publicClient.getGasPrice(),
   ]);
   return maximumIntentValue(balance, estimatedGas, feePerGas);
-}
-
-export interface DeploymentAttestation {
-  intentCounter: bigint;
-  bondBps: number;
-  auctionSeconds: number;
-  minimumSettlementWindowSeconds: number;
-  maximumSettlementWindowSeconds: number;
-  rpcSourceCount: number;
-}
-
-async function attestThroughClient(
-  client: (typeof attestationClients)[number],
-): Promise<Omit<DeploymentAttestation, "rpcSourceCount">> {
-  const [chainId, bytecode, intentCounter, bondBps, auctionSeconds, minimumWindow, maximumWindow] =
-    await Promise.all([
-      client.getChainId(),
-      client.getBytecode({ address: CONTRACT_ADDRESS }),
-      client.readContract({
-        address: CONTRACT_ADDRESS,
-        abi: CHAINJUMP_ABI,
-        functionName: "intentCounter",
-      }),
-      client.readContract({
-        address: CONTRACT_ADDRESS,
-        abi: CHAINJUMP_ABI,
-        functionName: "BOND_BPS",
-      }),
-      client.readContract({
-        address: CONTRACT_ADDRESS,
-        abi: CHAINJUMP_ABI,
-        functionName: "AUCTION_SECONDS",
-      }),
-      client.readContract({
-        address: CONTRACT_ADDRESS,
-        abi: CHAINJUMP_ABI,
-        functionName: "MIN_SETTLEMENT_WINDOW_SECONDS",
-      }),
-      client.readContract({
-        address: CONTRACT_ADDRESS,
-        abi: CHAINJUMP_ABI,
-        functionName: "MAX_SETTLEMENT_WINDOW_SECONDS",
-      }),
-    ]);
-
-  if (chainId !== EXPECTED_DEPLOYMENT.chainId) throw new Error("RPC is not on Ethereum mainnet.");
-  if (!bytecode || keccak256(bytecode) !== EXPECTED_RUNTIME_CODE_HASH) {
-    throw new Error("Settlement contract bytecode does not match the reviewed deployment.");
-  }
-  if (
-    bondBps !== EXPECTED_DEPLOYMENT.bondBps ||
-    auctionSeconds !== EXPECTED_DEPLOYMENT.auctionSeconds ||
-    minimumWindow !== EXPECTED_DEPLOYMENT.minimumSettlementWindowSeconds ||
-    maximumWindow !== EXPECTED_DEPLOYMENT.maximumSettlementWindowSeconds
-  ) {
-    throw new Error("Settlement contract parameters do not match the reviewed deployment.");
-  }
-
-  return {
-    intentCounter,
-    bondBps,
-    auctionSeconds,
-    minimumSettlementWindowSeconds: minimumWindow,
-    maximumSettlementWindowSeconds: maximumWindow,
-  };
-}
-
-export async function attestDeployment(): Promise<DeploymentAttestation> {
-  const results = await Promise.allSettled(attestationClients.map(attestThroughClient));
-  const attestations = results.flatMap((result) =>
-    result.status === "fulfilled" ? [result.value] : [],
-  );
-  if (attestations.length < 2) {
-    throw new Error(
-      `Only ${attestations.length} of ${RPC_URLS.length} independent Ethereum RPCs verified the mainnet deployment.`,
-    );
-  }
-  const attestation = attestations[0];
-  if (!attestation) throw new Error("Ethereum deployment verification returned no result.");
-  return { ...attestation, rpcSourceCount: attestations.length };
 }
 
 export function browserWalletClient(provider: EthereumProvider, account: Address) {

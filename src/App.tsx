@@ -16,7 +16,6 @@ import { useWallet } from "./hooks/useWallet";
 import { useTransactions } from "./hooks/useTransactions";
 import { CHAINJUMP_ABI, CONTRACT_ADDRESS } from "./lib/contract";
 import {
-  attestDeployment,
   browserWalletClient,
   publicClient,
   readableWalletError,
@@ -41,8 +40,6 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>(() =>
     window.location.hash === "#history" ? "history" : "swap",
   );
-  const [contractReady, setContractReady] = useState(false);
-  const [deploymentError, setDeploymentError] = useState<string | null>(null);
   const [network, setNetwork] = useState<MoneroNetworkObservation | null>(null);
   const [networkLoading, setNetworkLoading] = useState(true);
   const [networkError, setNetworkError] = useState<string | null>(null);
@@ -64,24 +61,6 @@ export default function App() {
   useEffect(() => {
     const interval = window.setInterval(() => setNowSeconds(Math.floor(Date.now() / 1_000)), 1_000);
     return () => window.clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    void attestDeployment()
-      .then(() => {
-        if (!active) return;
-        setContractReady(true);
-        setDeploymentError(null);
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        setContractReady(false);
-        setDeploymentError(error instanceof Error ? error.message : "Contract verification failed.");
-      });
-    return () => {
-      active = false;
-    };
   }, []);
 
   const refreshNetwork = useCallback(async () => {
@@ -312,8 +291,7 @@ export default function App() {
                 chainId={wallet.chainId}
                 provider={wallet.provider}
                 balance={balance}
-                contractReady={contractReady}
-                systemError={deploymentError ?? wallet.error}
+                systemError={wallet.error}
                 network={network}
                 networkLoading={networkLoading}
                 networkError={networkError}

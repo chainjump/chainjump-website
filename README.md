@@ -75,8 +75,11 @@ index and existing KuCoin cache are separate, intentional data stores.
   reads, with bounded block-body recovery if historical state is unavailable.
 - Intent and refund success messages require matching contract events in the
   confirmed receipt, including when a wallet replaces or cancels a transaction.
-- At startup, the application verifies Ethereum chain ID, deployed bytecode,
-  and fixed contract parameters before enabling intent creation.
+- Before serving requests, the backend verifies Ethereum mainnet's chain ID,
+  the pinned contract's exact runtime hash, and its deployment-block hash through
+  each configured private RPC endpoint. The browser does not run a public-RPC
+  startup quorum. It retains the pinned contract address/ABI, wallet mainnet
+  checks, and pre-submission simulations through the restricted gateway.
 
 Chainjump's proof checks a payment-shaped Monero transaction, its inclusion
 commitment, and chosen-key RandomX work. It does not establish canonical Monero
@@ -108,9 +111,10 @@ The source evidence is the deployment-test repository's
 `reports/v05-20260906/deployment.json` and
 `reports/v05-20260906/verification.json`; private run journals and RPC credentials
 are not copied into this repository. Address, history start block, and runtime
-hash must be updated together. Startup still requires at least two independent
-public RPCs to attest the exact runtime and fixed parameters before enabling
-intent creation.
+hash must be updated together. The backend checks the reviewed deployment before
+opening its loopback listener; its exact runtime hash also pins the immutable
+contract parameters. The frontend relies on that backend verification rather
+than querying independent public Ethereum providers.
 
 ### Live cutover and previous intents
 
@@ -233,5 +237,6 @@ The index remains queryable but marked stale during upstream failures after the
 initial backfill; startup does not expose incomplete history as an empty wallet.
 Keep the SQLite database/WAL together when backing up a running service, or stop
 the service and back up the database. Release deployment never deletes index
-state or resets the daily request budget. The existing independent public-RPC
-deployment attestation and multi-daemon Monero checks are retained.
+state or resets the daily request budget. All application Ethereum reads use the
+same-origin gateway or event index; wallet signing/submission still uses the
+wallet provider. Independent multi-daemon Monero checks are unchanged.

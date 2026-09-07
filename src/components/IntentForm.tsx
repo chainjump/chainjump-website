@@ -67,7 +67,6 @@ interface IntentFormProps {
   chainId: number | null;
   provider?: EthereumProvider;
   balance: bigint | null;
-  contractReady: boolean;
   systemError: string | null;
   network: MoneroNetworkObservation | null;
   networkLoading: boolean;
@@ -346,7 +345,6 @@ export function IntentForm({
   chainId,
   provider,
   balance,
-  contractReady,
   systemError,
   network,
   networkLoading,
@@ -442,7 +440,6 @@ export function IntentForm({
       !addressResult.error &&
       !insufficientBalance &&
       network &&
-      contractReady &&
       quote,
   );
 
@@ -535,7 +532,7 @@ export function IntentForm({
       // A confirmation retry only reads the submitted transaction, even if its
       // quote has expired or the wallet has since disconnected or changed.
       if (!tracker) {
-        if (!risksApproved || !contractReady) {
+        if (!risksApproved) {
           finishConfirmationWait();
           return;
         }

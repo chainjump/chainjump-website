@@ -52,9 +52,6 @@ grep -Fq 'try_files $uri $uri/ /index.html;' \
     "${repository_root}/deploy/nginx/chainjump.conf"
 
 for rpc_origin in \
-    https://mainnet.gateway.tenderly.co \
-    https://eth.drpc.org \
-    https://rpc.mevblocker.io \
     https://chad.fiatfaucet.com \
     https://xmr.cryptostorm.is \
     https://xmr.surveillance.monster \
@@ -62,6 +59,12 @@ for rpc_origin in \
     https://xmr-node.cakewallet.com:18081; do
     grep -Fq "${rpc_origin}" "${repository_root}/deploy/nginx/chainjump.conf"
 done
+
+if grep -Eq 'mainnet\.gateway\.tenderly\.co|eth\.drpc\.org|rpc\.mevblocker\.io' \
+    "${repository_root}/deploy/nginx/chainjump.conf" "${repository_root}/src/lib/ethereum.ts"; then
+    echo "Public Ethereum RPC endpoints must not be allowed or used by the browser" >&2
+    exit 1
+fi
 
 grep -Fq 'location = /api/kucoin/quote {' \
     "${repository_root}/deploy/nginx/chainjump.conf"
