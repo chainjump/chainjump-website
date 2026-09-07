@@ -92,15 +92,15 @@ intent creation.
 
 ### Live cutover and previous intents
 
-This build's history and refunds are scoped to the new deployment; existing
-intents on the previous contract are not migrated. Before publishing, confirm
-that previous intents have been refunded or preserve access to the previous
-frontend. A read-only check on 2026-09-07 at Ethereum block `25,926,036` found one
+The site owner approved publishing this build without legacy frontend access
+on 2026-09-07. History and refunds are scoped to the new deployment; existing
+intents on the previous contract are not migrated or shown by this frontend.
+A read-only check on 2026-09-07 at Ethereum block `25,926,036` found one
 unbid, already-refundable intent on
 [`0xf4990379eb483325373b8fa21c9c82f3aaafa56e`](https://etherscan.io/address/0xf4990379eb483325373b8fa21c9c82f3aaafa56e):
 `0x19249909bbfa14e50eb708ac97227ea864a8d723b83328ed0845cb556de0bc87`,
-with `0.001 ETH` principal. Updating these deployment bindings does not submit
-that refund or publish the website.
+with `0.001 ETH` principal. Publishing this frontend does not submit that refund
+or modify the previous contract; its on-chain refund mechanism remains unchanged.
 
 ## Repository layout
 
