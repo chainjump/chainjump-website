@@ -327,7 +327,7 @@ export default function App() {
                 <span className="benefit-icon"><NetworkGraphIcon /></span>
                 <div>
                   <h2>Decentralized</h2>
-                  <p>Swaps occur entirely on-chain and are enforced by smart contracts.</p>
+                  <p>Swaps occur entirely on-chain and are enforced by smart contracts</p>
                 </div>
               </div>
               <div className="benefit">

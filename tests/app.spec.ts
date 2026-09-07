@@ -250,7 +250,7 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
   await expect(page.getByRole("navigation").getByRole("link", { name: /Docs/ })).toBeVisible();
   const benefits = page.getByRole("region", { name: "Why Chainjump" });
   await expect(benefits.getByRole("heading", { name: "Decentralized" })).toBeVisible();
-  await expect(benefits.getByText("Swaps occur entirely on-chain and are enforced by smart contracts.")).toBeVisible();
+  await expect(benefits.getByText("Swaps occur entirely on-chain and are enforced by smart contracts", { exact: true })).toBeVisible();
   await expect(benefits.getByRole("heading", { name: "Fast and free" })).toBeVisible();
   await expect(benefits.getByText("Receive XMR in under two minutes with zero protocol fees")).toBeVisible();
   await expect(benefits.getByRole("heading", { name: "No freezes" })).toBeVisible();
