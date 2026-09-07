@@ -75,6 +75,7 @@ interface IntentFormProps {
   quote: KucoinQuote | null;
   quoteLoading: boolean;
   quoteError: string | null;
+  refreshBalance: () => Promise<bigint>;
   refreshNetwork: () => Promise<MoneroNetworkObservation>;
   refreshQuote: () => Promise<KucoinQuote>;
   connectWallet: () => Promise<Address | null>;
@@ -353,6 +354,7 @@ export function IntentForm({
   quote,
   quoteLoading,
   quoteError,
+  refreshBalance,
   refreshNetwork,
   refreshQuote,
   connectWallet,
@@ -466,12 +468,12 @@ export function IntentForm({
 
     setReviewing(true);
     try {
-      const [freshNetwork, freshQuote] = await Promise.all([refreshNetwork(), refreshQuote()]);
+      const [freshNetwork, freshQuote, freshBalance] = await Promise.all([refreshNetwork(), refreshQuote(), refreshBalance()]);
       const validatedAddress = validateMoneroAddress(recipientAddress);
       const ethPrincipal = parseEthAmount(ethAmount);
       const configuredSlippage = parseSlippageBps(slippageInput);
       const minimumXmrAmount = calculateMinimumXmr(ethPrincipal, freshQuote, configuredSlippage);
-      if (balance !== null && ethPrincipal > balance) {
+      if (ethPrincipal > freshBalance) {
         throw new Error("The connected account does not have enough ETH for this escrow.");
       }
       setRecipientAddress(validatedAddress.address);
@@ -503,11 +505,12 @@ export function IntentForm({
     setMaximumLoading(true);
     setMaximumError(null);
     try {
-      const maximum = await estimateMaximumIntentValue(account, balance);
+      const freshBalance = await refreshBalance();
+      const maximum = await estimateMaximumIntentValue(account, freshBalance);
       setEthAmount(formatEthAmount(maximum, 18));
     } catch (error) {
       setMaximumError(
-        error instanceof Error && error.message.includes("balance is too low")
+        error instanceof Error && (error.message.includes("balance is too low") || error.message.includes("refresh your ETH balance"))
           ? error.message
           : "Could not estimate Ethereum gas. Try again.",
       );

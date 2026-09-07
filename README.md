@@ -55,6 +55,13 @@ index and existing KuCoin cache are separate, intentional data stores.
   block timestamp, never just a locally elapsed countdown. The UI exposes index
   height/age and disables refunds on stale snapshots or while catching up to a
   newly confirmed receipt.
+- History polling, manual history refresh, and focusing the History view read
+  only the local event index; they never trigger a wallet-balance RPC request.
+  Balances refresh independently when opening/returning to Swap, connecting or
+  changing the wallet/network in that view, and after that wallet's tracked
+  transaction confirms (including a revert or cancellation). Max and a new
+  intent review each request a fresh balance. There is no balance polling timer,
+  RPC response cache, or request deduplication.
 - Refundable intents expose the contract's `expire` transaction in the history
   view.
 - Intent and refund confirmations use one application-level tracker independent

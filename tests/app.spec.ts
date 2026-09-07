@@ -13,16 +13,18 @@ async function blockExternalRequests(page: Page) {
 async function installMetaMaskStub(page: Page) {
   await page.addInitScript((account) => {
     let connected = false;
+    let selectedAccount = account;
+    let selectedChain = "0x1";
     const listeners = new Map<string, (...parameters: unknown[]) => void>();
     const provider = {
       isMetaMask: true,
       request: async ({ method }: { method: string }) => {
-        if (method === "eth_accounts") return connected ? [account] : [];
+        if (method === "eth_accounts") return connected ? [selectedAccount] : [];
         if (method === "eth_requestAccounts") {
           connected = true;
-          return [account];
+          return [selectedAccount];
         }
-        if (method === "eth_chainId") return "0x1";
+        if (method === "eth_chainId") return selectedChain;
         if (method === "wallet_switchEthereumChain") return null;
         if (method === "wallet_revokePermissions") {
           connected = false;
@@ -33,9 +35,37 @@ async function installMetaMaskStub(page: Page) {
       },
       on: (event: string, listener: (...parameters: unknown[]) => void) => listeners.set(event, listener),
       removeListener: (event: string) => listeners.delete(event),
+      emit: (event: string, value: unknown) => {
+        if (event === "accountsChanged" && Array.isArray(value)) {
+          connected = value.length > 0;
+          if (connected) selectedAccount = value[0];
+        }
+        if (event === "chainChanged" && typeof value === "string") selectedChain = value;
+        listeners.get(event)?.(value);
+      },
     };
     Object.defineProperty(window, "ethereum", { value: provider, configurable: true });
   }, TEST_ACCOUNT);
+}
+
+async function emitWalletEvent(page: Page, event: string, value: unknown) {
+  await page.evaluate(({ event, value }) => {
+    const provider = window.ethereum as unknown as { emit: (event: string, value: unknown) => void };
+    provider.emit(event, value);
+  }, { event, value });
+}
+
+async function mockIndexedHistory(page: Page, onRead = () => {}) {
+  await page.route("**/api/history?*", async (route) => {
+    onRead();
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({
+      chainId: 1, contract: CONTRACT_ADDRESS, deploymentBlock: String(CONTRACT_DEPLOYMENT_BLOCK),
+      user: new URL(route.request().url()).searchParams.get("user"),
+      blockNumber: String(CONTRACT_DEPLOYMENT_BLOCK + 5n), blockHash: toHex(1n, { size: 32 }),
+      blockTimestamp: Math.floor(Date.now() / 1000), finalizedBlockNumber: String(CONTRACT_DEPLOYMENT_BLOCK),
+      indexedAt: Date.now(), stale: false, swaps: [], nextCursor: null,
+    }) });
+  });
 }
 
 async function mockKucoinMarket(page: Page, requests: string[] = []) {
@@ -115,13 +145,18 @@ async function mockEthereumForMaximumBalance(page: Page) {
   }) }));
 }
 
-test("refund tracking survives reload and wallet disconnection without a second signature", async ({ page }) => {
+for (const scenario of [
+  { name: "wallet disconnection", reconnect: false, reverted: false },
+  { name: "wallet reconnection", reconnect: true, reverted: false },
+  { name: "a reverted refund after reconnection", reconnect: true, reverted: true },
+]) test(`refund tracking survives reload and ${scenario.name} without a second signature`, async ({ page }) => {
   const hash = toHex(31n, { size: 32 });
   const swapId = toHex(32n, { size: 32 });
   const blockNumber = CONTRACT_DEPLOYMENT_BLOCK + 50n;
   const blockHash = toHex(blockNumber, { size: 32 });
   let mined = false;
   let receiptReads = 0;
+  let balanceReads = 0;
   await blockExternalRequests(page);
   await page.addInitScript(({ account, hash }) => {
     let connected = false;
@@ -144,14 +179,14 @@ test("refund tracking survives reload and wallet disconnection without a second 
         minimumXmrAmount: "1", minimumPaymentHeight: "1", randomxDifficulty: "1", auctionEndTimestamp: now - 60,
         deadlineTimestamp: now + 3540, events: [{ kind: "created", transactionHash: toHex(30n, { size: 32 }),
           blockNumber: String(CONTRACT_DEPLOYMENT_BLOCK), logIndex: 0, timestamp: now - 121 },
-        ...(mined ? [{ kind: "expired", transactionHash: hash, blockNumber: String(blockNumber), logIndex: 0, timestamp: now }] : [])] }] }) });
+        ...(mined && !scenario.reverted ? [{ kind: "expired", transactionHash: hash, blockNumber: String(blockNumber), logIndex: 0, timestamp: now }] : [])] }] }) });
   });
   await page.route("**/api/rpc", async (route) => {
     const body = route.request().postDataJSON();
     let result: unknown = "0x0";
     if (body.method === "eth_call") result = "0x";
     else if (body.method === "eth_chainId") result = "0x1";
-    else if (body.method === "eth_getBalance") result = toHex(10n ** 18n);
+    else if (body.method === "eth_getBalance") { balanceReads++; result = toHex(10n ** 18n); }
     else if (body.method === "eth_blockNumber") result = toHex(blockNumber);
     else if (body.method === "eth_getTransactionCount") result = "0x7";
     else if (body.method === "eth_getTransactionByHash") result = { hash, from: TEST_ACCOUNT, to: CONTRACT_ADDRESS, nonce: "0x7", type: "0x2" };
@@ -159,7 +194,7 @@ test("refund tracking survives reload and wallet disconnection without a second 
     else if (body.method === "eth_getTransactionReceipt") {
       receiptReads++;
       result = mined ? { transactionHash: hash, blockHash, blockNumber: toHex(blockNumber), from: TEST_ACCOUNT, to: CONTRACT_ADDRESS,
-        transactionIndex: "0x0", status: "0x1", type: "0x2", cumulativeGasUsed: "0x5208", gasUsed: "0x5208", effectiveGasPrice: "0x1",
+        transactionIndex: "0x0", status: scenario.reverted ? "0x0" : "0x1", type: "0x2", cumulativeGasUsed: "0x5208", gasUsed: "0x5208", effectiveGasPrice: "0x1",
         logsBloom: "0x", contractAddress: null, logs: [{ address: CONTRACT_ADDRESS, transactionHash: hash, transactionIndex: "0x0",
           blockHash, blockNumber: toHex(blockNumber), logIndex: "0x0", removed: false, data: "0x",
           topics: encodeEventTopics({ abi: CHAINJUMP_ABI, eventName: "SwapExpired", args: { swapId } }) }] } : null;
@@ -177,9 +212,12 @@ test("refund tracking survives reload and wallet disconnection without a second 
   await expect(page.getByRole("banner").getByRole("button", { name: "Connect wallet" })).toBeVisible();
   await expect(page.getByText(/1 transaction awaiting confirmation/)).toBeVisible();
   await expect.poll(() => receiptReads).toBeGreaterThan(before);
+  if (scenario.reconnect) await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
+  expect(balanceReads).toBe(0); // History and pending tracking do not poll balances.
   mined = true;
   await page.getByRole("button", { name: "Check again" }).click();
-  await expect(page.getByText("Escrow refunded", { exact: true })).toBeVisible();
+  await expect(page.getByText(scenario.reverted ? "Refund not completed" : "Escrow refunded", { exact: true })).toBeVisible();
+  await expect.poll(() => balanceReads).toBe(scenario.reconnect ? 1 : 0);
   expect(await page.evaluate(() => (window as unknown as { signatureRequests: number }).signatureRequests)).toBe(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("chainjump.pending.v1") ?? "{}").transactions)).toEqual([]);
 });
@@ -309,13 +347,118 @@ test("connects an injected wallet without a hosted account service", async ({ pa
 test("uses the connected balance minus twice the create-intent gas estimate", async ({ page }) => {
   await installMetaMaskStub(page);
   await mockEthereumForMaximumBalance(page);
+  let balance = 10n ** 18n;
+  let balanceReads = 0;
+  await page.route("**/api/rpc", async (route) => {
+    const body = route.request().postDataJSON();
+    if (body.method !== "eth_getBalance") return route.fallback();
+    balanceReads++;
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ jsonrpc: "2.0", id: body.id, result: toHex(balance) }) });
+  });
   await page.goto("/");
 
   await page.getByRole("button", { name: "Connect wallet" }).first().click();
   const maximumButton = page.getByRole("button", { name: "Use maximum balance" });
   await expect(maximumButton).toHaveText("Balance 1");
+  const initialReads = balanceReads;
+  balance = 2n * 10n ** 18n; // An external transfer is not in Chainjump's event index.
   await maximumButton.click();
-  await expect(page.getByLabel("ETH to swap")).toHaveValue("0.998");
+  await expect(page.getByLabel("ETH to swap")).toHaveValue("1.998");
+  expect(balanceReads).toBe(initialReads + 1);
+  balance = 3n * 10n ** 18n;
+  await maximumButton.click();
+  await expect(page.getByLabel("ETH to swap")).toHaveValue("2.998");
+  expect(balanceReads).toBe(initialReads + 2);
+});
+
+test("history polling, manual refresh, and focus read only the event index", async ({ page }) => {
+  await page.clock.install();
+  await blockExternalRequests(page);
+  await installMetaMaskStub(page);
+  let historyReads = 0;
+  let balanceReads = 0;
+  await mockIndexedHistory(page, () => { historyReads++; });
+  await page.route("**/api/rpc", async (route) => {
+    const body = route.request().postDataJSON();
+    expect(body.method).toBe("eth_getBalance");
+    balanceReads++;
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ jsonrpc: "2.0", id: body.id, result: toHex(10n ** 18n) }) });
+  });
+  await page.goto("/#history");
+  await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
+  await expect(page.getByText(/History synchronized/)).toBeVisible();
+  expect(balanceReads).toBe(0);
+  const beforePolling = historyReads;
+  await page.clock.runFor(36_001);
+  await expect.poll(() => historyReads).toBeGreaterThanOrEqual(beforePolling + 3);
+  const beforeFocus = historyReads;
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("focus"));
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect.poll(() => historyReads).toBeGreaterThanOrEqual(beforeFocus + 2);
+  const beforeManual = historyReads;
+  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await expect.poll(() => historyReads).toBeGreaterThan(beforeManual);
+  expect(balanceReads).toBe(0);
+
+  await page.getByRole("navigation").getByRole("button", { name: "Swap", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Use maximum balance" })).toHaveText("Balance 1");
+  const afterOpeningSwap = balanceReads;
+  await page.clock.runFor(36_001);
+  expect(balanceReads).toBe(afterOpeningSwap); // No independent balance polling timer.
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect.poll(() => balanceReads).toBe(afterOpeningSwap + 1);
+  await page.getByRole("navigation").getByRole("button", { name: "History", exact: true }).click();
+  const beforeReturning = balanceReads;
+  await page.clock.runFor(24_001);
+  expect(balanceReads).toBe(beforeReturning);
+  await page.getByRole("navigation").getByRole("button", { name: "Swap", exact: true }).click();
+  await expect.poll(() => balanceReads).toBe(beforeReturning + 1);
+});
+
+test("balance refreshes follow wallet changes and ignore late replies from a previous account", async ({ page }) => {
+  const secondAccount = "0x2222222222222222222222222222222222222222";
+  await blockExternalRequests(page);
+  await installMetaMaskStub(page);
+  await mockIndexedHistory(page);
+  let releaseFirst!: () => void;
+  const firstReply = new Promise<void>((resolve) => { releaseFirst = resolve; });
+  const reads: string[] = [];
+  await page.route("**/api/rpc", async (route) => {
+    const body = route.request().postDataJSON();
+    expect(body.method).toBe("eth_getBalance");
+    const account = body.params[0].toLowerCase();
+    reads.push(account);
+    if (account === TEST_ACCOUNT) await firstReply;
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ jsonrpc: "2.0", id: body.id,
+      result: toHex((account === TEST_ACCOUNT ? 1n : 2n) * 10n ** 18n) }) });
+  });
+  await page.goto("/");
+  await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
+  await expect.poll(() => reads.length).toBe(1);
+  await emitWalletEvent(page, "accountsChanged", [secondAccount]);
+  const maximumButton = page.getByRole("button", { name: "Use maximum balance" });
+  await expect(maximumButton).toHaveText("Balance 2");
+  const oldReply = page.waitForResponse((response) => response.url().endsWith("/api/rpc") &&
+    response.request().postDataJSON().params[0].toLowerCase() === TEST_ACCOUNT);
+  releaseFirst();
+  await (await oldReply).finished();
+  await expect(maximumButton).toHaveText("Balance 2");
+  expect(reads).toEqual([TEST_ACCOUNT, secondAccount]);
+
+  await emitWalletEvent(page, "chainChanged", "0xa");
+  await expect(maximumButton).toHaveCount(0);
+  expect(reads).toHaveLength(2);
+  await emitWalletEvent(page, "chainChanged", "0x1");
+  await expect(maximumButton).toHaveText("Balance 2");
+  expect(reads).toHaveLength(3);
+  await emitWalletEvent(page, "accountsChanged", []);
+  await expect(maximumButton).toHaveCount(0);
+  expect(reads).toHaveLength(3);
+  await emitWalletEvent(page, "accountsChanged", [secondAccount]);
+  await expect(maximumButton).toHaveText("Balance 2");
+  expect(reads).toHaveLength(4);
 });
 
 test("keeps the complete interface inside a narrow mobile viewport", async ({ page }) => {

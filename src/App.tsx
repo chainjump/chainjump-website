@@ -58,6 +58,7 @@ export default function App() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [receiptFloors, setReceiptFloors] = useState<Record<string, bigint>>({});
   const historyRequest = useRef(0);
+  const balanceRequest = useRef(0);
   const [nowSeconds, setNowSeconds] = useState(() => Math.floor(Date.now() / 1_000));
 
   useEffect(() => {
@@ -128,29 +129,35 @@ export default function App() {
   }, [refreshQuote]);
 
   const refreshHistory = useCallback(async () => {
-      const sequence = ++historyRequest.current;
-      if (!wallet.account || wallet.chainId !== 1) {
-        setHistorySnapshot(null);
-        setBalance(null);
-        setHistoryError(null);
-        return;
-      }
-      setHistoryLoading(true);
+    const sequence = ++historyRequest.current;
+    if (!wallet.account || wallet.chainId !== 1) {
+      setHistorySnapshot(null);
       setHistoryError(null);
-      try {
-        const [history, currentBalance] = await Promise.allSettled([
-          loadSwapHistory(wallet.account),
-          publicClient.getBalance({ address: wallet.account }),
-        ]);
-        if (sequence !== historyRequest.current) return;
-        setBalance(currentBalance.status === "fulfilled" ? currentBalance.value : null);
-        if (history.status === "rejected") throw history.reason;
-        setHistorySnapshot(history.value);
-      } catch (error) {
-        if (sequence === historyRequest.current) setHistoryError(error instanceof Error ? error.message : "Ethereum history request failed.");
-      } finally {
-        if (sequence === historyRequest.current) setHistoryLoading(false);
-      }
+      return;
+    }
+    setHistoryLoading(true);
+    setHistoryError(null);
+    try {
+      const history = await loadSwapHistory(wallet.account);
+      if (sequence === historyRequest.current) setHistorySnapshot(history);
+    } catch (error) {
+      if (sequence === historyRequest.current) setHistoryError(error instanceof Error ? error.message : "Ethereum history request failed.");
+    } finally {
+      if (sequence === historyRequest.current) setHistoryLoading(false);
+    }
+  }, [wallet.account, wallet.chainId]);
+
+  const refreshBalance = useCallback(async () => {
+    const sequence = ++balanceRequest.current;
+    if (!wallet.account || wallet.chainId !== 1) throw new Error("Connect a wallet on Ethereum mainnet to read its balance.");
+    try {
+      const currentBalance = await publicClient.getBalance({ address: wallet.account });
+      if (sequence === balanceRequest.current) setBalance(currentBalance);
+      return currentBalance;
+    } catch {
+      if (sequence === balanceRequest.current) setBalance(null);
+      throw new Error("Could not refresh your ETH balance. Try again.");
+    }
   }, [wallet.account, wallet.chainId]);
 
   const handleTransactionResult = useCallback((record: PendingTransaction, receipt: TransactionReceipt, error?: unknown) => {
@@ -166,12 +173,16 @@ export default function App() {
       if (record.action.kind === "intent") selectTab("history");
     }
     void refreshHistory();
-  }, [refreshHistory]);
+    // Confirmed transactions (including reverts/cancellations) can change ETH
+    // balance. This is independent of the index's regular history refreshes.
+    if (wallet.chainId === 1 && record.account.toLowerCase() === wallet.account?.toLowerCase()) {
+      void refreshBalance().catch(() => undefined);
+    }
+  }, [refreshHistory, refreshBalance, wallet.account, wallet.chainId]);
   const transactions = useTransactions(handleTransactionResult);
 
   useEffect(() => {
     setHistorySnapshot(null);
-    setBalance(null);
     if (!wallet.account || wallet.chainId !== 1) {
       ++historyRequest.current;
       setHistoryLoading(false);
@@ -179,6 +190,25 @@ export default function App() {
     }
     void refreshHistory();
   }, [refreshHistory, wallet.account, wallet.chainId]);
+
+  useEffect(() => {
+    setBalance(null);
+    // Only the Swap view needs a balance. Never tie this live RPC read to the
+    // history interval, History's Refresh button, or focus while viewing History.
+    const refreshVisibleBalance = () => {
+      if (activeTab === "swap" && wallet.account && wallet.chainId === 1 && document.visibilityState === "visible") {
+        void refreshBalance().catch(() => undefined);
+      }
+    };
+    refreshVisibleBalance();
+    document.addEventListener("visibilitychange", refreshVisibleBalance);
+    window.addEventListener("focus", refreshVisibleBalance);
+    return () => {
+      ++balanceRequest.current; // Ignore replies from the previous wallet/view.
+      document.removeEventListener("visibilitychange", refreshVisibleBalance);
+      window.removeEventListener("focus", refreshVisibleBalance);
+    };
+  }, [activeTab, refreshBalance, wallet.account, wallet.chainId]);
 
   useEffect(() => {
     if (activeTab === "history" && wallet.account && wallet.chainId === 1) {
@@ -290,6 +320,7 @@ export default function App() {
                 quote={quote}
                 quoteLoading={quoteLoading}
                 quoteError={quoteError}
+                refreshBalance={refreshBalance}
                 refreshNetwork={refreshNetwork}
                 refreshQuote={refreshQuote}
                 connectWallet={wallet.connect}
