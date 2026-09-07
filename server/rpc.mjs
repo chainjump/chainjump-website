@@ -124,7 +124,7 @@ export async function readLimited(response, maximumBytes) {
 }
 
 export class UpstreamRpc {
-  constructor({ urls, index, liveDailyLimit = 20000, indexDailyLimit = 100000, fetchImpl = fetch, timeout = 12000 }) {
+  constructor({ urls, index, liveDailyLimit = 500000, indexDailyLimit = 100000, fetchImpl = fetch, timeout = 12000 }) {
     if (!Array.isArray(urls) || urls.length < 1 || urls.length > 2 || urls.some((url) => new URL(url).protocol !== "https:")) {
       throw new Error("One or two HTTPS server-side RPC endpoints are required.");
     }

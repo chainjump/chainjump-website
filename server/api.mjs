@@ -86,7 +86,7 @@ async function run() {
   const index = new EventIndex(filename);
   const urls = [process.env.CHAINJUMP_WEB_RPC_PRIMARY, process.env.CHAINJUMP_WEB_RPC_SECONDARY].filter(Boolean);
   const rpc = new UpstreamRpc({ urls, index,
-    liveDailyLimit: positiveInteger("CHAINJUMP_WEB_RPC_DAILY_LIMIT", 20000),
+    liveDailyLimit: positiveInteger("CHAINJUMP_WEB_RPC_DAILY_LIMIT", 500000),
     indexDailyLimit: positiveInteger("CHAINJUMP_INDEX_RPC_DAILY_LIMIT", 100000) });
   // Verify each configured endpoint before exposing any proxied reads.
   for (let endpoint = 0; endpoint < urls.length; endpoint++) {

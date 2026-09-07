@@ -232,7 +232,7 @@ header and adds an outer 10-request/second IP limit. Origin checks are additiona
 browser hygiene, not an anti-bot guarantee. API access logs are disabled to avoid
 recording wallet-query associations, and upstream error messages are sanitized.
 
-Persistent UTC-day request caps default to **20,000 live requests** and
+Persistent UTC-day request caps default to **500,000 live requests** and
 **100,000 background-index requests**, with every upstream attempt—including
 failover and failure—counted. These are request caps, not currency or provider-RU
 budgets. They can be adjusted in the private environment file. Different

@@ -75,6 +75,31 @@ test("daily budget counts failures and failover attempts; live and index allocat
   } finally { index.close(); }
 });
 
+test("the raised default live budget preserves usage and leaves the index budget at 100,000", async () => {
+  const index = new EventIndex(":memory:");
+  const day = new Date().toISOString().slice(0, 10);
+  let calls = 0;
+  const rpc = new UpstreamRpc({ urls: ["https://example.invalid"], index, fetchImpl: async (_, options) => {
+    calls++;
+    return Response.json({ jsonrpc: "2.0", id: JSON.parse(options.body).id, result: "0x1" });
+  } });
+  try {
+    assert.equal(rpc.liveDailyLimit, 500000);
+    assert.equal(rpc.indexDailyLimit, 100000);
+    index.db.prepare("INSERT INTO rpc_budget VALUES (?, 'live', 20000)").run(day);
+    await rpc.request("eth_blockNumber", []);
+    assert.equal(index.db.prepare("SELECT requests FROM rpc_budget WHERE day=? AND scope='live'").get(day).requests, 20001);
+    index.db.prepare("UPDATE rpc_budget SET requests=499999 WHERE day=? AND scope='live'").run(day);
+    await rpc.request("eth_blockNumber", []);
+    await assert.rejects(rpc.request("eth_blockNumber", []), (error) => error.status === 429);
+    assert.equal(index.db.prepare("SELECT requests FROM rpc_budget WHERE day=? AND scope='live'").get(day).requests, 500000);
+    index.db.prepare("INSERT INTO rpc_budget VALUES (?, 'index', 99999)").run(day);
+    await rpc.request("eth_blockNumber", [], { scope: "index" });
+    await assert.rejects(rpc.request("eth_blockNumber", [], { scope: "index" }), (error) => error.status === 429);
+    assert.equal(calls, 3); // Exhausted budgets never reach the upstream.
+  } finally { index.close(); }
+});
+
 test("daily request budgets survive process/database restarts", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "chainjump-budget-test-"));
   const file = path.join(directory, "history.sqlite");
