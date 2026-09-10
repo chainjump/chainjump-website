@@ -72,13 +72,43 @@ describe("KuCoin market quotes", () => {
     await expect(observeKucoinQuote()).rejects.toThrow("stale");
   });
 
-  it("separates the fixed 1% preview from the KuCoin-relative minimum", () => {
+  it("deducts 0.003 XMR after the independent preview and minimum percentages", () => {
     const quote = { ethUsdt: 250_000_000_000n, xmrUsdt: 50_000_000_000n };
-    expect(calculatePreviewXmr(1_000_000_000_000_000_000n, quote)).toBe(4_950_000_000_000n);
-    expect(calculateMinimumXmr(1_000_000_000_000_000_000n, quote, 150)).toBe(4_925_000_000_000n);
-    expect(calculateMinimumXmr(500_000_000_000_000_000n, quote, 50)).toBe(2_487_500_000_000n);
+    expect(calculatePreviewXmr(1_000_000_000_000_000_000n, quote)).toBe(4_947_000_000_000n);
+    expect(calculateMinimumXmr(1_000_000_000_000_000_000n, quote, 150)).toBe(4_922_000_000_000n);
+    expect(calculateMinimumXmr(500_000_000_000_000_000n, quote, 50)).toBe(2_484_500_000_000n);
     expect(formatKucoinRate(quote)).toBe("5");
     expect(formatKucoinRate({ ethUsdt: 250_000_000_000n, xmrUsdt: 52_000_000_000n })).toBe("4.8076");
+  });
+
+  it("makes the default minimum fillable by the estimated bid for a 0.1 XMR market value", () => {
+    const quote = { ethUsdt: 250_000_000_000n, xmrUsdt: 50_000_000_000n };
+    const principal = 20_000_000_000_000_000n;
+    const preview = calculatePreviewXmr(principal, quote);
+    const minimum = calculateMinimumXmr(principal, quote, 150);
+    expect(preview).toBe(96_000_000_000n);
+    expect(minimum).toBe(95_500_000_000n);
+    expect(preview).toBeGreaterThan(minimum);
+  });
+
+  it.each([0, 50, 100, 150, 225, 5_000])("preserves %i bps slippage without clamping it to the preview", (slippageBps) => {
+    const quote = { ethUsdt: 1n, xmrUsdt: 1n };
+    expect(calculateMinimumXmr(100_000_000_000_000_000n, quote, slippageBps)).toBe(
+      100_000_000_000n * BigInt(10_000 - slippageBps) / 10_000n - 3_000_000_000n,
+    );
+  });
+
+  it("rejects nonpositive net quotes and preserves piconero precision above the deduction", () => {
+    const quote = { ethUsdt: 1n, xmrUsdt: 1n };
+    for (const principal of [1n, 2_999_999_999_999_999n, 3_000_000_000_000_000n]) {
+      expect(() => calculateMinimumXmr(principal, quote, 0)).toThrow("too small after the 0.003 XMR fixed deduction");
+      expect(() => calculatePreviewXmr(principal, quote)).toThrow("too small after the 0.003 XMR fixed deduction");
+    }
+    expect(() => calculateMinimumXmr(3_000_000_000_999_999n, quote, 0)).toThrow("too small");
+    expect(calculateMinimumXmr(3_000_000_001_000_000n, quote, 0)).toBe(1n);
+    // The 1% discount can leave no usable preview even if a tighter minimum is positive.
+    expect(calculateMinimumXmr(3_030_000_000_000_000n, quote, 0)).toBe(30_000_000n);
+    expect(() => calculatePreviewXmr(3_030_000_000_000_000n, quote)).toThrow("too small");
   });
 
   it("parses custom percentage slippage exactly into basis points", () => {
@@ -93,7 +123,10 @@ describe("KuCoin market quotes", () => {
 
   it("rejects calculated XMR minima outside the contract's uint64 range", () => {
     const quote = { ethUsdt: 1n, xmrUsdt: 1n };
-    expect(() => calculateMinimumXmr(1n, quote, 0)).toThrow("rounds to zero");
+    const maximum = (1n << 64n) - 1n;
+    const maximumPrincipal = (maximum + 3_000_000_000n) * 1_000_000n;
+    expect(calculateMinimumXmr(maximumPrincipal, quote, 0)).toBe(maximum);
+    expect(() => calculateMinimumXmr(maximumPrincipal + 1_000_000n, quote, 0)).toThrow("larger than the contract allows");
     expect(() => calculateMinimumXmr(18_446_745n * 10n ** 18n, quote, 0)).toThrow("larger than the contract allows");
   });
 });

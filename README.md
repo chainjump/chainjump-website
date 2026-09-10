@@ -23,12 +23,17 @@ index and existing KuCoin cache are separate, intentional data stores.
 
 ## Protocol mapping
 
-- The intent form derives the minimum XMR amount directly from fresh KuCoin
-  ETH/USDT and XMR/USDT tickers. The large preview is always 1% below the fair
-  ratio; independently, the contract minimum applies the user's slippage directly
-  to that fair ratio with integer arithmetic. The browser reads both source prices
-  in one request to the origin's continuously refreshed cache. The user never
-  enters the minimum manually.
+- The intent form derives XMR amounts from fresh KuCoin ETH/USDT and XMR/USDT
+  tickers. The preview is `floor(market XMR × 0.99) − 0.003 XMR`; independently,
+  the contract minimum is `floor(market XMR × (1 − selected slippage)) − 0.003 XMR`,
+  using piconero integer arithmetic. Slippage defaults to 1.5% and user choices
+  are never widened automatically. Both amounts include the solver's default
+  fixed deduction, not a protocol fee. For 0.1 XMR market value, the default
+  preview is 0.096 XMR and the minimum is 0.0955 XMR. Nonpositive net amounts
+  block review; a minimum above the estimated bid triggers a warning without
+  overriding the user's limit. Solver prices can still differ from this estimate.
+  The browser reads both source prices in one request to the origin's continuously
+  refreshed cache. The user never enters the minimum manually.
 - The form calls `createIntent` with an ETH principal, a validated 95-character
   Monero mainnet standard address or subaddress, the calculated minimum XMR
   amount, a fresh minimum payment height, a RandomX threshold, and a settlement

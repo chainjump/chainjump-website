@@ -12,6 +12,8 @@ const MAXIMUM_FUTURE_SKEW_MS = 30_000;
 const PREVIEW_DISCOUNT_BPS = 100;
 
 export const KUCOIN_QUOTE_PATH = "/api/kucoin/quote";
+// Matches the solver's default per-intent deduction, in piconero; not a protocol fee.
+export const FIXED_XMR_DEDUCTION = 3_000_000_000n;
 
 interface CachedKucoinQuoteResponse {
   source?: unknown;
@@ -101,8 +103,10 @@ export function calculateMinimumXmr(
   if (quote.ethUsdt <= 0n || quote.xmrUsdt <= 0n) throw new Error("Market prices must be positive.");
   const amount =
     (ethWei * quote.ethUsdt * XMR_ATOMIC_SCALE * BigInt(10_000 - slippageBps)) /
-    (ETH_WEI_SCALE * quote.xmrUsdt * BASIS_POINTS);
-  if (amount === 0n) throw new Error("The quoted XMR amount rounds to zero.");
+    (ETH_WEI_SCALE * quote.xmrUsdt * BASIS_POINTS) - FIXED_XMR_DEDUCTION;
+  if (amount <= 0n) {
+    throw new Error(`Amount is too small after the ${formatUnits(FIXED_XMR_DEDUCTION, 12)} XMR fixed deduction.`);
+  }
   if (amount > UINT64_MAX) throw new Error("The quoted XMR amount is larger than the contract allows.");
   return amount;
 }
@@ -111,13 +115,7 @@ export function calculatePreviewXmr(
   ethWei: bigint,
   quote: Pick<KucoinQuote, "ethUsdt" | "xmrUsdt">,
 ): bigint {
-  if (ethWei <= 0n) throw new Error("ETH amount must be greater than zero.");
-  if (quote.ethUsdt <= 0n || quote.xmrUsdt <= 0n) throw new Error("Market prices must be positive.");
-  const amount =
-    (ethWei * quote.ethUsdt * XMR_ATOMIC_SCALE * BigInt(10_000 - PREVIEW_DISCOUNT_BPS)) /
-    (ETH_WEI_SCALE * quote.xmrUsdt * BASIS_POINTS);
-  if (amount === 0n) throw new Error("The previewed XMR amount rounds to zero.");
-  return amount;
+  return calculateMinimumXmr(ethWei, quote, PREVIEW_DISCOUNT_BPS);
 }
 
 export function parseSlippageBps(value: string): number {

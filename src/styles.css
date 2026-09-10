@@ -712,6 +712,11 @@ summary:focus-visible {
   color: #36547f;
 }
 
+.form-message.warning {
+  background: #fff9e9;
+  color: var(--warning);
+}
+
 .form-message a {
   display: block;
   margin-top: 4px;

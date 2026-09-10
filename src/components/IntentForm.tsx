@@ -22,6 +22,7 @@ import {
 import {
   calculateMinimumXmr,
   calculatePreviewXmr,
+  FIXED_XMR_DEDUCTION,
   formatKucoinRate,
   parseSlippageBps,
   quoteIsFresh,
@@ -54,6 +55,7 @@ const SLIPPAGE_OPTIONS = [
 ] as const;
 const DIFFICULTY_OPTIONS = [1, 2, EXPECTED_DEPLOYMENT.maximumDifficultyMultiplier] as const;
 const CONFIRMATION_UI_TIMEOUT_MS = 180_000;
+const MINIMUM_ABOVE_PREVIEW_WARNING = "Your minimum exceeds the estimated solver bid. This intent may receive no bids; consider increasing slippage.";
 
 interface ReviewSnapshot extends IntentTerms {
   difficultyMultiplier: number;
@@ -190,7 +192,7 @@ function SettingsDialog({
             />
             <span className="slippage-unit">%</span>
           </label>
-          <p>{draftSlippage.error ?? "Applied to the fair-market rate to calculate the onchain minimum."}</p>
+          <p>{draftSlippage.error ?? `Applied to the fair-market value, then ${formatXmrAmount(FIXED_XMR_DEDUCTION)} XMR is deducted to calculate the onchain minimum.`}</p>
           {lowSlippage ? (
             <p className="slippage-warning" role="alert">
               Transactions may not complete if slippage is less than 1.5%.
@@ -303,8 +305,15 @@ function ReviewDialog({
         <div className="review-quote">
           <span>KuCoin fair market</span>
           <strong>1 ETH = {formatKucoinRate(snapshot.quote)} XMR</strong>
-          <span>{formatSlippage(snapshot.slippageBps)} slippage applied</span>
+          <span>
+            {formatSlippage(snapshot.slippageBps)} slippage applied<br />
+            {formatXmrAmount(FIXED_XMR_DEDUCTION)} XMR fixed deduction
+          </span>
         </div>
+
+        {snapshot.minimumXmrAmount > calculatePreviewXmr(snapshot.ethPrincipal, snapshot.quote) ? (
+          <p className="form-message warning" role="alert">{MINIMUM_ABOVE_PREVIEW_WARNING}</p>
+        ) : null}
 
         <dl className="review-details">
           <div><dt>Recipient</dt><dd title={snapshot.recipientAddress}>{snapshot.recipientAddress.slice(0, 12)}…{snapshot.recipientAddress.slice(-12)}</dd></div>
@@ -415,20 +424,17 @@ export function IntentForm({
       };
     }
   }, [slippageInput]);
-  const previewXmr = useMemo(() => {
-    if (!parsedEth || !quote) return null;
+  const { previewXmr, minimumXmr, amountQuoteError } = useMemo(() => {
+    const empty = { previewXmr: null, minimumXmr: null, amountQuoteError: null };
+    if (!parsedEth || !quote || slippage.basisPoints === null) return empty;
     try {
-      return calculatePreviewXmr(parsedEth, quote);
-    } catch {
-      return null;
-    }
-  }, [parsedEth, quote]);
-  const minimumXmr = useMemo(() => {
-    if (!parsedEth || !quote || slippage.basisPoints === null) return null;
-    try {
-      return calculateMinimumXmr(parsedEth, quote, slippage.basisPoints);
-    } catch {
-      return null;
+      return {
+        previewXmr: calculatePreviewXmr(parsedEth, quote),
+        minimumXmr: calculateMinimumXmr(parsedEth, quote, slippage.basisPoints),
+        amountQuoteError: null,
+      };
+    } catch (error) {
+      return { ...empty, amountQuoteError: error instanceof Error ? error.message : "Could not calculate XMR amounts." };
     }
   }, [parsedEth, quote, slippage.basisPoints]);
   const formValid = Boolean(
@@ -469,6 +475,8 @@ export function IntentForm({
       const validatedAddress = validateMoneroAddress(recipientAddress);
       const ethPrincipal = parseEthAmount(ethAmount);
       const configuredSlippage = parseSlippageBps(slippageInput);
+      // The refreshed estimate must still cover the deduction, even with tight slippage.
+      calculatePreviewXmr(ethPrincipal, freshQuote);
       const minimumXmrAmount = calculateMinimumXmr(ethPrincipal, freshQuote, configuredSlippage);
       if (ethPrincipal > freshBalance) {
         throw new Error("The connected account does not have enough ETH for this escrow.");
@@ -693,7 +701,13 @@ export function IntentForm({
         <small className="minimum-received">
           Min received <output aria-label="Minimum XMR received">{minimumXmr !== null ? formatXmrAmount(minimumXmr) : "0"}</output> XMR
         </small>
+        <small className="minimum-received">Includes {formatXmrAmount(FIXED_XMR_DEDUCTION)} XMR fixed deduction</small>
       </div>
+
+      {amountQuoteError ? <p className="inline-error" role="alert">{amountQuoteError}</p> : null}
+      {minimumXmr !== null && previewXmr !== null && minimumXmr > previewXmr ? (
+        <p className="form-message warning" role="alert">{MINIMUM_ABOVE_PREVIEW_WARNING}</p>
+      ) : null}
 
       <div className={quoteError ? "quote-line error" : "quote-line"}>
         <span className={quote && !quoteError ? "status-dot connected" : "status-dot"} />
