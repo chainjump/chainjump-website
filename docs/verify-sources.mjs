@@ -25,13 +25,20 @@ for (const [repo, { revision, files }] of Object.entries(snapshot.repositories))
 
 const files = (await readdir(content, { recursive: true })).filter((file) => /\.mdx?$/.test(file));
 assert.deepEqual(files.filter((file) => file !== "index.md").map((file) => file.replace(/\.mdx?$/, "")).sort(),
-  Object.keys(snapshot.pages).sort(), "Every substantive page must have reviewed source references");
+  Object.keys(snapshot.pages).sort(), "Every substantive page must have recorded provenance");
 
-for (const [slug, { title, sources: refs }] of Object.entries(snapshot.pages)) {
+for (const [slug, { title, sources: refs, authorship = "ai", provenance }] of Object.entries(snapshot.pages)) {
   const markdown = await readFile(new URL(`${slug}.md`, content), "utf8");
   documents.set(slug, markdown);
   assert(markdown.includes(`title: ${JSON.stringify(title)}`), `${slug}: title differs from review manifest`);
-  assert(markdown.includes("## Sources"), `${slug}: missing sources section`);
+  if (slug === "solvers/important") {
+    assert.equal(authorship, "human", "The user-provided IMPORTANT page must retain human authorship");
+    assert.equal(provenance, "User-provided operator requirements, 2026-09-12");
+    assert.equal(refs.length, 0, "IMPORTANT records user provenance rather than pinned source citations");
+  } else {
+    assert.equal(authorship, "ai", `${slug}: unexpected authorship override`);
+    assert(markdown.includes("## Sources"), `${slug}: missing sources section`);
+  }
   for (const reference of refs) {
     assert(sources.has(reference), `${slug}: unrecorded source ${reference}`);
     const [repo, file] = reference.split(":");

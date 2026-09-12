@@ -1,10 +1,17 @@
 ---
 const isIntroduction = Astro.url.pathname === import.meta.env.BASE_URL;
+const isHumanAuthored = Astro.url.pathname === `${import.meta.env.BASE_URL}solvers/important/`;
 ---
 
 {!isIntroduction && (
   <p class="docs-authorship" data-pagefind-ignore>
-    <span class="docs-ai-label" data-docs-ai-label>AI-generated</span>
-    <a href="/reference/sources/">Source and verification notes</a>
+    {isHumanAuthored ? (
+      <span class="docs-authorship-label" data-docs-human-label>Human-generated</span>
+    ) : (
+      <>
+        <span class="docs-authorship-label" data-docs-ai-label>AI-generated</span>
+        <a href="/reference/sources/">Source and verification notes</a>
+      </>
+    )}
   </p>
 )}

@@ -7,6 +7,7 @@ const files = await readdir(output, { recursive: true });
 const pages = files.filter((file) => file.endsWith(".html"));
 assert(pages.includes("index.html"), "Build the documentation before validating it");
 assert(pages.includes("404.html"), "The documentation must include its 404 page");
+assert(pages.includes("solvers/important/index.html"), "The documentation must include the human-generated IMPORTANT page");
 assert(files.includes("pagefind/pagefind.js"), "The search bundle must be deployed");
 assert(files.some((file) => file.startsWith("_astro/") && file.endsWith(".css")),
   "The documentation stylesheet must be deployed");
@@ -43,9 +44,15 @@ for (const page of pages) {
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
   assert(main, `${page}: missing article`);
   const labels = [...main.matchAll(/\bdata-docs-ai-label(?:=|\s|>)/g)];
+  const humanLabels = [...main.matchAll(/\bdata-docs-human-label(?:=|\s|>)/g)];
+  assert.equal(humanLabels.length, page === "solvers/important/index.html" ? 1 : 0,
+    `${page}: Human-generated attribution is reserved for the IMPORTANT page`);
   if (page === "index.html") {
     assert.equal(labels.length, 0, "The introduction must not have an AI-generated label");
     assert.equal(plainText(main), "Coming soon", "The introduction must contain only Coming soon");
+  } else if (page === "solvers/important/index.html") {
+    assert.equal(labels.length, 0, "The IMPORTANT page must not have an AI-generated label");
+    assert(/data-docs-human-label[^>]*>Human-generated<\//.test(main), `${page}: attribution text changed`);
   } else {
     assert.equal(labels.length, 1, `${page}: exactly one AI-generated label is required`);
     assert(/data-docs-ai-label[^>]*>AI-generated<\//.test(main), `${page}: attribution text changed`);
@@ -71,4 +78,4 @@ for (const page of pages) {
   }
 }
 
-console.log(`Validated ${pages.length} documentation pages, AI attribution, blank introduction, links, CSP, and built assets.`);
+console.log(`Validated ${pages.length} documentation pages, authorship labels, blank introduction, links, CSP, and built assets.`);

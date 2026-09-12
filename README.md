@@ -214,7 +214,7 @@ The development server defaults to port 4321; the production preview is at
 production preview to exercise search. `npm run test:e2e` covers both the app and
 docs, including docs search and mobile navigation under the production CSP.
 
-The 31 substantive pages cover user guides, protocol design and security, the
+The 32 substantive pages cover user guides, protocol design and security, the
 proof specification, solver setup and operations, development, and reference
 material. For example, `guides/create-swap.md` becomes `/guides/create-swap/`.
 Every page needs frontmatter:
@@ -238,17 +238,19 @@ automatically lists pages from its configured directory. Starlight generates
 the on-page table of contents from headings and opens active sidebar ancestors.
 
 `docs/src/components/Authorship.astro`, included by the title and hero overrides,
-adds a visible **AI-generated** label to every substantive page and the 404.
-The introduction (`index.md`) is the only exception: its article must contain
-exactly **Coming soon**, without attribution,
+adds a visible **AI-generated** label to the generated articles and the 404.
+The human-provided `solvers/important.md` page appears directly under Solver
+operators, before Setup and Operations, and is labeled **Human-generated**.
+The introduction (`index.md`) contains exactly **Coming soon**, without attribution,
 body text, or previous/next links. Static validation checks these requirements,
 internal links and anchors, assets, and CSP; browser checks cover every page at
 a narrow viewport as well as search, hierarchy, and the introduction exception.
 
-Every substantive page includes source links pinned to reviewed Git revisions.
+Every AI-generated article includes source links pinned to reviewed Git revisions.
 `docs/source-snapshot.json` records 67 source-file hashes across five repositories
-and a public-only, dated deployment observation. With the pinned sibling checkouts
-available, run `npm run docs:verify-sources` to check the source objects, citations,
+and a public-only, dated deployment observation, plus the IMPORTANT page's human
+provenance. With the pinned sibling checkouts available, run
+`npm run docs:verify-sources` to check the source objects, citations,
 all contract events/errors, all 64 example configuration fields, deployment and
 program identities, and documented arithmetic/ABI examples. This command needs
 source-repository access; ordinary static build validation does not. Update prose

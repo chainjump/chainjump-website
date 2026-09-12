@@ -50,6 +50,7 @@ export default defineConfig({
           label: "Solver operators",
           collapsed: true,
           items: [
+            { slug: "solvers/important" },
             { label: "Setup", items: [{ autogenerate: { directory: "solvers/setup" } }] },
             { label: "Operations", items: [{ autogenerate: { directory: "solvers/operations" } }] },
           ],

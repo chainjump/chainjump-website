@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-These pages are **AI-generated documentation**, checked against the implementation and release records listed below. Every substantive page links to the source files supporting it. The introduction intentionally contains only “Coming soon” and has no AI-generated label.
+The **AI-generated documentation** is checked against the implementation and release records listed below, with source links on each AI-generated article. The [IMPORTANT page for solver operators](/solvers/important/) contains human-provided requirements and is labeled **Human-generated**. The introduction intentionally contains only “Coming soon” and has no authorship label.
 
 ## Reviewed source snapshots
 

@@ -24,6 +24,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.afterEach(async ({ page }) => {
+  // Finish pending CSP-header rewrites before the browser context disposes their responses.
+  await page.unrouteAll({ behavior: "wait" });
   const violations = await page.evaluate(() =>
     (window as unknown as { docsPolicyViolations?: string[] }).docsPolicyViolations ?? []);
   expect(violations).toEqual([]);
@@ -120,15 +122,44 @@ test("the introduction contains only Coming soon and has no attribution", async 
 
 test("every substantive page is attributed and fits a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const [slug, metadata] of Object.entries(snapshot.pages) as [string, { title: string }][]) {
+  for (const [slug, metadata] of Object.entries(snapshot.pages) as [string, { title: string; authorship?: string }][]) {
     const response = await page.goto(`/${slug}/`);
     expect(response?.status(), slug).toBe(200);
     await expect(page.getByRole("heading", { level: 1, name: metadata.title, exact: true })).toBeVisible();
-    await expect(page.locator("main [data-docs-ai-label]")).toHaveText("AI-generated");
+    if (metadata.authorship === "human") {
+      await expect(page.locator("main [data-docs-human-label]")).toHaveText("Human-generated");
+      await expect(page.locator("[data-docs-ai-label]")).toHaveCount(0);
+    } else {
+      await expect(page.locator("main [data-docs-ai-label]")).toHaveText("AI-generated");
+      await expect(page.locator("[data-docs-human-label]")).toHaveCount(0);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth), slug).toBeLessThanOrEqual(390);
     expect(await page.evaluate(() =>
       (window as unknown as { docsPolicyViolations: string[] }).docsPolicyViolations), slug).toEqual([]);
   }
+});
+
+test("IMPORTANT is directly under Solver operators with the three human-provided requirements", async ({ page }) => {
+  await page.goto("/solvers/important/");
+  await expect(page.getByRole("heading", { level: 1, name: "IMPORTANT", exact: true })).toBeVisible();
+  const active = page.locator('.sidebar-content a[aria-current="page"]');
+  await expect(active).toHaveText("IMPORTANT");
+  const ancestors = await active.evaluate((link) => {
+    const labels = [];
+    for (let node = link.parentElement; node; node = node.parentElement) {
+      if (node instanceof HTMLDetailsElement) labels.push(node.querySelector("summary")?.textContent?.trim());
+    }
+    return labels;
+  });
+  expect(ancestors).toEqual(["Solver operators"]);
+  await expect(page.locator("main [data-docs-human-label]")).toHaveText("Human-generated");
+  await expect(page.locator("[data-docs-ai-label]")).toHaveCount(0);
+  await expect(page.locator(".sl-markdown-content ol > li")).toHaveText([
+    "The solver must not expose its IP or other means of access to the public; otherwise, it can be DDoSed to force it to fail to prove and settle a paid intent.",
+    "The solver RPC must include reverting transactions in blocks and must be MEV-protected.",
+    "The solver Monero RPC must not be in restricted mode.",
+  ]);
+  await expect(page.getByText("Failure to adhere could result in total loss.", { exact: true })).toBeVisible();
 });
 
 test("a deep route opens its sidebar ancestors and works without flattening the hierarchy", async ({ page }) => {

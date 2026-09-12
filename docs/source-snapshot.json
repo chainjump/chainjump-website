@@ -400,6 +400,12 @@
         "chainjump:artifacts/MANIFEST.json",
         "chainjump-deployment-test:revisions.toml"
       ]
+    },
+    "solvers/important": {
+      "title": "IMPORTANT",
+      "authorship": "human",
+      "provenance": "User-provided operator requirements, 2026-09-12",
+      "sources": []
     }
   },
   "deploymentObservation": {
