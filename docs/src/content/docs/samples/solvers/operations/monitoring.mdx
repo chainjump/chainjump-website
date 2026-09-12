@@ -1,0 +1,56 @@
+---
+title: "Sample: Solver monitoring"
+description: Sample solver operations page demonstrating tabs, log excerpts, and status explanations.
+sidebar:
+  label: Monitoring
+  order: 1
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+:::note[Sample page]
+This page contains sample content for previewing the docs. The log messages and
+states are fictional examples. Production monitoring instructions will be
+written later.
+:::
+
+## Example observations
+
+Select a tab to compare two illustrative log excerpts. These examples show how
+an operations guide can present different situations alongside an explanation.
+
+<Tabs>
+  <TabItem label="Normal example">
+
+```text title="sample-normal.log"
+[sample] Example connection ready
+[sample] Example work queue empty
+```
+
+This fictional excerpt represents a quiet period. A finished guide would explain
+which observations show that the service is operating as expected.
+
+  </TabItem>
+  <TabItem label="Needs attention example">
+
+```text title="sample-attention.log"
+[sample] Example connection unavailable
+[sample] Example work paused
+```
+
+This fictional excerpt represents an interruption. A finished guide would
+explain what to inspect and how to confirm recovery.
+
+  </TabItem>
+</Tabs>
+
+## Example operations notes
+
+| Observation | Information a guide could provide |
+| --- | --- |
+| Connection state | Where to find the latest status |
+| Work in progress | How to interpret the current activity |
+| Recent events | Which details help explain a change |
+
+Return to the [configuration sample](/samples/solvers/setup/configuration/) to
+see the setup section of this sample documentation hierarchy.

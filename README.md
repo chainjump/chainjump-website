@@ -214,28 +214,36 @@ The development server defaults to port 4321; the production preview is at
 production preview to exercise search. `npm run test:e2e` covers both the app and
 docs, including docs search and mobile navigation under the production CSP.
 
-Add pages under `docs/src/content/docs/`. For example,
-`guides/refunds.md` becomes `/guides/refunds/`. Every page needs frontmatter:
+The preview pages live under `docs/src/content/docs/samples/`. For example,
+`samples/guides/swaps/prepare.md` becomes `/samples/guides/swaps/prepare/`.
+Every page needs frontmatter:
 
 ```md
 ---
-title: Refunds
-description: Recover ETH from an expired Chainjump intent.
+title: "Sample: Prepare a swap"
+description: Sample documentation for previewing the guide layout.
 sidebar:
-  order: 2
+  label: Prepare a swap
+  order: 1
 ---
 
-## Eligibility
+## Example review
 
-Write the guide here.
+Write clearly labeled sample content here.
 ```
 
-Starlight generates the sidebar from the content directory and the on-page table
-of contents from headings. Subdirectories become navigation groups. Markdown
-tables, callouts, and highlighted code blocks use the framework's rendering;
-MDX is available for its built-in components. The existing “Coming soon” content
-remains until the guides are authored. Public edit links are disabled because
-this repository is private.
+`docs/astro.config.mjs` defines the ordered User guides, Protocol, and Solver
+operators sidebar sections, including nested Swaps, Refunds, Setup, and
+Operations groups. Each leaf group automatically lists pages from its configured
+directory; add a group there when introducing a new section. Starlight generates
+the on-page table of contents from headings.
+
+The seven sample pages demonstrate lists, tables, callouts, highlighted code,
+related links, and MDX tabs. Each has “Sample” in its title, a sample notice,
+and a URL under `/samples/`; the sidebar sections also carry Sample badges.
+Their fields, states, logs, and configuration are illustrative. The landing
+page retains “Coming soon” for the production guides and links to the samples.
+Public edit links are disabled because this repository is private.
 
 The docs share the app's light theme through `src/theme.css`. Documentation
 layout adjustments live in `docs/src/styles/theme.css`; the framework continues

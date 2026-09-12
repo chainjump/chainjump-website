@@ -32,6 +32,30 @@ export default defineConfig({
       title: "Chainjump docs",
       description: "Documentation for Chainjump swaps, refunds, the protocol, and solvers.",
       favicon: "/favicon.svg",
+      sidebar: [
+        { slug: "index" },
+        {
+          label: "User guides",
+          badge: "Sample",
+          items: [
+            { label: "Swaps", items: [{ autogenerate: { directory: "samples/guides/swaps" } }] },
+            { label: "Refunds", items: [{ autogenerate: { directory: "samples/guides/refunds" } }] },
+          ],
+        },
+        {
+          label: "Protocol",
+          badge: "Sample",
+          items: [{ autogenerate: { directory: "samples/protocol" } }],
+        },
+        {
+          label: "Solver operators",
+          badge: "Sample",
+          items: [
+            { label: "Setup", items: [{ autogenerate: { directory: "samples/solvers/setup" } }] },
+            { label: "Operations", items: [{ autogenerate: { directory: "samples/solvers/operations" } }] },
+          ],
+        },
+      ],
       customCss: ["./src/styles/theme.css"],
       components: {
         Header: "./src/components/Header.astro",

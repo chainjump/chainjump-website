@@ -33,16 +33,16 @@ test("search works from the keyboard under the production security policy", asyn
   await page.keyboard.press("Control+k");
   const search = page.getByRole("dialog", { name: "Search" });
   await expect(search).toBeVisible();
-  await search.getByRole("textbox", { name: "Search", exact: true }).fill("solver");
-  const result = search.getByRole("link", { name: "Coming soon", exact: true }).first();
+  await search.getByRole("textbox", { name: "Search", exact: true }).fill("configuration");
+  const result = search.getByRole("link", { name: "Sample: Solver configuration", exact: true }).first();
   await expect(result).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(search).not.toBeVisible();
   await page.keyboard.press("Control+k");
   await expect(search).toBeVisible();
-  await search.getByRole("textbox", { name: "Search", exact: true }).fill("solver");
+  await search.getByRole("textbox", { name: "Search", exact: true }).fill("configuration");
   await result.click();
-  await expect(page.getByRole("heading", { level: 1, name: "Coming soon" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Sample: Solver configuration" })).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Search" })).not.toBeVisible();
 });
 
@@ -56,6 +56,10 @@ for (const width of [320, 390, 768]) {
     const menu = page.getByRole("button", { name: "Menu", exact: true });
     await menu.click();
     await expect(page.locator("#starlight__sidebar:popover-open")).toBeVisible();
+    await page.locator(".sidebar-content").getByRole("link", { name: "Prepare a swap", exact: true }).click();
+    await expect(page.locator("#starlight__sidebar:popover-open")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1, name: "Sample: Prepare a swap" })).toBeVisible();
+    await menu.click();
     await page.getByRole("link", { name: "Overview", exact: true }).click();
     await expect(page.locator("#starlight__sidebar:popover-open")).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1, name: "Coming soon" })).toBeVisible();
