@@ -353,7 +353,7 @@ export default function App() {
         <h2 id="docs-prompt-title">Learn how it works</h2>
         <div className="resource-links">
           <a href="https://docs.chainjump.org" target="_blank" rel="noreferrer">Docs <ArrowUpRightIcon /></a>
-          <a href="https://github.com/chainjumper" target="_blank" rel="noreferrer">GitHub <ArrowUpRightIcon /></a>
+          <a href="https://github.com/chainjump" target="_blank" rel="noreferrer">GitHub <ArrowUpRightIcon /></a>
         </div>
       </section>
 

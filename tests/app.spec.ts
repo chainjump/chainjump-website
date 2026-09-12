@@ -289,7 +289,7 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
   const docsPrompt = page.locator(".docs-prompt");
   await expect(docsPrompt.getByRole("heading", { name: "Learn how it works" })).toBeVisible();
   await expect(docsPrompt.getByRole("link", { name: /Docs/ })).toHaveAttribute("href", "https://docs.chainjump.org");
-  await expect(docsPrompt.getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", "https://github.com/chainjumper");
+  await expect(docsPrompt.getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", "https://github.com/chainjump");
   await expect(page.getByLabel("Minimum XMR received")).toHaveJSProperty("tagName", "OUTPUT");
   await expect(page.getByText("From open rails", { exact: false })).toHaveCount(0);
   await expect(page.getByText("Use a fresh subaddress for privacy")).toHaveCount(0);
