@@ -83,7 +83,7 @@ if [[ "${source_root}" == "${deploy_root}" ]]; then
     fail "run this script from a source checkout, not ${deploy_root}"
 fi
 
-for required_command in certbot curl getent nginx node npm openssl python3 rsync stat systemctl; do
+for required_command in certbot curl getent nginx node npm openssl rsync stat systemctl; do
     command -v "${required_command}" >/dev/null \
         || fail "required command not found: ${required_command}"
 done
@@ -96,8 +96,6 @@ node -e 'const major = Number(process.versions.node.split(".")[0]); process.exit
 [[ -s "${api_environment}" ]] || fail "configure the private website RPC environment at ${api_environment} first"
 [[ "$(stat -c '%u:%a' "${api_environment}")" == "0:600" ]] \
     || fail "${api_environment} must be owned by root with mode 0600"
-python3 -c 'import markdown_it' \
-    || fail "required Python package not found: markdown-it-py"
 
 if [[ -e "${legacy_link}" && ! -L "${legacy_link}" ]]; then
     fail "refusing to replace non-symlink ${legacy_link}"
@@ -120,6 +118,7 @@ rsync --archive --delete \
     --exclude='node_modules/' \
     --exclude='dist/' \
     --exclude='build/' \
+    --exclude='.astro/' \
     --exclude='test-results/' \
     --exclude='playwright-report/' \
     --exclude='.playwright/' \
@@ -138,9 +137,7 @@ rsync --archive --delete \
 
 install -d -m 0755 "${staging_root}/dist" "${staging_root}/build"
 rsync --archive --delete "${source_root}/dist/" "${staging_root}/dist/"
-python3 "${source_root}/deploy/render.py" \
-    "${source_root}/content/index.md" \
-    "${staging_root}/build/index.html"
+rsync --archive --delete "${source_root}/build/" "${staging_root}/build/"
 
 install -d -o root -g root -m 0755 \
     "${deploy_root}" \

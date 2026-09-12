@@ -1,0 +1,185 @@
+@import "../../../src/theme.css";
+
+/* Keep Starlight's native layout and behavior while sharing the app's palette. */
+:root,
+:root[data-theme="light"],
+::backdrop {
+  color-scheme: light;
+  --sl-font: var(--font-sans);
+  --sl-color-white: var(--ink);
+  --sl-color-gray-1: var(--ink);
+  --sl-color-gray-2: #384a41;
+  --sl-color-gray-3: var(--muted);
+  --sl-color-gray-4: #839087;
+  --sl-color-gray-5: var(--line-strong);
+  --sl-color-gray-6: var(--line);
+  --sl-color-gray-7: var(--field);
+  --sl-color-black: var(--paper);
+  --sl-color-accent-low: var(--accent-soft);
+  --sl-color-accent: var(--accent);
+  --sl-color-accent-high: var(--accent-hover);
+  --sl-color-blue-low: var(--accent-soft);
+  --sl-color-blue: var(--accent);
+  --sl-color-blue-high: var(--accent-hover);
+  --sl-color-purple-low: var(--accent-soft);
+  --sl-color-purple: var(--accent);
+  --sl-color-purple-high: var(--accent-hover);
+  --sl-color-green-low: var(--accent-soft);
+  --sl-color-green: var(--accent);
+  --sl-color-green-high: var(--accent-hover);
+  --sl-color-orange-low: #fff5e5;
+  --sl-color-orange: var(--warning);
+  --sl-color-orange-high: var(--warning);
+  --sl-color-red-low: var(--danger-soft);
+  --sl-color-red: var(--danger);
+  --sl-color-red-high: var(--danger);
+  --sl-color-text: var(--ink);
+  --sl-color-text-accent: var(--accent);
+  --sl-color-text-invert: var(--paper);
+  --sl-color-bg: var(--paper);
+  --sl-color-bg-nav: var(--canvas);
+  --sl-color-bg-sidebar: var(--canvas);
+  --sl-color-bg-inline-code: var(--field);
+  --sl-color-bg-accent: var(--accent);
+  --sl-color-hairline-light: var(--line);
+  --sl-color-hairline: var(--line);
+  --sl-color-hairline-shade: var(--line);
+  --sl-color-backdrop-overlay: rgba(20, 32, 28, 0.35);
+  --sl-shadow-lg: var(--shadow);
+  --sl-nav-height: 4.75rem;
+  --sl-sidebar-width: 16rem;
+  --sl-content-width: 46rem;
+  --sl-text-h1: 2rem;
+  --sl-text-h2: 1.5rem;
+  --sl-text-h3: 1.25rem;
+  --sl-line-height: 1.7;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sans);
+  letter-spacing: -0.035em;
+}
+
+a, button, summary, input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(22, 91, 66, 0.45);
+  outline-offset: 3px;
+}
+
+.docs-header,
+.docs-heading,
+.docs-app-link {
+  display: flex;
+  align-items: center;
+}
+
+.docs-header {
+  height: 100%;
+  gap: 1.5rem;
+  justify-content: space-between;
+}
+
+.docs-heading {
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.docs-label {
+  border-left: 1px solid var(--line-strong);
+  padding-left: 1rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.docs-app-link {
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.docs-app-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.docs-app-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+site-search button[data-open-modal] {
+  min-height: 40px;
+  border-color: var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+site-search dialog {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+.sidebar-content a {
+  border-radius: 8px;
+}
+
+.sidebar-content [aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.sl-markdown-content a:not(.sl-anchor-link) {
+  text-underline-offset: 3px;
+}
+
+.starlight-aside {
+  border-radius: 0 12px 12px 0;
+}
+
+@media (min-width: 50rem) {
+  .docs-header > site-search {
+    width: min(100%, 24rem);
+  }
+}
+
+@media (max-width: 49.99rem) {
+  .docs-header {
+    gap: 0.75rem;
+  }
+  .docs-label {
+    display: none;
+  }
+  .docs-header > site-search {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 29.99rem) {
+  .docs-app-link {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .docs-app-link span {
+    display: none;
+  }
+}

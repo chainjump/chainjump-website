@@ -3,20 +3,6 @@
 set -euo pipefail
 
 readonly repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-readonly content_root="${repository_root}/content"
-readonly content_file="${content_root}/index.md"
-
-mapfile -d '' content_files < <(find "${content_root}" -type f -print0)
-
-if [[ "${#content_files[@]}" -ne 1 || "${content_files[0]}" != "${content_file}" ]]; then
-    echo "content/ must contain exactly one file: content/index.md" >&2
-    exit 1
-fi
-
-if [[ ! -s "${content_file}" ]]; then
-    echo "content/index.md must not be empty" >&2
-    exit 1
-fi
 
 bash -n "${repository_root}/deploy/deploy.sh"
 bash -n "${repository_root}/deploy/renewal-hooks/reload-nginx.sh"
@@ -28,15 +14,10 @@ done
 # checks dependencies without starting the API or opening its production DB.
 node --input-type=module -e 'await import(process.argv[2])' check-release "${repository_root}/server/api.mjs"
 
-python3 -c 'import pathlib, sys; compile(pathlib.Path(sys.argv[1]).read_text(), sys.argv[1], "exec")' \
-    "${repository_root}/deploy/render.py"
+node "${repository_root}/deploy/validate-docs.mjs"
 
 temporary_directory="$(mktemp -d)"
 trap 'rm -rf "${temporary_directory}"' EXIT
-python3 "${repository_root}/deploy/render.py" \
-    "${content_file}" "${temporary_directory}/index.html"
-grep -Fq '<!doctype html>' "${temporary_directory}/index.html"
-grep -Fq '<main>' "${temporary_directory}/index.html"
 
 grep -Fq 'server_name chainjump.org;' \
     "${repository_root}/deploy/nginx/chainjump.conf"

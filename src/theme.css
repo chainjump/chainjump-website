@@ -1,0 +1,61 @@
+/* Shared by the swap application and documentation site. */
+:root {
+  color: var(--ink);
+  background: var(--canvas);
+  --font-sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --canvas: #f1f3ee;
+  --brand-highlight: #bdf5d7;
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #14201c;
+  --muted: #68736d;
+  --paper: #ffffff;
+  --field: #f5f7f3;
+  --line: #dfe4de;
+  --line-strong: #c9d0c9;
+  --accent: #165b42;
+  --accent-hover: #0f4934;
+  --accent-soft: #e5f1eb;
+  --danger: #b23d32;
+  --danger-soft: #fcebea;
+  --warning: #8a5a16;
+  --shadow: 0 24px 70px rgba(24, 38, 32, 0.1), 0 2px 8px rgba(24, 38, 32, 0.05);
+}
+
+.brand {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  justify-self: start;
+  width: fit-content;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 19px;
+  font-weight: 760;
+  letter-spacing: -0.045em;
+}
+
+.brand-mark {
+  display: grid;
+  flex-shrink: 0;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--brand-highlight);
+}
+
+.brand-mark svg {
+  width: 20px;
+  height: 20px;
+}
+
+.brand-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

@@ -1,0 +1,18 @@
+---
+import Search from "@astrojs/starlight/components/Search.astro";
+import SiteTitle from "./SiteTitle.astro";
+---
+
+<div class="docs-header">
+  <div class="docs-heading">
+    <SiteTitle />
+    <a class="docs-label" href="/">Docs</a>
+  </div>
+  <Search />
+  <a class="docs-app-link" href="https://chainjump.org" aria-label="Open Chainjump">
+    <span>Open app</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path d="M7 17 17 7M7 7h10v10" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </a>
+</div>

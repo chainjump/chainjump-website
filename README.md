@@ -1,7 +1,7 @@
 # Chainjump website
 
 This private repository is the source of truth for the application at
-[`chainjump.org`](https://chainjump.org) and the rendered Markdown documentation
+[`chainjump.org`](https://chainjump.org) and the Astro Starlight documentation
 at [`docs.chainjump.org`](https://docs.chainjump.org).
 
 The application creates ETH-to-XMR intents against the immutable Ethereum
@@ -152,10 +152,10 @@ or modify the previous contract; its on-chain refund mechanism remains unchanged
 
 - `src/` contains the React application, protocol adapters, and unit tests.
 - `server/` contains the Ethereum index/gateway, tests, and existing KuCoin poller.
-- `content/index.md` is the pre-existing authored Markdown document, now served
-  as the documentation site.
-- `deploy/render.py` converts that Markdown to a self-contained documentation
-  page.
+- `docs/` contains the Starlight configuration and small brand/theme overrides.
+- `docs/src/content/docs/` contains authored Markdown and MDX documentation.
+- `src/theme.css` defines the fonts, colors, and logo styling shared by the app
+  and docs.
 - `deploy/nginx/chainjump.conf` serves the Vite bundle and cached quote, routes the
   two read APIs through the loopback backend, and serves the docs hostname.
 - `deploy/systemd/chainjump-kucoin-cache.service` keeps the market cache warm and
@@ -196,10 +196,63 @@ npm audit --audit-level=high
 After installing Chromium once with `npx playwright install chromium`, run the
 responsive and injected-wallet browser checks with `npm run test:e2e`.
 
+### Documentation
+
+The docs use [Astro Starlight](https://starlight.astro.build/) and build to static
+files in `build/`. They have their own Astro project under `docs/`, using the
+root package lockfile and dependencies. The React application continues to build
+to `dist/`. `npm run build` builds both sites.
+
+```sh
+npm run docs:dev
+npm run docs:build
+npm run docs:preview
+```
+
+The development server defaults to port 4321; the production preview is at
+`http://127.0.0.1:4174`. Search indexes are generated during the build, so use the
+production preview to exercise search. `npm run test:e2e` covers both the app and
+docs, including docs search and mobile navigation under the production CSP.
+
+Add pages under `docs/src/content/docs/`. For example,
+`guides/refunds.md` becomes `/guides/refunds/`. Every page needs frontmatter:
+
+```md
+---
+title: Refunds
+description: Recover ETH from an expired Chainjump intent.
+sidebar:
+  order: 2
+---
+
+## Eligibility
+
+Write the guide here.
+```
+
+Starlight generates the sidebar from the content directory and the on-page table
+of contents from headings. Subdirectories become navigation groups. Markdown
+tables, callouts, and highlighted code blocks use the framework's rendering;
+MDX is available for its built-in components. The existing “Coming soon” content
+remains until the guides are authored. Public edit links are disabled because
+this repository is private.
+
+The docs share the app's light theme through `src/theme.css`. Documentation
+layout adjustments live in `docs/src/styles/theme.css`; the framework continues
+to provide the sidebar, search, heading links, and responsive layout.
+
+Astro generates a CSP meta tag with script/style hashes for every page. A small
+build integration adds hashes for Starlight's unbundled inline scripts and moves
+the policy before the first script; release validation checks this coverage.
+Nginx adds the framing and form restrictions in its response header. Pagefind search
+runs locally and requires same-origin fetches and WebAssembly; no hosted search
+service or external font requests are needed. The deploy script copies the
+entire docs build, including `_astro/`, `pagefind/`, the sitemap, and `404.html`.
+Missing docs URLs return the branded 404 page with a 404 status.
+
 ## Production deployment
 
-The server needs Nginx, Certbot, rsync, curl, systemd, Node.js 22.13+ or 24+,
-Python 3, and `markdown-it-py` (the Ubuntu package is `python3-markdown-it`).
+The server needs Nginx, Certbot, rsync, curl, systemd, and Node.js 22.13+ or 24+.
 Create `/etc/chainjump-website/rpc.env` from `deploy/rpc.env.example`, root-owned
 with mode 0600. Use website-specific endpoints, not the solver's credentials.
 One endpoint is sufficient; a second HTTPS endpoint is optional failover. Neither

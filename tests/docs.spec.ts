@@ -1,0 +1,106 @@
+import { readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+
+const nginx = readFileSync(new URL("../deploy/nginx/chainjump.conf", import.meta.url), "utf8");
+const docsServer = nginx.split("server_name docs.chainjump.org;").at(-1)!;
+const csp = docsServer.match(/add_header Content-Security-Policy "([^"]+)" always;/)![1];
+
+test.beforeEach(async ({ page }) => {
+  // Exercise the built page's CSP together with the actual production header.
+  await page.route("http://127.0.0.1:4174/**", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, headers: { ...response.headers(), "content-security-policy": csp } });
+  });
+  await page.route(/^https:\/\//, (route) => route.abort("blockedbyclient"));
+  await page.addInitScript(() => {
+    const violations: string[] = [];
+    Object.defineProperty(window, "docsPolicyViolations", { value: violations });
+    document.addEventListener("securitypolicyviolation", (event) => {
+      violations.push(`${event.violatedDirective}: ${event.blockedURI}`);
+    });
+  });
+});
+
+test.afterEach(async ({ page }) => {
+  const violations = await page.evaluate(() =>
+    (window as unknown as { docsPolicyViolations?: string[] }).docsPolicyViolations ?? []);
+  expect(violations).toEqual([]);
+});
+
+test("search works from the keyboard under the production security policy", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Search", exact: true })).toBeEnabled();
+  await page.keyboard.press("Control+k");
+  const search = page.getByRole("dialog", { name: "Search" });
+  await expect(search).toBeVisible();
+  await search.getByRole("textbox", { name: "Search", exact: true }).fill("solver");
+  const result = search.getByRole("link", { name: "Coming soon", exact: true }).first();
+  await expect(result).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(search).not.toBeVisible();
+  await page.keyboard.press("Control+k");
+  await expect(search).toBeVisible();
+  await search.getByRole("textbox", { name: "Search", exact: true }).fill("solver");
+  await result.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Coming soon" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Search" })).not.toBeVisible();
+});
+
+for (const width of [320, 390, 768]) {
+  test(`mobile navigation works at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Coming soon" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Chainjump documentation home" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const menu = page.getByRole("button", { name: "Menu", exact: true });
+    await menu.click();
+    await expect(page.locator("#starlight__sidebar:popover-open")).toBeVisible();
+    await page.getByRole("link", { name: "Overview", exact: true }).click();
+    await expect(page.locator("#starlight__sidebar:popover-open")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1, name: "Coming soon" })).toBeVisible();
+  });
+}
+
+test("the docs retain the application's light brand styling in dark OS mode", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.route("**/api/**", (route) => route.abort("blockedbyclient"));
+  await page.goto("http://127.0.0.1:4173");
+  const app = await page.evaluate(() => ({
+    font: getComputedStyle(document.body).fontFamily,
+    brand: getComputedStyle(document.querySelector(".brand")!).color,
+    mark: getComputedStyle(document.querySelector(".brand-mark")!).backgroundColor,
+    highlight: getComputedStyle(document.querySelector(".brand-mark")!).color,
+  }));
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  expect(await page.evaluate(() => ({
+    font: getComputedStyle(document.body).fontFamily,
+    brand: getComputedStyle(document.querySelector(".brand")!).color,
+    mark: getComputedStyle(document.querySelector(".brand-mark")!).backgroundColor,
+    highlight: getComputedStyle(document.querySelector(".brand-mark")!).color,
+  }))).toEqual(app);
+});
+
+test("unknown docs routes return a branded 404", async ({ page }) => {
+  const response = await page.goto("/missing-documentation-page/");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
+  await page.getByRole("link", { name: "Chainjump documentation home" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Coming soon" })).toBeVisible();
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false, colorScheme: "dark" });
+
+  test("documentation remains readable and navigable", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Coming soon" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Overview", exact: true })).toBeVisible();
+    await expect(page.locator(".docs-app-link")).toHaveAttribute("href", "https://chainjump.org");
+    await expect(page.locator("body")).toHaveCSS("color", "rgb(20, 32, 28)");
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Overview", exact: true })).toBeVisible();
+  });
+});
