@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
+const snapshot = JSON.parse(readFileSync(new URL("../docs/source-snapshot.json", import.meta.url), "utf8"));
+
 const nginx = readFileSync(new URL("../deploy/nginx/chainjump.conf", import.meta.url), "utf8");
 const docsServer = nginx.split("server_name docs.chainjump.org;").at(-1)!;
 const csp = docsServer.match(/add_header Content-Security-Policy "([^"]+)" always;/)![1];
@@ -34,7 +36,7 @@ test("search works from the keyboard under the production security policy", asyn
   const search = page.getByRole("dialog", { name: "Search" });
   await expect(search).toBeVisible();
   await search.getByRole("textbox", { name: "Search", exact: true }).fill("configuration");
-  const result = search.getByRole("link", { name: "Sample: Solver configuration", exact: true }).first();
+  const result = search.getByRole("link", { name: "Solver configuration", exact: true }).first();
   await expect(result).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(search).not.toBeVisible();
@@ -42,7 +44,7 @@ test("search works from the keyboard under the production security policy", asyn
   await expect(search).toBeVisible();
   await search.getByRole("textbox", { name: "Search", exact: true }).fill("configuration");
   await result.click();
-  await expect(page.getByRole("heading", { level: 1, name: "Sample: Solver configuration" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Solver configuration" })).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Search" })).not.toBeVisible();
 });
 
@@ -56,11 +58,11 @@ for (const width of [320, 390, 768]) {
     const menu = page.getByRole("button", { name: "Menu", exact: true });
     await menu.click();
     await expect(page.locator("#starlight__sidebar:popover-open")).toBeVisible();
-    await page.locator(".sidebar-content").getByRole("link", { name: "Prepare a swap", exact: true }).click();
+    await page.locator(".sidebar-content").getByRole("link", { name: "Create a swap", exact: true }).click();
     await expect(page.locator("#starlight__sidebar:popover-open")).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 1, name: "Sample: Prepare a swap" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Create a swap" })).toBeVisible();
     await menu.click();
-    await page.getByRole("link", { name: "Overview", exact: true }).click();
+    await page.getByRole("link", { name: "Introduction", exact: true }).click();
     await expect(page.locator("#starlight__sidebar:popover-open")).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1, name: "Coming soon" })).toBeVisible();
   });
@@ -90,6 +92,7 @@ test("unknown docs routes return a branded 404", async ({ page }) => {
   const response = await page.goto("/missing-documentation-page/");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
+  await expect(page.locator("main [data-docs-ai-label]")).toHaveText("AI-generated");
   await page.getByRole("link", { name: "Chainjump documentation home" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Coming soon" })).toBeVisible();
 });
@@ -100,11 +103,47 @@ test.describe("without JavaScript", () => {
   test("documentation remains readable and navigable", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "Coming soon" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Overview", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Introduction", exact: true })).toBeVisible();
     await expect(page.locator(".docs-app-link")).toHaveAttribute("href", "https://chainjump.org");
     await expect(page.locator("body")).toHaveCSS("color", "rgb(20, 32, 28)");
     await page.setViewportSize({ width: 320, height: 844 });
     await page.getByRole("button", { name: "Menu", exact: true }).click();
-    await expect(page.getByRole("link", { name: "Overview", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Introduction", exact: true })).toBeVisible();
   });
+});
+
+test("the introduction contains only Coming soon and has no attribution", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("main")).toHaveText("Coming soon");
+  await expect(page.locator("[data-docs-ai-label]")).toHaveCount(0);
+});
+
+test("every substantive page is attributed and fits a narrow viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [slug, metadata] of Object.entries(snapshot.pages) as [string, { title: string }][]) {
+    const response = await page.goto(`/${slug}/`);
+    expect(response?.status(), slug).toBe(200);
+    await expect(page.getByRole("heading", { level: 1, name: metadata.title, exact: true })).toBeVisible();
+    await expect(page.locator("main [data-docs-ai-label]")).toHaveText("AI-generated");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), slug).toBeLessThanOrEqual(390);
+    expect(await page.evaluate(() =>
+      (window as unknown as { docsPolicyViolations: string[] }).docsPolicyViolations), slug).toEqual([]);
+  }
+});
+
+test("a deep route opens its sidebar ancestors and works without flattening the hierarchy", async ({ page }) => {
+  await page.goto("/solvers/operations/recovery/");
+  const active = page.locator('.sidebar-content a[aria-current="page"]');
+  await expect(active).toHaveText("Recovery and manual commands");
+  const ancestors = await active.evaluate((link) => {
+    const labels = [];
+    for (let node = link.parentElement; node; node = node.parentElement) {
+      if (node instanceof HTMLDetailsElement) labels.push({ label: node.querySelector("summary")?.textContent?.trim(), open: node.open });
+    }
+    return labels;
+  });
+  expect(ancestors).toEqual([
+    { label: "Operations", open: true },
+    { label: "Solver operators", open: true },
+  ]);
 });

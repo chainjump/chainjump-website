@@ -14,6 +14,7 @@
     "build:app": "tsc -b && vite build",
     "docs:dev": "cd docs && astro dev",
     "docs:build": "cd docs && astro build",
+    "docs:verify-sources": "node docs/verify-sources.mjs",
     "docs:preview": "cd docs && astro preview --host 127.0.0.1 --port 4174",
     "preview": "vite preview",
     "test": "vitest run && node --test server/*.test.mjs",

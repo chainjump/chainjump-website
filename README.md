@@ -214,36 +214,47 @@ The development server defaults to port 4321; the production preview is at
 production preview to exercise search. `npm run test:e2e` covers both the app and
 docs, including docs search and mobile navigation under the production CSP.
 
-The preview pages live under `docs/src/content/docs/samples/`. For example,
-`samples/guides/swaps/prepare.md` becomes `/samples/guides/swaps/prepare/`.
+The 31 substantive pages cover user guides, protocol design and security, the
+proof specification, solver setup and operations, development, and reference
+material. For example, `guides/create-swap.md` becomes `/guides/create-swap/`.
 Every page needs frontmatter:
 
 ```md
 ---
-title: "Sample: Prepare a swap"
-description: Sample documentation for previewing the guide layout.
+title: "Create a swap"
+description: Create and review an ETH-to-XMR intent.
 sidebar:
-  label: Prepare a swap
   order: 1
 ---
 
-## Example review
+## Review the terms
 
-Write clearly labeled sample content here.
+Write source-backed documentation here, with pinned references.
 ```
 
-`docs/astro.config.mjs` defines the ordered User guides, Protocol, and Solver
-operators sidebar sections, including nested Swaps, Refunds, Setup, and
-Operations groups. Each leaf group automatically lists pages from its configured
-directory; add a group there when introducing a new section. Starlight generates
-the on-page table of contents from headings.
+`docs/astro.config.mjs` defines ordered sidebar sections with nested Design,
+Security, Proof specification, Setup, and Operations groups. Each leaf group
+automatically lists pages from its configured directory. Starlight generates
+the on-page table of contents from headings and opens active sidebar ancestors.
 
-The seven sample pages demonstrate lists, tables, callouts, highlighted code,
-related links, and MDX tabs. Each has “Sample” in its title, a sample notice,
-and a URL under `/samples/`; the sidebar sections also carry Sample badges.
-Their fields, states, logs, and configuration are illustrative. The landing
-page retains “Coming soon” for the production guides and links to the samples.
-Public edit links are disabled because this repository is private.
+`docs/src/components/Authorship.astro`, included by the title and hero overrides,
+adds a visible **AI-generated** label to every substantive page and the 404.
+The introduction (`index.md`) is the only exception: its article must contain
+exactly **Coming soon**, without attribution,
+body text, or previous/next links. Static validation checks these requirements,
+internal links and anchors, assets, and CSP; browser checks cover every page at
+a narrow viewport as well as search, hierarchy, and the introduction exception.
+
+Every substantive page includes source links pinned to reviewed Git revisions.
+`docs/source-snapshot.json` records 67 source-file hashes across five repositories
+and a public-only, dated deployment observation. With the pinned sibling checkouts
+available, run `npm run docs:verify-sources` to check the source objects, citations,
+all contract events/errors, all 64 example configuration fields, deployment and
+program identities, and documented arithmetic/ABI examples. This command needs
+source-repository access; ordinary static build validation does not. Update prose
+and review evidence together when implementation behavior changes. These checks
+are not an independent protocol audit. Public edit links remain disabled because
+the repository is private.
 
 The docs share the app's light theme through `src/theme.css`. Documentation
 layout adjustments live in `docs/src/styles/theme.css`; the framework continues

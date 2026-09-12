@@ -1,0 +1,428 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-09-12",
+  "repositories": {
+    "chainjump-website": {
+      "revision": "8131bff219560a0c937d2de388f23b12aaa8c244",
+      "files": {
+        "src/components/IntentForm.tsx": "1e69786074af30c24471b7fbd25f271b717043837b602477f03426b0c7bd61e8",
+        "src/lib/monero.ts": "c37057dd118bb7f3a67f1e65f9b3f6193efe7aea7e274440ede8bbee89b8e504",
+        "src/lib/transaction-tracker.ts": "b7ef40f5b86ab6316349ac5270eb94367a2b3b6a9f283f96e4e8033a93a51455",
+        "src/lib/quote.ts": "4e3cbf59730cc82e3c0089032d2a0cecdf70df6e17492f43a857d4b7e5820109",
+        "src/lib/monero-network.ts": "89a011281d7bb120e86d262d6c1dcbcf10edbe09c1e411b7956cb156ce9fe815",
+        "server/kucoin-quote-cache.mjs": "87a26ef6ff45b297321d2a01e714e90810920de44eaedfd99443547c5543b2b9",
+        "src/lib/history.ts": "1307237a39b99d42274540363dfd270f096b10a8b488b597f8a54b78c1dab60b",
+        "src/lib/receipts.ts": "1bb1425013a9813f52a7ad0e1f92e37b9ae9b28dfcc3ded727d44149d9a8c851",
+        "server/event-index.mjs": "7ebf6701c6d2e6818b22aae5eda787f8b18ebe80b5d4fcbfd3ef6abda0bf78ae",
+        "README.md": "e646ff0c05771e4bc3b08c050e7747e0a5808ba3c54124352827e087d705ed57",
+        "src/lib/pending-transactions.ts": "94b235c48a6bba70748544f507664485727a194e90f3552436854cdfe0936075",
+        "src/lib/amounts.ts": "49611871e014b9c267c19f7092c2a08841ec420960c615d8954129d2dd659a50",
+        "package.json": "15ace14339998aedc6f8ee499cefbd8c4e8946a723cf78b71b1f5fd85a32c54c",
+        "deploy/deploy.sh": "0a802c7870d4098cbe6ba22a0401ab4683ec17b54cc8d7dad0d3248cb9b1d00f",
+        "server/api.mjs": "de2b677b5fbd4870e31a7a147ff9c5ed63479e98eca385dbbcb9889fd792ab8f",
+        "server/rpc.mjs": "14f95899ba1e337c03a71f89e4245c46b9f847e54b1501ee8c0c70b4bb731a14",
+        "deploy/nginx/chainjump.conf": "1ed6970f642a07c7b53ba2cfe71471a07be533e0cde2ad6d2e5ad5975f54e37b",
+        "src/lib/fixtures/v05-mainnet-deployment.json": "a5661c2be16ce3f899b214943fcc8206494d6ec60e1da5a1d352d02fddeae8a8"
+      }
+    },
+    "chainjump": {
+      "revision": "f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f",
+      "files": {
+        "contracts/src/EthXmrIntentSwap.sol": "ab63855f212f3d579e54ecd30b65e9448a511084f7c16e612b46d122bcac02bb",
+        "SECURITY.md": "bb8d4ea3f574ce393b2226e100e102440173489887d4c464cc2c29088a03b7d1",
+        "SPECIFICATION.md": "49c5cf798527382f113b9d0de82719efa94091fc73d340361a521e4fb999bf10",
+        "program/src/main.rs": "a365563d1cb2fa0f5512c25eca21f1c48544cd6bf910cf14419b8013d6af2863",
+        "docs/GAS_DERIVATION.md": "8a543a31f780759d934f5cea9204a9a31015d0167b59f293473ac17cd47b68c9",
+        "crates/protocol/src/lib.rs": "d5b42425cd75e10ecd866fed3f3d56b1cd074b0b91d55a022a86878f67244ea6",
+        "docs/WITNESS_FORMAT.md": "41914b1b82dbab222ededd51be627e274beb5b732d69525e7817580d1e449bea",
+        "crates/protocol/src/monero.rs": "09dfe968d4cad23ed701caddcc8948735b69d64f9a7da22558bdc269e394fa73",
+        "crates/protocol/src/witness.rs": "37975a020364385019862296cdecbed561114aab30b6c97ea38e16a2246e3fde",
+        "crates/protocol/src/merkle.rs": "4f7a59167b7da7d342262d3d7c19f7d407ea9f08551b4349a1d9563590b530a8",
+        "crates/protocol/src/difficulty.rs": "96edbcbc9ab3aaa38c93046ea9ee789cee0def3a0c161cf3e46cd7569636dda4",
+        "artifacts/MANIFEST.json": "238a961f3060b0d6f8c06384f33bf9c7bbf2fb7161146688718d85abba429d3e",
+        "docs/VALIDATION.md": "60ec76422255bd7950d3d32cd55870050ef52c2dabca22d1f1ebe8b941b62c6d",
+        "docs/PROVENANCE.md": "73a622aeee42ec387023b20cdfd3b52dcdd5d6a83f895b92c453bccaf5aca236",
+        "rust-toolchain.toml": "279d77167cec5426fa80f457cd066dc74a360fbe4e2816f4f3fa01487a918fdc",
+        "foundry.toml": "16df00baea4819b0c7024fdf76c3f0322a73ce57d10757d7bb8847dc78d9edf3",
+        "docs/DEPLOYMENT.md": "fff26d83317a0de8f8b30b330092779e95e19c9f93448072ddcf5d20f42b3652"
+      }
+    },
+    "chainjump-solver": {
+      "revision": "f2aa8013d0a2ca3abda4799dee04d2dc5b80c71e",
+      "files": {
+        "src/pricing.rs": "2031b419d8440f17b858647ccecba0874b0b6feba7851d0850a312f7e89996bd",
+        "src/preflight.rs": "0a7c3d24f1440b67d2d704f274f5f0b23aa34acaa5defab3ea6b4f3de1801dc7",
+        "README.md": "d42e0fa1945306894f6f28e1bf01df34ff042416dfe279a5944f5458dbd1824f",
+        "src/logging.rs": "1401d46daa22e19f4bfcdb486449d9ea914738a28a31e7e2de2de5a33d62cdbf",
+        "config/example.toml": "af8dd2cd67e22e0366bdb5306a99459ff7116818c4e7da123b8388c3eaf9511c",
+        "src/artifacts.rs": "79a3d037e3045fceed6f34322442c9c4c7f568445f1f65bfc90904de1b75a74a",
+        "src/config.rs": "b7f265a4e738683eb440c3bad3a4fe1f9fb0977b2d5a9fa7594696076f977ff3",
+        "Cargo.toml": "3bd30b462d53a82a00711f87a389fb7d43d522c2907b45b93f1fc6737c29a87c",
+        "rust-toolchain.toml": "279d77167cec5426fa80f457cd066dc74a360fbe4e2816f4f3fa01487a918fdc",
+        "crates/sp1/src/main.rs": "ccd875334175a7ea3efb86bb0b20287edc87ee5d3a368ca4317589dd9e95c504",
+        "crates/sp1/src/bin/prover.rs": "291c566db23bf869fac4a3e000ef293c96c30eeee82b64f5b23b84986bc0d5b6",
+        "docs/ASSUMPTIONS.md": "4d62c5d921ba817ab2110f97a41049b7c44caf0ac3c616f79c823274f6ce7957",
+        "src/ethereum.rs": "034462d292e7678b0a30de31f512a468171f4df093e9828e7cac8c8debfa5ce5",
+        "src/runner.rs": "ec43f6278abae727af8556c6d411f472a61f1885df2ccba4e070a5adbf913dfc",
+        "src/monero.rs": "b6b534d6aa24021b4139222d89f0f03bbfa498afd96bb281a62aabf41ebd6280",
+        "docs/OPERATIONS.md": "fd03f9467e2632783629c11ad1c8571430bffdf576fe9525e0cfbf758f5518e3",
+        "docs/BID_PIPELINING.md": "830f94816e4141b1ba00557f3e230a5358ec66f6faa0d5f4abb1daf3c346c136",
+        "src/admission.rs": "9b1f10d0d4bf167e34ad41f5804670e3e8c7668f1294779a1aae1d9bce1daf1d",
+        "src/workflow.rs": "2b7b156bc91633a8d92d5c27b7bd2d0e99269078c1afd18ff0645e1c0c990045",
+        "src/rebalance.rs": "2ebecb16c4f3ad4cfce7890044527de6d847e8e5eb796143286521c65985eaa4",
+        "src/state.rs": "8937d93ab8f1581a53ba47ba96522899753595440ee9ced397bbf0a5a2d96e01",
+        "crates/sp1/src/prover.rs": "ab10a13292aa8df6a06516802eb0366e8c40d4d494fb5b30e5b65bca2dd4a518",
+        "crates/sp1/src/proof_network.rs": "3386b77057d997a308dd821790af52f97e8e5c575db443f66ed0257b5681c873",
+        "src/proof.rs": "284e0600b98a254e842f754984cdeecc0636fb4f306a7b0166b9ff3a4b9338b1",
+        "src/proof_wire.rs": "04aefecef5cb71e10fd6eabb402d6e667b0e74fdcda5a15c30d3f3ffcb20c1cd",
+        "docs/VALIDATION.md": "ec28a2e25ee872260642c9e4c50c9c231f53713883b9e4909d9e5a30beefc359",
+        "docs/DEPLOYMENT_CHECKLIST.md": "25a7e7d95b118afebc16f6b1bdeba95f5962978e3b8f79bb465c64ee4dde890b"
+      }
+    },
+    "randomx-sp1": {
+      "revision": "957851b4b16a961c350cb45dab11f5409bcda407",
+      "files": {
+        "README.md": "16b00fd91313d62c2c0234da58b3fb46bf87f0fc169a518896ade4a011bc375c",
+        "randomx-sp1/src/lib.rs": "24aa44c45544a29e1c1bf90115cc25983f0de9862de7d01bacc330efee21b450"
+      }
+    },
+    "chainjump-deployment-test": {
+      "revision": "2787e04b9768c410c24fc5c7f6d0601c8c961af4",
+      "files": {
+        "revisions.toml": "3a3659a4c98edf55cf5698c040944cf5d1441cf8e9ed2f581f8567cc861a7c40",
+        "README.md": "73ccf9baee7248afce77d1739f376fc2f908183cac6d4dac057106e2e8862bec",
+        "docs/RUNBOOK.md": "c93dde03826ef6a7f7aee49e89380be8c19df82cdfd34aa2b6443c45b9599473"
+      }
+    }
+  },
+  "pages": {
+    "guides/create-swap": {
+      "title": "Create a swap",
+      "sources": [
+        "chainjump-website:src/components/IntentForm.tsx",
+        "chainjump-website:src/lib/monero.ts",
+        "chainjump-website:src/lib/transaction-tracker.ts",
+        "chainjump:contracts/src/EthXmrIntentSwap.sol",
+        "chainjump:SECURITY.md"
+      ]
+    },
+    "guides/quotes-and-settings": {
+      "title": "Quotes and settings",
+      "sources": [
+        "chainjump-website:src/lib/quote.ts",
+        "chainjump-website:src/lib/monero-network.ts",
+        "chainjump-website:src/components/IntentForm.tsx",
+        "chainjump-website:server/kucoin-quote-cache.mjs",
+        "chainjump-solver:src/pricing.rs"
+      ]
+    },
+    "guides/tracking-and-refunds": {
+      "title": "Tracking and refunds",
+      "sources": [
+        "chainjump-website:src/lib/history.ts",
+        "chainjump-website:src/lib/transaction-tracker.ts",
+        "chainjump-website:src/lib/receipts.ts",
+        "chainjump-website:server/event-index.mjs",
+        "chainjump:contracts/src/EthXmrIntentSwap.sol"
+      ]
+    },
+    "guides/troubleshooting": {
+      "title": "Troubleshooting",
+      "sources": [
+        "chainjump-website:README.md",
+        "chainjump-website:src/components/IntentForm.tsx",
+        "chainjump-website:src/lib/transaction-tracker.ts",
+        "chainjump-solver:src/preflight.rs",
+        "chainjump:SECURITY.md"
+      ]
+    },
+    "protocol/architecture": {
+      "title": "Architecture",
+      "sources": [
+        "chainjump:SPECIFICATION.md",
+        "chainjump:contracts/src/EthXmrIntentSwap.sol",
+        "chainjump:program/src/main.rs",
+        "chainjump-solver:README.md",
+        "chainjump-website:README.md"
+      ]
+    },
+    "protocol/lifecycle": {
+      "title": "Swap lifecycle",
+      "sources": [
+        "chainjump:contracts/src/EthXmrIntentSwap.sol",
+        "chainjump:docs/GAS_DERIVATION.md",
+        "chainjump:SPECIFICATION.md"
+      ]
+    },
+    "protocol/economics": {
+      "title": "Bonds, pricing, and work",
+      "sources": [
+        "chainjump:contracts/src/EthXmrIntentSwap.sol",
+        "chainjump:SECURITY.md",
+        "chainjump:SPECIFICATION.md",
+        "chainjump-solver:src/preflight.rs"
+      ]
+    },
+    "security/trust-model": {
+      "title": "Security from Monero work",
+      "sources": [
+        "chainjump:SECURITY.md",
+        "chainjump:SPECIFICATION.md",
+        "chainjump:crates/protocol/src/lib.rs",
+        "chainjump:contracts/src/EthXmrIntentSwap.sol",
+        "chainjump-solver:README.md"
+      ]
+    },
+    "security/privacy": {
+      "title": "Privacy and disclosure",
+      "sources": [
+        "chainjump:contracts/src/EthXmrIntentSwap.sol",
+        "chainjump:docs/WITNESS_FORMAT.md",
+        "chainjump:SECURITY.md",
+        "chainjump-solver:src/logging.rs",
+        "chainjump-solver:config/example.toml",
+        "chainjump-website:src/lib/pending-transactions.ts"
+      ]
+    },
+    "security/replay-protection": {
+      "title": "Replay protection",
+      "sources": [
+        "chainjump:contracts/src/EthXmrIntentSwap.sol",
+        "chainjump:crates/protocol/src/monero.rs",
+        "chainjump:SECURITY.md",
+        "chainjump:SPECIFICATION.md"
+      ]
+    },
+    "proofs/payment": {
+      "title": "Payment predicate",
+      "sources": [
+        "chainjump:crates/protocol/src/monero.rs",
+        "chainjump:crates/protocol/src/witness.rs",
+        "chainjump:SPECIFICATION.md"
+      ]
+    },
+    "proofs/inclusion": {
+      "title": "Inclusion and block links",
+      "sources": [
+        "chainjump:crates/protocol/src/lib.rs",
+        "chainjump:crates/protocol/src/merkle.rs",
+        "chainjump:crates/protocol/src/monero.rs",
+        "chainjump:docs/WITNESS_FORMAT.md"
+      ]
+    },
+    "proofs/randomx": {
+      "title": "RandomX and work security",
+      "sources": [
+        "chainjump:program/src/main.rs",
+        "chainjump:crates/protocol/src/difficulty.rs",
+        "chainjump:crates/protocol/src/lib.rs",
+        "chainjump:SECURITY.md",
+        "randomx-sp1:README.md",
+        "randomx-sp1:randomx-sp1/src/lib.rs"
+      ]
+    },
+    "proofs/witness": {
+      "title": "Private witness encoding",
+      "sources": [
+        "chainjump:docs/WITNESS_FORMAT.md",
+        "chainjump:crates/protocol/src/witness.rs",
+        "chainjump:program/src/main.rs",
+        "chainjump-solver:src/artifacts.rs"
+      ]
+    },
+    "proofs/public-values": {
+      "title": "Public values and proof ABI",
+      "sources": [
+        "chainjump:crates/protocol/src/witness.rs",
+        "chainjump:contracts/src/EthXmrIntentSwap.sol",
+        "chainjump:artifacts/MANIFEST.json",
+        "chainjump:docs/WITNESS_FORMAT.md"
+      ]
+    },
+    "reference/contract": {
+      "title": "Contract interface",
+      "sources": [
+        "chainjump:contracts/src/EthXmrIntentSwap.sol",
+        "chainjump:docs/GAS_DERIVATION.md"
+      ]
+    },
+    "reference/events-and-errors": {
+      "title": "Events and errors",
+      "sources": [
+        "chainjump:contracts/src/EthXmrIntentSwap.sol",
+        "chainjump-website:server/event-index.mjs",
+        "chainjump-website:src/lib/receipts.ts"
+      ]
+    },
+    "reference/units-and-identifiers": {
+      "title": "Units and identifiers",
+      "sources": [
+        "chainjump:docs/WITNESS_FORMAT.md",
+        "chainjump:crates/protocol/src/difficulty.rs",
+        "chainjump:contracts/src/EthXmrIntentSwap.sol",
+        "chainjump-solver:src/config.rs",
+        "chainjump-website:src/lib/amounts.ts"
+      ]
+    },
+    "solvers/setup/installation": {
+      "title": "Install and run a solver",
+      "sources": [
+        "chainjump-solver:README.md",
+        "chainjump-solver:Cargo.toml",
+        "chainjump-solver:rust-toolchain.toml",
+        "chainjump-solver:crates/sp1/src/main.rs",
+        "chainjump-solver:crates/sp1/src/bin/prover.rs",
+        "chainjump-solver:docs/ASSUMPTIONS.md"
+      ]
+    },
+    "solvers/setup/rpc-requirements": {
+      "title": "RPC and confirmation requirements",
+      "sources": [
+        "chainjump-solver:config/example.toml",
+        "chainjump-solver:src/ethereum.rs",
+        "chainjump-solver:src/runner.rs",
+        "chainjump-solver:src/monero.rs",
+        "chainjump-solver:docs/OPERATIONS.md",
+        "chainjump-solver:docs/BID_PIPELINING.md"
+      ]
+    },
+    "solvers/operations/pricing-and-admission": {
+      "title": "Pricing and admission",
+      "sources": [
+        "chainjump-solver:src/pricing.rs",
+        "chainjump-solver:src/preflight.rs",
+        "chainjump-solver:src/config.rs",
+        "chainjump-solver:src/admission.rs",
+        "chainjump-solver:src/runner.rs",
+        "chainjump-solver:docs/BID_PIPELINING.md"
+      ]
+    },
+    "solvers/operations/payments-and-inventory": {
+      "title": "Payments and inventory",
+      "sources": [
+        "chainjump-solver:src/monero.rs",
+        "chainjump-solver:src/workflow.rs",
+        "chainjump-solver:src/rebalance.rs",
+        "chainjump-solver:src/state.rs",
+        "chainjump-solver:docs/OPERATIONS.md"
+      ]
+    },
+    "solvers/operations/proving-and-settlement": {
+      "title": "Proving and settlement",
+      "sources": [
+        "chainjump-solver:crates/sp1/src/prover.rs",
+        "chainjump-solver:crates/sp1/src/proof_network.rs",
+        "chainjump-solver:src/proof.rs",
+        "chainjump-solver:src/proof_wire.rs",
+        "chainjump-solver:src/workflow.rs",
+        "chainjump-solver:config/example.toml"
+      ]
+    },
+    "solvers/operations/recovery": {
+      "title": "Recovery and manual commands",
+      "sources": [
+        "chainjump-solver:crates/sp1/src/main.rs",
+        "chainjump-solver:crates/sp1/src/bin/prover.rs",
+        "chainjump-solver:src/state.rs",
+        "chainjump-solver:src/workflow.rs",
+        "chainjump-solver:src/runner.rs",
+        "chainjump-solver:docs/OPERATIONS.md"
+      ]
+    },
+    "solvers/operations/monitoring": {
+      "title": "Monitoring and maintenance",
+      "sources": [
+        "chainjump-solver:src/logging.rs",
+        "chainjump-solver:src/state.rs",
+        "chainjump-solver:src/artifacts.rs",
+        "chainjump-solver:config/example.toml",
+        "chainjump-solver:docs/OPERATIONS.md"
+      ]
+    },
+    "solvers/setup/configuration": {
+      "title": "Solver configuration",
+      "sources": [
+        "chainjump-solver:config/example.toml",
+        "chainjump-solver:src/config.rs",
+        "chainjump-solver:src/preflight.rs"
+      ]
+    },
+    "developers/build-and-test": {
+      "title": "Build, test, and proof evidence",
+      "sources": [
+        "chainjump:docs/VALIDATION.md",
+        "chainjump:docs/PROVENANCE.md",
+        "chainjump:artifacts/MANIFEST.json",
+        "chainjump:rust-toolchain.toml",
+        "chainjump:foundry.toml",
+        "chainjump-solver:Cargo.toml",
+        "chainjump-solver:docs/VALIDATION.md",
+        "chainjump-website:package.json",
+        "chainjump-deployment-test:revisions.toml"
+      ]
+    },
+    "developers/deployment-and-upgrades": {
+      "title": "Deployment and release changes",
+      "sources": [
+        "chainjump:docs/DEPLOYMENT.md",
+        "chainjump:contracts/src/EthXmrIntentSwap.sol",
+        "chainjump-solver:docs/DEPLOYMENT_CHECKLIST.md",
+        "chainjump-deployment-test:README.md",
+        "chainjump-deployment-test:docs/RUNBOOK.md",
+        "chainjump-deployment-test:revisions.toml",
+        "chainjump-website:deploy/deploy.sh"
+      ]
+    },
+    "developers/website-and-api": {
+      "title": "Website and read API",
+      "sources": [
+        "chainjump-website:README.md",
+        "chainjump-website:server/api.mjs",
+        "chainjump-website:server/rpc.mjs",
+        "chainjump-website:server/event-index.mjs",
+        "chainjump-website:src/lib/transaction-tracker.ts",
+        "chainjump-website:deploy/nginx/chainjump.conf"
+      ]
+    },
+    "reference/deployment": {
+      "title": "Mainnet deployment",
+      "sources": [
+        "chainjump-website:src/lib/fixtures/v05-mainnet-deployment.json",
+        "chainjump:artifacts/MANIFEST.json",
+        "chainjump:contracts/src/EthXmrIntentSwap.sol"
+      ]
+    },
+    "reference/sources": {
+      "title": "Sources and verification",
+      "sources": [
+        "chainjump:SPECIFICATION.md",
+        "chainjump:SECURITY.md",
+        "chainjump:artifacts/MANIFEST.json",
+        "chainjump-deployment-test:revisions.toml"
+      ]
+    }
+  },
+  "deploymentObservation": {
+    "checkedAt": "2026-09-12T04:32:42.066Z",
+    "chainId": 1,
+    "address": "0x06e5bea7e937e3b437a1d3009e338191a60c5285",
+    "deploymentBlock": 25922159,
+    "deploymentBlockHash": "0x21df74e5e3290cf210b1e7a96744669c48ba6e99a79021b908da06c8b9f53c7c",
+    "observations": [
+      {
+        "provider": 1,
+        "blockNumber": 25958959,
+        "blockHash": "0x453731e0eec8feb447beabaf71a7690e9e500555adbe79e3c6bf0386314ce145",
+        "runtimeCodeHash": "0x4988a9a5a7781bea1a261457cf16ee0c35c4f9bea19eee67aefb3e5dc16f4d4b",
+        "parameters": {
+          "SP1_VERIFIER": "0x397A5f7f3dBd538f23DE225B51f532c34448dA9B",
+          "PROGRAM_VKEY": "0x001b23c8e36754d79a501db878ef6c9e79ed97901e108b243d3564550a0bee1d",
+          "BOND_BPS": 500,
+          "AUCTION_SECONDS": 61,
+          "MIN_SETTLEMENT_WINDOW_SECONDS": 3600,
+          "MAX_SETTLEMENT_WINDOW_SECONDS": 86400
+        }
+      }
+    ]
+  }
+}

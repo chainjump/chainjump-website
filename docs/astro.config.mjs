@@ -36,29 +36,32 @@ export default defineConfig({
         { slug: "index" },
         {
           label: "User guides",
-          badge: "Sample",
-          items: [
-            { label: "Swaps", items: [{ autogenerate: { directory: "samples/guides/swaps" } }] },
-            { label: "Refunds", items: [{ autogenerate: { directory: "samples/guides/refunds" } }] },
-          ],
+          items: [{ autogenerate: { directory: "guides" } }],
         },
         {
           label: "Protocol",
-          badge: "Sample",
-          items: [{ autogenerate: { directory: "samples/protocol" } }],
+          items: [
+            { label: "Design", items: [{ autogenerate: { directory: "protocol" } }] },
+            { label: "Security", collapsed: true, items: [{ autogenerate: { directory: "security" } }] },
+            { label: "Proof specification", collapsed: true, items: [{ autogenerate: { directory: "proofs" } }] },
+          ],
         },
         {
           label: "Solver operators",
-          badge: "Sample",
+          collapsed: true,
           items: [
-            { label: "Setup", items: [{ autogenerate: { directory: "samples/solvers/setup" } }] },
-            { label: "Operations", items: [{ autogenerate: { directory: "samples/solvers/operations" } }] },
+            { label: "Setup", items: [{ autogenerate: { directory: "solvers/setup" } }] },
+            { label: "Operations", items: [{ autogenerate: { directory: "solvers/operations" } }] },
           ],
         },
+        { label: "Developers", collapsed: true, items: [{ autogenerate: { directory: "developers" } }] },
+        { label: "Reference", collapsed: true, items: [{ autogenerate: { directory: "reference" } }] },
       ],
       customCss: ["./src/styles/theme.css"],
       components: {
         Header: "./src/components/Header.astro",
+        Hero: "./src/components/Hero.astro",
+        PageTitle: "./src/components/PageTitle.astro",
         SiteTitle: "./src/components/SiteTitle.astro",
         ThemeProvider: "./src/components/ThemeProvider.astro",
         ThemeSelect: "./src/components/ThemeSelect.astro",
