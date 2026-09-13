@@ -217,8 +217,8 @@ docs, including docs search and mobile navigation under the production CSP.
 The 34 documentation pages cover user guides, protocol design and security, the
 proof specification, solver setup and operations, development, and reference
 material. For example, `guides/create-swap.md` becomes `/guides/create-swap/`.
-`guides/swap-onchain.md` follows Create a swap and covers direct contract calls,
-including intent preparation, submission, tracking, and expiry.
+`guides/swap-onchain.md` follows Create a swap and explains `createIntent`, its
+parameters, Etherscan submission, and Monero explorer data.
 Every page needs frontmatter:
 
 ```md
