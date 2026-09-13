@@ -243,8 +243,12 @@ the on-page table of contents from headings and opens active sidebar ancestors.
 adds a visible **AI-generated** label to the generated articles and the 404.
 The human-provided `solvers/important.md` page appears directly under Solver
 operators, before Setup and Operations, and is labeled **Human-generated**.
-The top-level `bug-bounty.md` page is also labeled **Human-generated** and contains
-only **Coming soon** below its title and label.
+The top-level `bug-bounty.md` page appears directly after Introduction, is labeled
+**Human-generated**, and contains the user's security reporting requirements.
+Its **PGP KEY** link points to `https://chainjump.org/security-pgp-key.txt`.
+`public/security-pgp-key.txt` is an exact copy of the supplied `security.asc`;
+update both files together when rotating the public key. Both site builds publish
+the text file, and validation checks its contents against the original.
 The introduction (`index.md`) contains exactly **Coming soon**, without attribution,
 body text, or previous/next links. Static validation checks these requirements,
 internal links and anchors, assets, and CSP; browser checks cover every page at

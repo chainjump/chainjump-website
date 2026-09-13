@@ -36,6 +36,7 @@ export default defineConfig({
       favicon: "/favicon.svg",
       sidebar: [
         { slug: "index" },
+        { slug: "bug-bounty" },
         {
           label: "User guides",
           items: [{ autogenerate: { directory: "guides" } }],
@@ -59,7 +60,6 @@ export default defineConfig({
         },
         { label: "Developers", collapsed: true, items: [{ autogenerate: { directory: "developers" } }] },
         { label: "Reference", collapsed: true, items: [{ autogenerate: { directory: "reference" } }] },
-        { slug: "bug-bounty" },
       ],
       customCss: ["./src/styles/theme.css"],
       components: {

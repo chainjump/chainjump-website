@@ -163,7 +163,7 @@ test("the introduction contains only Coming soon and has no attribution", async 
   await expect(page.locator("[data-docs-ai-label]")).toHaveCount(0);
 });
 
-test("every substantive page is attributed and fits a narrow viewport", async ({ page }) => {
+test("every substantive page is attributed and fits a narrow viewport", async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [slug, metadata] of Object.entries(snapshot.pages) as [string, { title: string; authorship?: string }][]) {
     const response = await page.goto(`/${slug}/`);
@@ -177,10 +177,26 @@ test("every substantive page is attributed and fits a narrow viewport", async ({
       await expect(page.locator("[data-docs-human-label]")).toHaveCount(0);
     }
     if (slug === "bug-bounty") {
-      await expect(page.locator(".sl-markdown-content")).toHaveText("Coming soon");
+      await expect(page.locator(".sl-markdown-content p")).toHaveText([
+        "All issues must be submitted to security@(website).org.",
+        "ALL EMAILS MUST BE ENCRYPTED WITH THE SECURITY PGP KEY OR YOU WILL FORFEIT ANY REWARD.",
+        "Include your own PGP key in the encrypted message to facilitate response.",
+      ]);
+      await expect(page.locator(".sl-markdown-content code")).toHaveText("security@(website).org");
+      await expect(page.getByRole("link", { name: "PGP KEY", exact: true }))
+        .toHaveAttribute("href", "https://chainjump.org/security-pgp-key.txt");
       const active = page.locator('.sidebar-content a[aria-current="page"]');
       await expect(active).toHaveText("Bug bounty");
       expect(await active.evaluate((link) => link.closest("details"))).toBeNull();
+      expect(await active.evaluate((link) => link.closest("li")?.previousElementSibling?.textContent?.trim()))
+        .toBe("Introduction");
+      const securityKey = readFileSync(new URL("../security.asc", import.meta.url));
+      for (const port of [4173, 4174]) {
+        const keyResponse = await request.get(`http://127.0.0.1:${port}/security-pgp-key.txt`);
+        expect(keyResponse.status()).toBe(200);
+        expect(keyResponse.headers()["content-type"]).toMatch(/^text\/plain\b/);
+        expect((await keyResponse.body()).equals(securityKey)).toBe(true);
+      }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth), slug).toBeLessThanOrEqual(390);
     expect(await page.evaluate(() =>

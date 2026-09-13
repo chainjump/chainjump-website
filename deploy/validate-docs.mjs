@@ -21,6 +21,12 @@ for (const page of humanPages) assert(pages.includes(page), `Missing human-gener
 assert(files.includes("pagefind/pagefind.js"), "The search bundle must be deployed");
 assert(files.some((file) => file.startsWith("_astro/") && file.endsWith(".css")),
   "The documentation stylesheet must be deployed");
+const securityKey = await readFile(new URL("../security.asc", import.meta.url));
+assert(securityKey.toString("utf8").startsWith("-----BEGIN PGP PUBLIC KEY BLOCK-----"),
+  "The published security key must be a public PGP key");
+for (const asset of [new URL("../public/security-pgp-key.txt", import.meta.url), new URL("security-pgp-key.txt", output)]) {
+  assert((await readFile(asset)).equals(securityKey), `${asset.pathname}: must preserve the exact contents of security.asc`);
+}
 const documents = new Map(await Promise.all(pages.map(async (page) =>
   [page, await readFile(new URL(page, output), "utf8")])));
 const plainText = (html) => html
@@ -78,7 +84,12 @@ for (const page of pages) {
     assert.equal(labels.length, 0, `${page}: a human-generated page must not have an AI-generated label`);
     assert(/data-docs-human-label[^>]*>Human-generated<\//.test(main), `${page}: attribution text changed`);
     if (page === "bug-bounty/index.html") {
-      assert.equal(plainText(main), "Bug bounty Human-generated Coming soon", "Bug bounty must remain a Coming soon placeholder");
+      assert.equal(plainText(main), "Bug bounty Human-generated All issues must be submitted to security@(website).org . " +
+        "ALL EMAILS MUST BE ENCRYPTED WITH THE SECURITY PGP KEY OR YOU WILL FORFEIT ANY REWARD. " +
+        "Include your own PGP key in the encrypted message to facilitate response.",
+        "Bug bounty must preserve the human-provided reporting requirements");
+      assert(main.includes('<a href="https://chainjump.org/security-pgp-key.txt">PGP KEY</a>'),
+        "PGP KEY must link to the public text file on the website");
     }
   } else {
     assert.equal(labels.length, 1, `${page}: exactly one AI-generated label is required`);
@@ -106,4 +117,4 @@ for (const page of pages) {
   }
 }
 
-console.log(`Validated ${pages.length - redirectFiles.size} documentation pages, ${redirectFiles.size} redirects, authorship labels, blank introduction, links, CSP, and built assets.`);
+console.log(`Validated ${pages.length - redirectFiles.size} documentation pages, ${redirectFiles.size} redirects, authorship labels, blank introduction, links, CSP, built assets, and the security public key.`);

@@ -13,7 +13,7 @@ const sources = new Map();
 const documents = new Map();
 const humanProvenance = new Map([
   ["solvers/important", "User-provided operator requirements, 2026-09-12"],
-  ["bug-bounty", "User-provided Coming soon placeholder, 2026-09-13"],
+  ["bug-bounty", "User-provided security reporting requirements and PGP public key, 2026-09-13"],
 ]);
 
 // Read immutable Git objects: a later docs-only README edit must not silently
