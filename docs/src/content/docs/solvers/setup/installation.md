@@ -5,17 +5,22 @@ sidebar:
   order: 1
 ---
 
-The solver continuously discovers intents, prepares payments, bids, proves, and settles. Running it can spend **ETH, XMR, and PROVE**. Complete the configuration and infrastructure checks before starting `run`.
+Read [IMPORTANT](/solvers/important/) before operating a solver. Starting `run` can spend **ETH, XMR, and PROVE**.
 
-## Deployment model
+## Prerequisites
 
-Use one owner, one host, and one active process for a dedicated Ethereum signer, Monero wallet account **0**, SP1 requester, and state directory. No other program should spend from those identities. The supported design is not an active-active cluster and has no distributed lease that makes shared-state concurrency safe.
+Use one host and one active process with dedicated Ethereum and SP1 identities, Monero wallet account **0**, and durable state. Other programs must not spend from those identities.
 
-Stop the runner before using manual CLI commands, including state diagnostics, or changing configuration. Keep the same identities, deployment, guest, and state paths while obligations are active. Preserve durable state across restarts; deleting it is not a recovery procedure.
+Provide:
+
+- An Ethereum EOA with no deployed code, enough ETH for bonds/gas, and private services meeting the [RPC requirements](/solvers/setup/rpc-requirements/).
+- A trusted synchronized Monero mainnet daemon, two distinct fallback propagation hosts, and authenticated loopback wallet RPC. Configure the wallet's own daemon consistently.
+- Mature spendable XMR outputs, a funded Succinct mainnet requester, and a reviewed nonempty prover whitelist.
+- Private storage supporting atomic replacement and file/directory `fsync`.
 
 ## Build the pinned workspace
 
-The Rust toolchain is pinned to **1.97.1**. The solver depends on a sibling checkout of `chainjump`. Repository access may be required because the sources are private.
+Use Rust **1.97.1** and adjacent checkouts:
 
 ```sh
 git clone git@github.com:chainjump/chainjump.git
@@ -27,17 +32,7 @@ git checkout f2aa8013d0a2ca3abda4799dee04d2dc5b80c71e
 cargo build --release --locked -p chainjump-solver-sp1 --bins
 ```
 
-The root crate is SP1-independent. The `chainjump-solver-sp1` adapter builds the `chainjump-solver` and `chainjump-prover` executables and owns the SP1 SDK integration. It embeds the reviewed program-key artifact; startup does not invent a new guest identity.
-
-## Provision the dependencies
-
-- A dedicated mainnet Ethereum EOA that can receive ETH and pay bid/settlement gas. The solver rejects a signer with deployed code.
-- A synchronized trusted Monero mainnet daemon, at least two distinct fallback propagation hosts, and an authenticated loopback `monero-wallet-rpc` using the dedicated wallet. Configure the wallet's daemon deliberately; the solver cannot inspect which daemon it actually uses.
-- Ethereum read and private submission services meeting the [RPC requirements](/solvers/setup/rpc-requirements/), including inclusion of otherwise valid reverting transactions.
-- A separate funded Succinct mainnet requester and an explicitly reviewed nonempty prover whitelist.
-- Local durable storage supporting atomic replacement and file/directory `fsync`, with enough capacity for state, artifacts, and logs.
-
-The wallet needs sufficiently many mature spendable outputs for independent reservations, not merely a high aggregate balance. See [payments and inventory](/solvers/operations/payments-and-inventory/).
+The SP1 adapter builds both executables and embeds the reviewed program-key artifact.
 
 ## Configure and start
 
@@ -47,9 +42,7 @@ mkdir -p state
 cp config/example.toml config/solver.toml
 ```
 
-Edit the copy before running anything: replace placeholder deployment fields and endpoints, provision separate secret files, and review all pricing, timing, gas, inventory, and proof-spend caps. Use the [deployment reference](/reference/deployment/) for the current address, runtime hash, and deployment block.
-
-Secret files must be regular owner-only files, such as mode `0600`, not symlinks. Keep the state directory private, such as mode `0700`. Never put keys, wallet passwords, or private endpoint URLs in public documentation or a Git commit.
+Replace all placeholders using the [deployment reference](/reference/deployment/). Review [configuration](/solvers/setup/configuration/) budgets and paths. Secret files must be regular owner-only files, such as `0600`; use a private state directory such as `0700`. Relative paths use the process working directory.
 
 ```sh
 ./target/release/chainjump-solver --config config/solver.toml check-config
@@ -57,9 +50,13 @@ Secret files must be regular owner-only files, such as mode `0600`, not symlinks
 ./target/release/chainjump-solver --config config/solver.toml run
 ```
 
-`check-config` validates configuration without network access; it does not certify provider behavior or available balances. The requester `account` command is a network diagnostic. `run` begins automated economic activity after its checks pass. Do not set `SP1_CIRCUIT_MODE=dev`; the release path rejects it.
+`check-config` is offline; `account` checks the requester through the network. Supervise the single runner and [monitor it](/solvers/operations/monitoring/). Do not use `SP1_CIRCUIT_MODE=dev` or the deployment-test hold flag.
 
-Pin the service's working directory because relative paths resolve from the process directory. Use your service manager to supervise the single runner, protect logs, and monitor it. Do not enable the deployment-test bid-hold flag in ordinary operation.
+## Upgrades
+
+Stop the runner before manual commands or configuration changes. Preserve deployment, identities, guest, and state for active obligations; restart through [recovery](/solvers/operations/recovery/).
+
+Drain obligations before changing deployment or guest. Update runtime attestation, deployment block, guest artifact, and requester settings together, and check that the new release can recover existing records. Never overwrite newer state with an old backup without reconciling external activity.
 
 ## Sources
 
@@ -69,3 +66,4 @@ Pin the service's working directory because relative paths resolve from the proc
 - [chainjump-solver · crates/sp1/src/main.rs](https://github.com/chainjump/chainjump-solver/blob/f2aa8013d0a2ca3abda4799dee04d2dc5b80c71e/crates/sp1/src/main.rs)
 - [chainjump-solver · crates/sp1/src/bin/prover.rs](https://github.com/chainjump/chainjump-solver/blob/f2aa8013d0a2ca3abda4799dee04d2dc5b80c71e/crates/sp1/src/bin/prover.rs)
 - [chainjump-solver · docs/ASSUMPTIONS.md](https://github.com/chainjump/chainjump-solver/blob/f2aa8013d0a2ca3abda4799dee04d2dc5b80c71e/docs/ASSUMPTIONS.md)
+- [chainjump-solver · docs/DEPLOYMENT_CHECKLIST.md](https://github.com/chainjump/chainjump-solver/blob/f2aa8013d0a2ca3abda4799dee04d2dc5b80c71e/docs/DEPLOYMENT_CHECKLIST.md)

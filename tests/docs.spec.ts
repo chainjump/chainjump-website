@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import redirects from "../docs/redirects.mjs";
 
 const snapshot = JSON.parse(readFileSync(new URL("../docs/source-snapshot.json", import.meta.url), "utf8"));
 
@@ -128,6 +129,32 @@ test.describe("without JavaScript", () => {
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     await expect(page.getByRole("link", { name: "Introduction", exact: true })).toBeVisible();
   });
+
+  test("retired articles redirect to retained sections and leave the sidebar", async ({ page }) => {
+    for (const [from, to] of Object.entries(redirects)) {
+      await page.goto(`${from}#old-section`);
+      await expect(page).toHaveURL(`http://127.0.0.1:4174${to}`);
+      await expect(page.locator(`#${to.split("#")[1]}`)).toBeVisible();
+      await expect(page.locator("main [data-docs-ai-label]")).toHaveText("AI-generated");
+      for (const retired of Object.keys(redirects)) {
+        await expect(page.locator(`.sidebar-content a[href="${retired}"]`)).toHaveCount(0);
+      }
+    }
+  });
+});
+
+test("search finds consolidated security content at its current route", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  const search = page.getByRole("dialog", { name: "Search" });
+  await search.getByRole("textbox", { name: "Search", exact: true }).fill("replay protection");
+  const result = search.locator('a[href*="/security/trust-model/"]').first();
+  await expect(result).toBeVisible();
+  for (const retired of Object.keys(redirects)) {
+    await expect(search.locator(`a[href*="${retired}"]`)).toHaveCount(0);
+  }
+  await result.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Security from Monero work" })).toBeVisible();
 });
 
 test("the introduction contains only Coming soon and has no attribution", async ({ page }) => {

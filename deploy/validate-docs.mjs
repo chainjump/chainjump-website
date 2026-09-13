@@ -1,10 +1,19 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdir, readFile, stat } from "node:fs/promises";
+import redirects from "../docs/redirects.mjs";
 
 const output = new URL("../build/", import.meta.url);
 const files = await readdir(output, { recursive: true });
 const pages = files.filter((file) => file.endsWith(".html"));
+const redirectFiles = new Map(Object.entries(redirects).map(([from, to]) => [`${from.slice(1)}index.html`, to]));
+const nginxRedirects = await readFile(new URL("nginx/docs-redirects.conf", import.meta.url), "utf8");
+const nginx = await readFile(new URL("nginx/chainjump.conf", import.meta.url), "utf8");
+assert(nginx.includes("include /srv/chainjump-website/deploy/nginx/docs-redirects.conf;"));
+const configuredRedirects = [...nginxRedirects.matchAll(/location ~ \^(\/[\w/-]+)\/\?\$\s*\{\s*return 301 "([^"]+)";\s*\}/g)];
+assert.deepEqual(Object.fromEntries(configuredRedirects.map(([, from, to]) => [`${from}/`, to])), redirects,
+  "Nginx permanent redirects must match Astro, with and without trailing slashes");
+for (const file of redirectFiles.keys()) assert(pages.includes(file), `Missing static redirect: ${file}`);
 assert(pages.includes("index.html"), "Build the documentation before validating it");
 assert(pages.includes("404.html"), "The documentation must include its 404 page");
 const humanPages = new Set(["solvers/important/index.html", "bug-bounty/index.html"]);
@@ -23,10 +32,24 @@ const plainText = (html) => html
 for (const page of pages) {
   const html = documents.get(page);
   assert(/<!doctype html>/i.test(html), `${page}: missing HTML document`);
-  assert(html.includes("<main"), `${page}: missing main content`);
   assert(html.indexOf('<meta charset="utf-8"') >= 0 && html.indexOf('<meta charset="utf-8"') < 1024,
     `${page}: character encoding must precede the generated policy`);
   assert(/http-equiv="content-security-policy"/i.test(html), `${page}: missing generated CSP`);
+  if (redirectFiles.has(page)) {
+    const target = redirectFiles.get(page);
+    assert(!/<(?:script|style)\b/i.test(html), `${page}: redirect must not execute code`);
+    assert(html.includes("default-src 'none'"), `${page}: redirect must deny resource loading`);
+    assert(html.includes(`http-equiv="refresh" content="0;url=${target}"`), `${page}: incorrect redirect`);
+    assert(html.includes(`rel="canonical" href="https://docs.chainjump.org${target}"`), `${page}: incorrect canonical URL`);
+    assert(html.includes('name="robots" content="noindex"'), `${page}: redirects must not be indexed`);
+    assert(!html.includes("data-pagefind-body"), `${page}: redirect must not become a search result`);
+    const [pathname, anchor] = target.split("#");
+    const targetHtml = documents.get(`${pathname.slice(1)}index.html`);
+    assert(targetHtml && !redirectFiles.has(`${pathname.slice(1)}index.html`), `${page}: missing destination or redirect chain`);
+    if (anchor) assert(targetHtml.includes(`id="${anchor}"`), `${page}: missing destination anchor`);
+    continue;
+  }
+  assert(html.includes("<main"), `${page}: missing main content`);
   assert(html.includes("sha256-"), `${page}: missing script/style CSP hashes`);
   assert(!/script-src[^;]*'unsafe-inline'/.test(html), `${page}: unrestricted inline scripts`);
   const policy = html.match(/<meta\b[^>]*http-equiv="content-security-policy"[^>]*>/i)[0];
@@ -67,6 +90,7 @@ for (const page of pages) {
   for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
     const target = new URL(href.replaceAll("&amp;", "&"), pageUrl);
     if (target.origin !== pageUrl.origin) continue;
+    assert(!Object.hasOwn(redirects, target.pathname), `${page}: update the link to retired route ${href}`);
     const pathname = decodeURIComponent(target.pathname);
     const targetFile = pathname.endsWith("/") ? `${pathname.slice(1)}index.html` : pathname.slice(1);
     const targetHtml = documents.get(targetFile);
@@ -82,4 +106,4 @@ for (const page of pages) {
   }
 }
 
-console.log(`Validated ${pages.length} documentation pages, authorship labels, blank introduction, links, CSP, and built assets.`);
+console.log(`Validated ${pages.length - redirectFiles.size} documentation pages, ${redirectFiles.size} redirects, authorship labels, blank introduction, links, CSP, and built assets.`);

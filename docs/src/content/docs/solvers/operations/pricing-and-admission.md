@@ -5,11 +5,9 @@ sidebar:
   order: 1
 ---
 
-Contract validity does not imply that a solver should bid. The implementation checks supported recipient semantics, payment preparation, market freshness, timing, infrastructure, liquidity, proof budget, and concurrency before committing.
+The solver bids only when pricing, payment preparation, funds, infrastructure, and deadline checks pass.
 
 ## Pricing
-
-The solver obtains an ETH/XMR ratio from two independent market pairs:
 
 ```text
 R_K = KuCoin ETH/USDT bid ÷ KuCoin XMR/USDT ask
@@ -18,50 +16,44 @@ R   = (4 × R_K + R_R) ÷ 5
 bid = floor(principal × R × multiplier) − fixed XMR subtraction
 ```
 
-The weights combine ETH/XMR ratios, not USD and USDT prices directly. Arithmetic uses checked rational values and eight-decimal market-price precision, with a single final floor into piconero before the deduction.
+Ratios use checked rational arithmetic with eight-decimal market-price precision. Floor once into piconero before subtracting. The example uses **0.99** and **0.003 XMR**; these are operator terms, not protocol fees.
 
-The checked-in example uses multiplier **0.99** and subtraction **0.003 XMR**. These are operator pricing terms, not protocol fees. The website's KuCoin-only estimate may differ.
-
-Each market leg and exchange ratio is checked against a one-hour TWAP from 60 completed one-minute candles, with at most 10% deviation. The two current exchange ratios must be within 2% of the lower ratio; exactly 2% is accepted. Tickers must be within 60 seconds of observation and at most 30 seconds in the future. Quotes expire after 60 seconds. A failed refresh does not authorize reuse of a stale quote.
+Prices and exchange ratios must remain within **10%** of a one-hour TWAP from 60 completed minute candles. Current exchange ratios must differ by at most **2%** of the lower. Tickers and quotes expire after **60 seconds**; future ticker skew is limited to **30 seconds**.
 
 ## Admission and reserves
 
-The solver verifies the recipient against the exact guest rules before bidding. Wallet RPC address validation alone is insufficient. It also rejects its own account-0 primary recipient.
+Before bidding, the solver validates guest-compatible recipients, rejects its own account-0 primary address, prepares an actual payment, and checks:
 
-Admission enforces configured XMR and bond caps, available ETH for bond plus reserved bid/settlement gas, spendable XMR plus fee reserve, independent wallet inputs, concurrency, storage capacity, provider health, and aggregate proof-request funding. Each swap that can still need a proof reserves up to three maximum-cost requests plus the separate requester cushion.
+- XMR/bond caps, independent wallet inputs, and fee reserves.
+- ETH for the bond and reserved bid/settlement gas.
+- Up to three maximum-cost proof requests per outstanding obligation, plus requester cushion.
+- Provider health, storage, concurrency, and timing.
 
-The optional ETH profitability gate is **disabled in the example**. Enabling it uses configured proof/gas cost estimates and minimum profit. All mandatory caps and reserves still apply when it is disabled. No estimate guarantees realized profit.
+The optional estimated ETH profitability gate is disabled in the example. Mandatory caps remain enforced.
 
 ## Timing and qualification probability
 
-The example requires at least a 7,200-second settlement window. Reserved time is:
+The example minimum window is **7,200 seconds**. Its reserve is:
 
 ```text
-award receipt budget                   120 seconds
-Monero propagation: 3 × 120            360 seconds
-one concurrent proof path            1,860 seconds
-serialized EVM: 4 slots × 120           480 seconds
-safety margin                          600 seconds
-TOTAL                                3,420 seconds
+120 award + 3 × 120 propagation + 1,860 proving
++ 4 × 120 EVM submissions + 600 margin = 3,420 seconds
 ```
 
-For window `W`, the model allows `n = min(65, 1 + floor((W − reserve) / 120))` candidate work blocks. The 120-second block interval is a model assumption, not a delivery promise.
-
-If required difficulty exceeds observed network difficulty, the probability model is:
+For window `W`, modeled candidate blocks are:
 
 ```text
+n = min(65, 1 + floor((W − reserve) / 120))
 q = 1 − (1 − networkDifficulty / requiredDifficulty)^n
 ```
 
-The implementation uses exact integer arithmetic and floors the result into parts per million. At a 7,200-second window, the example leaves 32 candidates. With required difficulty five times network difficulty, the modeled probability is **999,207 ppm (99.9207%)**, above the example minimum of 999,000 ppm. It is not a liveness guarantee or a security proof.
+The probability equation applies when required difficulty exceeds network difficulty. At 7,200 seconds, **32 candidates** and 5× difficulty give **999,207 ppm**, above the example minimum 999,000 ppm. This uses a modeled 120-second interval, not guaranteed block arrival.
 
-## Scheduling and bid commitment
+## Scheduling
 
-The example allows four concurrent swaps; the hard cap is 16. Obligations take priority, ordered by deadlines. Fresh discovery prioritizes earlier creation blocks, then larger principals within a block, with log order as the tie-breaker.
+The example allows **four concurrent swaps**, with a hard cap of 16. Committed obligations take priority by deadline. Discovery orders by creation block, then larger principal, then log order.
 
-A candidate's payment is prepared and reserved before a bid is signed. Fresh bids serialize wallet reservation, nonce allocation, signing, durable recording, and initial private broadcast. Once broadcast acknowledgement is durable, another bid can use the next nonce while receipt tracking continues. That acknowledgement authorizes neither award nor Monero relay.
-
-Undersized candidates remain rejected for that auction; transient failures use a polling cooldown. Losing market attractiveness after a durable bid does not authorize abandoning the obligation. See [payments](/solvers/operations/payments-and-inventory/) and [recovery](/solvers/operations/recovery/).
+Payment reservation, nonce allocation, signing, persistence, and initial broadcast serialize. A durable broadcast acknowledgement allows the next bid to proceed while receipt tracking continues; it does not authorize payment. Once a bid is signed, changing profitability does not release the obligation.
 
 ## Sources
 

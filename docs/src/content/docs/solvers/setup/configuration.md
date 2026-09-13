@@ -5,11 +5,11 @@ sidebar:
   order: 2
 ---
 
-The tables list **every field in the checked-in example**, at the documented solver revision. Values are examples, not an assertion about a running operator and not a complete list of parser defaults. Copy the source example and replace all placeholders before use.
+These tables cover all **64 fields** in the pinned example, not every parser default. Replace placeholders before use. Unknown fields are rejected; relative paths use the process working directory.
 
-Unknown fields are rejected. Relative paths resolve from the **process working directory**, not the config file's directory. ETH, XMR, and PROVE amounts must be quoted exact nominal decimals: up to 18 fractional digits for ETH/PROVE and 12 for XMR. Do not enter unquoted floating-point values or base-unit integers in token-amount fields.
+Token amounts are **quoted nominal decimals**: ETH/PROVE allow 18 fractional digits, XMR 12, and gwei nine. One ETH or PROVE is `10^18` base units; one XMR is `10^12` piconero; one gwei is `10^9` wei. The per-billion-PGU price has at most nine decimal places so each PGU resolves to whole base units.
 
-The configuration validates cross-field timing, path separation, provider requirements, spending caps, and secret-file properties. A syntactically valid file does not establish that remote providers meet their behavioral requirements. See [installation](/solvers/setup/installation/) and [RPC requirements](/solvers/setup/rpc-requirements/).
+Validate with `check-config`, and separately qualify [RPC behavior](/solvers/setup/rpc-requirements/).
 
 ## Logging
 
@@ -110,13 +110,12 @@ The configuration validates cross-field timing, path separation, provider requir
 | `state_file` | `"state/solver-state.json"` | Durable JSON state; sibling .artifacts directory is reserved for managed recovery files. |
 | `maximum_artifact_storage_mib` | `1024` | Fresh-bid admission threshold in MiB; reaching it does not stop recovery or delete unknown files. |
 
+
+One MiB is **1,048,576 bytes**. Keep managed artifacts separate from secrets, configuration, logs, and the guest ELF.
+
 ## Changing configuration
 
-Stop the runner and inspect outstanding obligations before editing. Keep deployment, signer, requester, wallet, guest, and state identity consistent with durable commitments. Configuration edits do not rewrite already signed transactions or proof requests. Drain obligations before a deployment/guest migration.
-
-The six addresses in the example prover whitelist came from an operator review ending **2026-08-20**. That is historical selection evidence, not a promise that all remain available. Review membership and service behavior before operating.
-
-The example's 7,200-second minimum window and four concurrency slots produce a 3,420-second reserve. Raising confirmation depth, concurrency, proof lifetimes, or other budgets can make a previously valid configuration inadmissible. Review the [timing model](/solvers/operations/pricing-and-admission/).
+Stop the runner before edits; signed transactions and proof requests keep their original terms. Follow [upgrade requirements](/solvers/setup/installation/#upgrades) and recheck [timing reserves](/solvers/operations/pricing-and-admission/) when changing confirmations, concurrency, or proof lifetimes. Review whitelist membership before operating; its six example entries reflect a review ending 2026-08-20.
 
 ## Sources
 

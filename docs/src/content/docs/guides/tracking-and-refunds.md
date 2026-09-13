@@ -5,49 +5,37 @@ sidebar:
   order: 4
 ---
 
-Open **History** with the Ethereum account that created the intent. History is tied to that account and the current deployment. The website reconstructs swaps from indexed contract events; terminal swaps no longer have a live contract row.
+Open **History** with the Ethereum account that created the swap. Save the transaction hash or swap ID so you can also inspect it through an explorer.
 
 ## Read the lifecycle
 
-| Stage | Meaning | Next action |
-| --- | --- | --- |
-| Creation pending | A wallet transaction has not yet produced a verified creation event. | Track that transaction. |
-| Auction open | The 61-second bidding period is active. | Wait for the result. |
-| Winner selected | A highest bidder exists and the auction has closed. | The solver must pay and settle before the deadline. |
-| Settled | A valid proof was accepted and the winner received ETH. | Check receipt and spendability in your Monero wallet independently. |
-| Refund eligible | No bid exists after the auction, or a winner has missed the deadline. | Submit `expire` or wait for someone else to do so. |
-| Expired | The contract paid the refundable ETH to the original user. | Check the successful expiry transaction. |
-
-These are explanatory stages, not an additional on-chain status enum. A countdown reaching zero does not execute a refund.
+| Status | What happens next |
+| --- | --- |
+| Creation pending | Wait for a successful receipt and `IntentCreated`. |
+| Auction open | Solvers bid during the 61-second auction. |
+| Winner selected | The winner pays XMR and proves settlement before the deadline. |
+| Settled | Check receipt and spendability in your Monero wallet. |
+| Refund eligible | Submit expiry to receive the refundable ETH. |
+| Expired | Check the successful `SwapExpired` receipt. |
 
 ## Refund amounts and timing
 
-Let `P` be the ETH principal and `B = floor(P × 500 / 10,000)` the deployed bond:
+For principal `P`, the winning bond is `B = floor(P × 500 / 10,000)` in wei:
 
-- **No winning bid:** `expire(swapId)` becomes valid at the auction end and sends **P** to the original user.
-- **Winning bid, no settlement:** expiry becomes valid at the settlement deadline and sends **P + B** to the original user.
+| Outcome | Refund available | Amount |
+| --- | --- | --- |
+| No bid | At the auction end | `P` |
+| Winner fails to settle | At the settlement deadline | `P + B` |
 
-The refund recipient is always the address that created the intent. Any account can call expiry, but the caller receives no contract reward and pays its own Ethereum gas. Gas spent creating or expiring an intent is not reimbursed by the protocol.
+In History, select the eligible swap, review the refund, submit, and wait for confirmation. Expiry requires a transaction; it is not automatic. Anyone can call `expire(swapId)`, but ETH always goes to the original user. The caller pays gas, which is not reimbursed.
 
-Settlement requires `timestamp < deadline`; winning-bid expiry requires `timestamp >= deadline`. There is no cancellation during the auction or early exit after a winning bid.
-
-## Request a refund in the application
-
-1. Locate the intent in History and wait for fresh indexed data to show refund eligibility.
-2. Review the account, swap, and expected refund. Submit the expiry transaction through your wallet.
-3. Wait for a successful receipt containing the matching `SwapExpired` event. A pending hash is not completion.
-
-Stale index data disables the refund action until it refreshes. If another caller has already expired the intent or a solver settled first, a competing action can revert. Check the terminal event before retrying.
-
-If the user is a smart contract that rejects the ETH transfer, expiry reverts in full. There is no alternate refund address, pull-withdrawal method, or administrator recovery path.
+There is no early cancellation or alternate refund address. A user contract that rejects ETH causes expiry to revert.
 
 ## Pending, replaced, and uncertain transactions
 
-The browser stores deployment-bound pending transaction details locally and resumes tracking across reloads, wallet disconnects, and network changes. Keep the original hash if you clear browser storage or use a different browser.
+Use **Check again** after a confirmation timeout. The browser remembers pending transactions locally; clearing storage does not cancel them.
 
-A three-minute UI confirmation timeout means **uncertain**, not failed. **Check again** resumes the existing hash. The tracker examines receipts and bounded sender/nonce history to identify replacements and cancellations, and requires the expected Chainjump event to confirm an action. It does not infer success from a nonce change alone.
-
-History polls while open or while relevant activity is being tracked. Its block stability policy assumes only a tip replacement; this is not Ethereum consensus finality. See the [website architecture](/developers/website-and-api/) for the index's failure behavior.
+If another transaction settles or expires the swap first, your expiry can revert. Check the terminal event before retrying. Completed swaps disappear from `getSwap`, but remain in event history. Stale history disables the refund action until fresh data is available.
 
 ## Sources
 

@@ -5,9 +5,9 @@ sidebar:
   order: 4
 ---
 
-The guest reads exactly one private vector with `sp1_zkvm::io::read_vec`. `Witness::encode` and `Witness::decode` in `chainjump-protocol` define its canonical outer wire format. There is no alternate input function or preliminary raw-length syscall.
+The guest reads one vector with `sp1_zkvm::io::read_vec`. Use `Witness::encode` and `Witness::decode` from `chainjump-protocol`.
 
-All outer integers, byte lengths, and collection counts are **little-endian**. Raw Monero components retain their own canonical serialization, including varints. Hex text is not a substitute for raw bytes.
+Outer integers, lengths, and counts are **little-endian**. Monero components retain their canonical inner serialization; binary fields contain raw bytes rather than hex text.
 
 ## Field order
 
@@ -33,23 +33,22 @@ All outer integers, byte lengths, and collection counts are **little-endian**. R
 | 18 | `linked_blocks` | `u32` count, then that many `u32`-length-prefixed blobs |
 | 19 | `randomx_key` | Exactly 32 raw bytes |
 
-The `shared_secret`, `c`, and `r` fields are the decoded outgoing-proof tuple. The transaction ID and selected output key are derived by the guest and are **not** separate witness fields.
+`shared_secret`, `c`, and `r` are the decoded outgoing-proof tuple. The guest derives the transaction ID and selected output key; neither is a separate witness field.
 
 ## Bounds and canonicality
 
-The complete encoded vector is accepted up to and including **100,000,000 bytes**. Empty input, larger input, incomplete declared lengths, invalid inner encodings, or any trailing byte fail decoding or verification.
+- Complete vector: **1–100,000,000 bytes**, inclusive.
+- `linked_blocks`: **1–65 blobs**, or 0–64 links.
+- Tree paths: exactly the sibling count determined by transaction count/index.
+- Reject incomplete lengths, invalid inner encodings, and trailing bytes.
 
-There are no smaller independent byte caps on transaction components, paths, hashing blobs, or transaction-extra fields. The single outer envelope is a supported-input and framing limit, not a Monero transaction-size rule. A vector inside that limit still must satisfy every structural and semantic condition.
-
-`linked_blocks` must contain **1–65 blobs**, representing **0–64 links**. Transaction-tree paths must have the exact shape derived from the count/index; the collection framing does not authorize arbitrary sibling counts.
+There are no smaller independent component byte caps. The envelope is a framing bound; all semantic checks still apply.
 
 ## Building an integration
 
-Construct the statement from the live award, collect and cross-check raw transaction components, select an output that alone covers the quote, derive the correct primary/additional proof, and build both tree paths. Link the payment blob to the selected work blob and encode through the protocol library.
+Take the statement from the live award. Collect the payment/miner components, select one output covering the quote, construct its outgoing proof and both inclusion paths, then link to qualifying work. Encode through the protocol library and compare the [352-byte public journal](/proofs/public-values/).
 
-Run the native predicate for diagnostics and compare its expected journal to the [352-byte public ABI](/proofs/public-values/). Native tests can inject a deterministic RandomX callback for focused structural testing; only the deployed guest's actual RandomX computation establishes the proof statement accepted on Ethereum.
-
-Treat witnesses as sensitive even when they contain no wallet spending key. A remote proving service sees their contents, and the solver preserves recovery artifacts under its managed state directory.
+Native tests may inject a structural-test callback; the deployed guest executes real RandomX. Protect witness artifacts: a remote prover receives their contents.
 
 ## Sources
 

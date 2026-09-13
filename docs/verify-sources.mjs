@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { decodeAbiParameters, encodeAbiParameters, keccak256, parseAbiParameters, toBytes } from "viem";
+import redirects from "./redirects.mjs";
 
 const root = new URL("../", import.meta.url);
 const content = new URL("src/content/docs/", import.meta.url);
@@ -56,6 +57,9 @@ for (const [slug, { title, sources: refs, authorship = "ai", provenance }] of Ob
   }
   assert(!markdown.includes("github.com/chainjumper"), `${slug}: obsolete repository owner`);
   assert(!markdown.includes("/samples/"), `${slug}: leftover sample navigation`);
+  for (const path of Object.keys(redirects)) {
+    assert(!markdown.includes(`](${path}`), `${slug}: link to retired article ${path}`);
+  }
 }
 
 const allDocs = [...documents.values()].join("\n");

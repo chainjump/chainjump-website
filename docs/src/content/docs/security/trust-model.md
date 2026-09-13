@@ -5,51 +5,31 @@ sidebar:
   order: 1
 ---
 
-Chainjump's security is based on **Monero-equivalent RandomX proof of work**. Honest solvers use a real payment and work already performed by Monero miners; they do **no new mining**. A solver fabricating payment and block commitments must produce a qualifying RandomX result for the data it supplies.
+Chainjump's security rests on **Monero-equivalent RandomX proof of work**. An honest solver sends XMR and reuses work already performed by Monero miners. It does **no new mining**, although witness construction and proof generation consume computation.
 
 ## Honest and dishonest work
 
-An honest solver sends the awarded XMR, obtains the payment and block data from its trusted Monero daemon, and finds an existing block meeting the intent's threshold. The SP1 guest verifies the relevant payment, commitment links, and full RandomX computation. Witness construction and proof generation still consume computation and can incur proving fees, but the solver does not search for newly mined blocks.
+A dishonest solver fabricating payment and block commitments must produce a qualifying RandomX result for that data. Changing the payment commitment changes the hashing input.
 
-For a fabricated commitment, the attacker must supply a work result below the same configured target. Changing the committed payment changes the hashing input, so unrelated miners' work cannot simply be attached to arbitrary new payment data.
+Under the RandomX hardness assumption, difficulty `D` requires approximately `D` trials on average. At `D = m × D_network`, this is the expected work needed to mine **m real Monero blocks** at that network difficulty, providing the protocol's computational security barrier. Mining remains probabilistic. Choosing the RandomX key does not reduce the required target or expected work under this assumption.
 
-Under the protocol's RandomX hardness assumption, a target of difficulty `D` requires approximately `D` hash trials on average. If the intent sets `D = m × D_network`, the expected search work is equivalent to mining **m Monero blocks** at that reference network difficulty. This is an expected-work comparison: a lucky result can occur earlier, and an unlucky search can take longer.
+## Verified statement
 
-That computational cost is the intended security barrier to fabricated payments. Choosing a different RandomX key does not lower the numeric target. The security model assumes no practical shortcut that makes meeting that target materially cheaper through key choice or other algorithmic techniques.
+The guest verifies the recipient, swap-bound outgoing proof, selected output and amount, payment/miner transaction inclusion, minimum payment height, up to 64 block links, and full RandomX computation. The contract binds these checks to the live award and immutable program key. See the [payment predicate](/proofs/payment/) for exact formats.
 
-## What the guest checks
+The guest does not verify input ring signatures, range proofs, balance, or key-image state. The supplied key is not authenticated against an epoch seed; height is bound to the miner transaction rather than an independent clock. Users should check receipt and maturity in their Monero wallets.
 
-| Check | Binding |
-| --- | --- |
-| Recipient and outgoing proof | Supported mainnet address and a proof bound to this swap ID |
-| Selected output | Correct derivation, view tag, amount at least the quote, and RingCT commitment |
-| Transaction inclusion | Payment and miner transaction paths reach the same committed transaction root |
-| Payment height | Miner transaction's encoded height meets the chosen minimum |
-| Block links | At most 64 commitment links connect payment to selected work |
-| RandomX | Full computation on the work blob and supplied key meets the fixed difficulty |
-| Public journal | Exact award fields, derived transaction ID, and selected output key |
+## Replay protection
 
-The contract checks the fixed program identity, journal, timing, and replay markers before paying the stored winner. See the [proof specification](/proofs/payment/) for the exact formats.
+Each deployment gives intents unique swap IDs. The outgoing proof binds to that ID; settlement consumes both the transaction ID and the hash of the **exact recipient bytes plus selected output key**.
 
-## Scope of the work-based model
+A transaction cannot settle another swap in the same deployment, even through a different output. Markers are written only after successful settlement; expiry and reverted settlement consume neither. They do not span deployments or prevent shared work. Exact constructions appear in the [contract reference](/reference/contract/#identifiers).
 
-The guest implements the listed payment-and-work checks rather than the complete Monero consensus rules. It does not check input ring signatures, range proofs, balance, or key-image state. The RandomX key is supplied in the witness and is not checked against an authenticated epoch seed. The security argument for fabricated data rests on the cost of obtaining qualifying work, not on an additional node-acceptance check in the contract.
+## Economic and operational assumptions
 
-The minimum height is bound to the supplied miner transaction; it does not independently establish wall-clock freshness. Ordinary output maturity still applies to honest payments. Users should verify receipt and spendability in their Monero wallets.
+One work result can cover several distinct payments. Difficulty targets are not summed, and aggregate value is not capped against work. Successful settlement returns the winner's bond; the bond penalizes missed settlement rather than an accepted attack. See [economics](/protocol/economics/).
 
-## Work sharing and economic exposure
-
-One qualifying work blob can cover several distinct payment transactions. Thresholds are not added together across those swaps, and there is no contract-wide cap binding aggregate ETH value to work difficulty. A security budget must account for the total value that shared work can cover, not assume independent mining effort for every swap.
-
-Successful settlement returns the winning solver's bond. The bond penalizes failure to settle, but is not an additional cost for an attacker whose proof is accepted. See [economics](/protocol/economics/) and [replay protection](/security/replay-protection/).
-
-## Other assumptions and operational limits
-
-SP1 soundness, the deployed verifier route, the fixed guest identity, and the pinned cryptographic implementations remain necessary. Solvers also depend on honest-but-fallible Ethereum reads, a trusted synchronized Monero daemon, a dedicated wallet, private submission services, a proving service, and durable local state.
-
-The solver and website index support a tip-only Ethereum reorganization model; their confirmation policies are not Ethereum consensus finality. Payment propagation, qualifying work observation, proof production, and Ethereum inclusion must fit the immutable settlement deadline.
-
-The contract has no owner, pause, dispute, reversal, or rescue method. Expiry returns the winning bond to the user when a winner fails to settle in time; it cannot undo a successful settlement. The [source and verification notes](/reference/sources/) describe the documentation checks and distinguish them from an independent audit.
+Security also depends on SP1 soundness, the verifier and cryptographic implementations. Solver operation requires trusted reads, private transaction delivery, available proving services, and durable state. Its supported reorganization model covers a tip replacement. These services must finish before the immutable deadline; a successful settlement has no reversal or administrator recovery path.
 
 ## Sources
 
@@ -58,3 +38,4 @@ The contract has no owner, pause, dispute, reversal, or rescue method. Expiry re
 - [chainjump · crates/protocol/src/lib.rs](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/crates/protocol/src/lib.rs)
 - [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/contracts/src/EthXmrIntentSwap.sol)
 - [chainjump-solver · README.md](https://github.com/chainjump/chainjump-solver/blob/f2aa8013d0a2ca3abda4799dee04d2dc5b80c71e/README.md)
+- [chainjump · crates/protocol/src/monero.rs](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/crates/protocol/src/monero.rs)

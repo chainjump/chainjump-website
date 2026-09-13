@@ -179,7 +179,8 @@
         "chainjump:SPECIFICATION.md",
         "chainjump:crates/protocol/src/lib.rs",
         "chainjump:contracts/src/EthXmrIntentSwap.sol",
-        "chainjump-solver:README.md"
+        "chainjump-solver:README.md",
+        "chainjump:crates/protocol/src/monero.rs"
       ]
     },
     "security/privacy": {
@@ -191,15 +192,6 @@
         "chainjump-solver:src/logging.rs",
         "chainjump-solver:config/example.toml",
         "chainjump-website:src/lib/pending-transactions.ts"
-      ]
-    },
-    "security/replay-protection": {
-      "title": "Replay protection",
-      "sources": [
-        "chainjump:contracts/src/EthXmrIntentSwap.sol",
-        "chainjump:crates/protocol/src/monero.rs",
-        "chainjump:SECURITY.md",
-        "chainjump:SPECIFICATION.md"
       ]
     },
     "proofs/payment": {
@@ -263,16 +255,6 @@
         "chainjump-website:src/lib/receipts.ts"
       ]
     },
-    "reference/units-and-identifiers": {
-      "title": "Units and identifiers",
-      "sources": [
-        "chainjump:docs/WITNESS_FORMAT.md",
-        "chainjump:crates/protocol/src/difficulty.rs",
-        "chainjump:contracts/src/EthXmrIntentSwap.sol",
-        "chainjump-solver:src/config.rs",
-        "chainjump-website:src/lib/amounts.ts"
-      ]
-    },
     "solvers/setup/installation": {
       "title": "Install and run a solver",
       "sources": [
@@ -281,7 +263,8 @@
         "chainjump-solver:rust-toolchain.toml",
         "chainjump-solver:crates/sp1/src/main.rs",
         "chainjump-solver:crates/sp1/src/bin/prover.rs",
-        "chainjump-solver:docs/ASSUMPTIONS.md"
+        "chainjump-solver:docs/ASSUMPTIONS.md",
+        "chainjump-solver:docs/DEPLOYMENT_CHECKLIST.md"
       ]
     },
     "solvers/setup/rpc-requirements": {
@@ -357,7 +340,7 @@
       ]
     },
     "developers/build-and-test": {
-      "title": "Build, test, and proof evidence",
+      "title": "Build and test",
       "sources": [
         "chainjump:docs/VALIDATION.md",
         "chainjump:docs/PROVENANCE.md",
@@ -368,18 +351,6 @@
         "chainjump-solver:docs/VALIDATION.md",
         "chainjump-website:package.json",
         "chainjump-deployment-test:revisions.toml"
-      ]
-    },
-    "developers/deployment-and-upgrades": {
-      "title": "Deployment and release changes",
-      "sources": [
-        "chainjump:docs/DEPLOYMENT.md",
-        "chainjump:contracts/src/EthXmrIntentSwap.sol",
-        "chainjump-solver:docs/DEPLOYMENT_CHECKLIST.md",
-        "chainjump-deployment-test:README.md",
-        "chainjump-deployment-test:docs/RUNBOOK.md",
-        "chainjump-deployment-test:revisions.toml",
-        "chainjump-website:deploy/deploy.sh"
       ]
     },
     "developers/website-and-api": {
@@ -398,16 +369,8 @@
       "sources": [
         "chainjump-website:src/lib/fixtures/v05-mainnet-deployment.json",
         "chainjump:artifacts/MANIFEST.json",
-        "chainjump:contracts/src/EthXmrIntentSwap.sol"
-      ]
-    },
-    "reference/sources": {
-      "title": "Sources and verification",
-      "sources": [
-        "chainjump:SPECIFICATION.md",
-        "chainjump:SECURITY.md",
-        "chainjump:artifacts/MANIFEST.json",
-        "chainjump-deployment-test:revisions.toml"
+        "chainjump:contracts/src/EthXmrIntentSwap.sol",
+        "chainjump:docs/DEPLOYMENT.md"
       ]
     },
     "solvers/important": {

@@ -5,43 +5,35 @@ sidebar:
   order: 3
 ---
 
-The website proposes terms; the contract enforces the exact values you submit. Website defaults and solver admission rules can change independently of the immutable contract.
+The website estimates a quote and prepares the exact terms enforced by the contract. A solver decides whether those terms are worth bidding on.
 
 ## Estimated amount and minimum amount
 
-The application uses KuCoin ETH/USDT and XMR/USDT tickers to estimate the ETH principal's XMR market value. Calculations use integer piconero, with one final floor before the fixed deduction:
+KuCoin ETH/USDT and XMR/USDT prices provide the market conversion. Calculations floor to integer piconero:
 
 ```text
 estimated XMR = floor(market XMR × 0.99) − 0.003 XMR
 minimum XMR   = floor(market XMR × (1 − slippage)) − 0.003 XMR
 ```
 
-The estimate always uses the 1% multiplier reduction. The minimum independently uses your selected slippage, defaulting to 1.5%. The **0.003 XMR deduction is a pricing assumption matching the example solver configuration, not a protocol fee**. A solver can price differently, and no solver is obliged to bid.
+The default slippage is **1.5%**; custom values accept up to two decimal places within **0–50%**. For a market value of **0.1 XMR**, the estimate is **0.096 XMR** and the default minimum **0.0955 XMR**. These are arithmetic examples.
 
-For an illustrative market value of exactly **0.1 XMR**, the estimate is **0.096 XMR** and the default minimum is **0.0955 XMR**. These are arithmetic examples, not current market prices.
-
-Presets are 0.5%, 1%, 1.5%, and 2%. Custom slippage accepts up to two decimal places within 0–50%. A setting below 1.5% produces a warning; a minimum above the estimated bid also produces a warning. The application does not silently widen your choice. Nonpositive net amounts or amounts outside `uint64` piconero block review.
-
-The server refreshes the combined quote every 25 seconds; the browser polls it every 30 seconds while the swap form is active. The cache observation must be at most 120 seconds old and no more than 30 seconds in the future. A last-trade timestamp can be older on a quiet market. The [solver's weighted two-exchange pricing](/solvers/operations/pricing-and-admission/) differs from this single-exchange preview.
+The fixed deduction is a pricing assumption, not a protocol fee. Solvers use their own [pricing](/solvers/operations/pricing-and-admission/). Nonpositive amounts and values above `uint64` piconero cannot be submitted. Quotes must have observations no older than 120 seconds; stale data blocks review.
 
 ## Payment height and difficulty
 
-The browser observes five configured Monero daemons and requires at least three healthy responses. Accepted observations must report synchronized, non-bootstrap mainnet state. The observation is valid for 60 seconds.
+The website requires at least three healthy synchronized mainnet daemons out of five configured nodes. Observations expire after 60 seconds. It rejects a tip spread above three blocks or a highest difficulty more than 10% above the lowest.
 
-The form rejects a healthy-node tip spread above three blocks or a highest difficulty more than 10% above the lowest. Monero's RPC height is the next block height, so the application converts it to the current tip before comparing nodes.
+- **Minimum height:** highest observed mined block height plus one. Monero RPC's reported `height` already denotes that next height.
+- **Difficulty:** highest observed network difficulty multiplied by **1×, 2×, or 4×**.
 
-The intent uses:
-
-- `minPaymentHeight`: highest observed tip height plus one.
-- `randomxDifficulty`: highest observed network difficulty multiplied by the selected **1×, 2×, or 4×** setting.
-
-These become fixed intent values. They do not track later network difficulty. The contract does not consult these daemons. Higher difficulty requires more expected RandomX search work for a fabricated commitment; an honest solver can wait for an existing block that meets that threshold. The multiplier expresses a work target rather than a number of confirmations.
+The submitted values remain fixed. Higher difficulty increases the expected work for fabricated commitments and can require honest solvers to wait longer for qualifying miners' work; see [security](/security/trust-model/).
 
 ## Settlement window
 
-The website offers **2, 6, 12, or 24 hours**, defaulting to 24. The deployed contract accepts any whole-second window from **3,600 through 86,400 seconds**; the website starts at two hours to align with the example solver's minimum.
+Choose **2, 6, 12, or 24 hours**, defaulting to 24. The contract accepts 3,600–86,400 seconds; the example solver requires at least two hours.
 
-The window starts at the **auction end**, not at wallet submission. The absolute deadline is the creation block timestamp plus 61 seconds plus the chosen window. Settlement is forbidden at or after that deadline. Eligibility for expiry depends on Ethereum block time, not a browser countdown.
+The deadline is the creation block timestamp plus **61 seconds plus the window**. Settlement must complete before it.
 
 ## Sources
 

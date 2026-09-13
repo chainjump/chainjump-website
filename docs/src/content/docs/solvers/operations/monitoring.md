@@ -5,44 +5,36 @@ sidebar:
   order: 5
 ---
 
-Monitor progress of committed obligations before optimizing fresh bid volume. An idle auction scanner can be healthy while a stuck payment, proof request, or Ethereum nonce needs immediate attention.
+Prioritize active obligations and their deadlines. An idle scanner does not establish that payments, proofs, or nonces are progressing.
 
 ## Operational signals
 
-| Area | Observe | Why it matters |
-| --- | --- | --- |
-| Swaps | Phase age, nearest deadlines, award/payment/settlement progress | A bounded recovery path must still fit the immutable deadline. |
-| Ethereum | Eligible providers, exact-block attestation, clock skew, receipt age, pending nonces | Stale reads or private inclusion failures can stop admission or block obligations. |
-| Monero | Wallet refresh, trusted daemon sync, payment visibility, frozen inputs, mature output inventory | Balance alone does not prove a fresh payment can be reserved. |
-| Proofs | Request identity/status, ambiguity, paid-attempt count, requester balance, remaining budget | Missing responses can leave paid work unresolved. |
-| Risk | Recovery-only conditions, unacknowledged bond losses, active exposure | Admission may be halted while recovery continues. |
-| Storage | Free bytes, artifact usage, state write errors, log growth | Durability failures can require a process stop. |
+| Watch | Investigate |
+| --- | --- |
+| Swap phase age and deadlines | Stalled award, payment, proof, or settlement |
+| Ethereum providers and nonces | Stale reads, clock skew, private inclusion failures |
+| Monero wallet and daemons | Sync, payment visibility, frozen inputs, mature inventory |
+| Proof requests and funds | Ambiguous requests, attempt limits, requester balance |
+| Admission state | Recovery-only conditions and unacknowledged losses |
+| Storage | Free space, state errors, artifacts, and log growth |
 
-These are operational observations from logs/state; the repository does not promise a separate Prometheus endpoint or hosted dashboard.
+These signals come from logs and state; no separate metrics endpoint is provided.
 
 ## Logging
 
-The example uses `debug` level, JSON encoding, synchronous stderr output, and an append-mode file. Structured events record decisions, phases, amounts, block/transaction identifiers, provider selection, and request progress. Higher log volume has real I/O and disk costs.
+The example writes `debug` JSON to synchronous stderr and a private append-only file. Remote errors can expose sensitive material; diagnostic bodies may reach 32 MiB. Treat logs as private evidence.
 
-Solver-authored fields omit private keys, passwords, authentication headers, proof resource URLs, and configured RPC URLs. Remote error messages and malformed response bodies can nevertheless echo credentials or transaction material. Accepted diagnostic response bodies can be as large as 32 MiB. Treat logs as sensitive incident evidence.
-
-`logging.redact_urls` defaults to `false` in the example. Setting it to `true` removes complete HTTP(S) locators from diagnostics, but cannot remove secrets outside such locators. The log file must be regular and owner-only; symlinks or group/world-accessible files are rejected.
-
-The solver does not rotate or delete logs. Use external rotation with a process restart so its append handle reopens, and monitor the volume's free space.
+`redact_urls = true` removes HTTP(S) locators, but cannot remove other secret text; the example is `false`. Log files must be regular and owner-only. Rotate externally and restart to reopen the file.
 
 ## State and artifacts
 
-The state file is deployment/signer-bound JSON, with a 16 MiB state envelope. Its sibling `<state-file>.artifacts/` directory holds deterministic per-swap witnesses, proof files, partial files, and request recovery copies. Configurations, secrets, the guest ELF, and logs must stay outside that managed directory.
+The state file has a **16 MiB** envelope. Its sibling `.artifacts/` directory is reserved for managed witnesses, proofs, and recovery files; keep configuration, secrets, ELF, and logs elsewhere.
 
-The example's artifact admission threshold is **1,024 MiB**. Reaching it stops new bids, not committed recovery. Terminal cleanup must finish deleting owned files and syncing directory entries before the record leaves scheduling. Unknown files are not garbage-collected as if they were safe to erase.
+The example **1,024 MiB** artifact threshold stops new bids while recovery continues. Terminal cleanup deletes owned files and syncs directories. Unknown files are preserved.
 
-## Routine maintenance
+## Maintenance
 
-Stop the runner before inspecting through another CLI, editing configuration, rotating identities, or changing a release. Keep secure backups of the state, managed artifacts, wallet data, and secrets under the same single-owner discipline. A backup must not become a second active solver.
-
-Drain outstanding obligations before moving to another contract or guest release. Review private providers' revert-inclusion and confidentiality behavior, prover whitelist availability, time synchronization, output inventory, and fee/proof caps when conditions change. A historical successful proof or low fee is not a promise of current availability or cost.
-
-On a loss, preserve the evidence, determine the cause, and use the explicit loss acknowledgement only after investigation. See [recovery](/solvers/operations/recovery/).
+Stop the runner before manual inspection or configuration changes. Protect backups and keep one active owner. Follow [upgrade requirements](/solvers/setup/installation/#upgrades) when changing releases. Preserve evidence and investigate losses before using [recovery commands](/solvers/operations/recovery/).
 
 ## Sources
 

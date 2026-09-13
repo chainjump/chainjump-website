@@ -5,34 +5,23 @@ sidebar:
   order: 1
 ---
 
-Chainjump lets an Ethereum user offer ETH for a Monero payment. Solvers compete by offering more XMR, lock a bond, and submit a proof to collect the ETH. The application currently targets the [v0.5 Ethereum mainnet deployment](/reference/deployment/).
+Swap native ETH for XMR through [Chainjump](https://chainjump.org). For direct contract interaction, see [Swap on-chain](/guides/swap-onchain/).
 
-For the contract method and its parameters, see [Swap on-chain](/guides/swap-onchain/).
+## Create the intent
 
-Chainjump's security uses Monero's RandomX proof of work: honest solvers reuse work already performed by miners, while a fabricated payment commitment must meet the configured work target. See the [security model](/security/trust-model/) for the expected-work comparison and its assumptions.
+1. Connect your Ethereum wallet on **mainnet**. Keep enough ETH for the swap and gas.
+2. Enter the ETH amount and a **95-character Monero mainnet standard address or subaddress** from your wallet. Integrated addresses are unsupported.
+3. Review the minimum XMR, settlement window, and difficulty. Defaults are **1.5% slippage, 24 hours, and 1× difficulty**; see [quotes and settings](/guides/quotes-and-settings/).
+4. Review the refreshed terms, recipient, contract, and ETH value. Confirm the transaction in your wallet.
+5. Wait for confirmation, then follow the swap in **History**. Save its transaction hash or swap ID.
 
-## Before starting
-
-Use an Ethereum wallet with enough mainnet ETH for the principal and transaction fees, and a Monero wallet you control. Supply a **95-character Monero mainnet standard address or subaddress**. Integrated addresses, testnet addresses, and stagenet addresses are unsupported. A fresh receiving subaddress can reduce address reuse; it does not hide the address published in the intent.
-
-The recipient is public on Ethereum. Double-check it in your Monero wallet. An intent cannot be edited or cancelled early after creation, and the contract cannot correct a mistyped recipient.
-
-## Enter and review the terms
-
-1. Open [Chainjump](https://chainjump.org), connect the intended Ethereum account, and select Ethereum mainnet.
-2. Enter the ETH principal and Monero recipient. Keep ETH available for gas. **Max** leaves a buffer based on twice the estimated creation gas cost; actual wallet fees can differ.
-3. Review the estimated XMR and your minimum acceptable amount. The preview is an estimate; the contract enforces the submitted minimum through bidding. See [quotes and settings](/guides/quotes-and-settings/).
-4. Choose a settlement window and difficulty multiplier. The current form defaults to **24 hours**, **1× difficulty**, and **1.5% slippage**. Longer windows leave solvers more time; a higher difficulty raises the work threshold and may reduce solver participation.
-5. Open the review. The application refreshes relevant observations and prepares the exact intent terms, including the recipient, minimum amount, height, difficulty, and ETH value. Read the displayed acknowledgement before proceeding.
-6. Confirm the creation transaction in your wallet. Check the account, mainnet network, destination contract, and ETH value. The website simulates creation before requesting submission, but a simulation does not guarantee inclusion or success.
+Your recipient is public on Ethereum. The intent cannot be edited or cancelled early, so verify the address before submitting.
 
 ## After submission
 
-A transaction hash is not a confirmed intent. Wait for the matching `IntentCreated` event and retain the hash or swap ID. If the wallet rejects the request, no transaction was submitted by that request. If submission or confirmation is uncertain, use the existing transaction's **Check again** flow before creating another intent.
+Solvers have **61 seconds from the creation block** to bid. The highest bidder then pays XMR and submits a proof before the settlement deadline; no further acceptance is needed from you.
 
-Once creation is included, the contract's **61-second auction** runs from that block's timestamp. A qualifying first bid meets your minimum; later bids must offer strictly more XMR. There is no separate user acceptance transaction and no auction extension. The last highest bidder at the close becomes the winner.
-
-The winner then pays XMR and proves the required statement before the deadline. Check your Monero wallet independently for receipt and spendability. If no solver bids, or the winner misses the settlement deadline, follow [tracking and refunds](/guides/tracking-and-refunds/).
+Check the payment in your Monero wallet. If there is no bid or the winner misses the deadline, follow [tracking and refunds](/guides/tracking-and-refunds/). If confirmation is uncertain, use **Check again** on the existing transaction before creating another intent.
 
 ## Sources
 

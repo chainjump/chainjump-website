@@ -5,7 +5,18 @@ sidebar:
   order: 2
 ---
 
-`EthXmrIntentSwap` is the immutable native-ETH escrow contract. All amounts use integer base units; see [units and identifiers](/reference/units-and-identifiers/). This reference describes the pinned v0.5 implementation.
+`EthXmrIntentSwap` is the immutable native-ETH escrow contract. This reference describes v0.5.
+
+## Units
+
+| Value | Representation |
+| --- | --- |
+| ETH principal/bond | `uint256` wei; 1 ETH = `10^18` wei |
+| XMR minimum/bid | `uint64` piconero; 1 XMR = `10^12` piconero; maximum `18,446,744.073709551615` XMR |
+| Difficulty | Positive `uint128` integer |
+| Minimum height | Positive `uint64` block height |
+| Timestamps/window | Unix seconds / whole seconds; window is `uint32` |
+| Bond rate | Basis points; 10,000 = 100% |
 
 ## Constructor
 
@@ -20,7 +31,7 @@ constructor(
 )
 ```
 
-The verifier must have code; the program key must be nonzero. Bond basis points, auction seconds, and minimum window must be positive; minimum window must not exceed maximum. There is no constructor cap of 10,000 on `bondBps`. The [current deployment](/reference/deployment/) uses 500.
+The verifier must have code; the program key and bond/auction/window values must be nonzero, with minimum window no greater than maximum. The constructor does not cap bond basis points at 10,000.
 
 ## State-changing methods
 
@@ -52,7 +63,7 @@ function expire(bytes32 swapId) external;
 | `settle` | Zero | Any caller within the settlement interval with valid proof; pays stored winner. |
 | `expire` | Zero | Any caller after the applicable expiry boundary; pays stored user. |
 
-All four actions are nonreentrant. Checked Solidity arithmetic applies; out-of-range values and overflow are not rounded or wrapped into valid terms. Bids do not extend the auction. Settlement/expiry recipients are not selectable by the caller.
+All actions are nonreentrant and use checked arithmetic. Bids do not extend the auction.
 
 ## Live state
 
@@ -70,7 +81,18 @@ All four actions are nonreentrant. Checked Solidity arithmetic applies; out-of-r
 | `auctionEndTimestamp` | `uint256` | First timestamp at which bidding is closed |
 | `deadlineTimestamp` | `uint256` | First timestamp at which winning-bid settlement is too late |
 
-Terminal swaps are deleted. `getSwap` alone cannot distinguish unknown, settled, and expired IDs. Reconstruct those outcomes from [events](/reference/events-and-errors/).
+Terminal rows are deleted; use [events](/reference/events-and-errors/) to distinguish settlement from expiry.
+
+## Identifiers
+
+```solidity
+swapId = keccak256(abi.encode(block.chainid, address(this), ++intentCounter));
+nullifier = keccak256(abi.encode(recipientAddress, outputKey));
+```
+
+`usedTxid` consumes a payment transaction across all recipients in one deployment. `usedOutputKey` consumes the **recipient/output hash**, not the raw output key. Both use successful settlement only; reverted settlement and expiry consume neither. Standard ABI encoding is required, not `abi.encodePacked`.
+
+Monero txids/output keys are raw 32-byte values, displayed as hex. An Ethereum transaction hash and a swap ID identify different objects. Replay markers do not span deployments.
 
 ## Other read methods
 
@@ -89,7 +111,7 @@ Terminal swaps are deleted. `getSwap` alone cannot distinguish unknown, settled,
 | `usedTxid(bytes32)` | `bool` | Whether that transaction ID has settled |
 | `usedOutputKey(bytes32)` | `bool` | Whether that **recipient/output nullifier hash** has settled |
 
-There is no owner, fee collector, upgrade, pause, cancellation, withdrawal, or rescue interface. Failed displaced-bidder refunds remain trapped. Failed terminal transfers revert the entire action; see the [lifecycle](/protocol/lifecycle/).
+There is no owner, upgrade, pause, cancellation, withdrawal, or rescue interface. See the [lifecycle](/protocol/lifecycle/) for transfer failures and exact timing.
 
 ## Sources
 

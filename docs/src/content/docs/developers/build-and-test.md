@@ -1,15 +1,25 @@
 ---
-title: "Build, test, and proof evidence"
-description: "Repository layout, pinned toolchains, useful validation commands, and the limits of retained release evidence."
+title: "Build and test"
+description: "Toolchains and commands for building and validating the protocol, solver, website, and docs."
 sidebar:
   order: 1
 ---
 
-The protocol, RandomX implementation, solver, website, and deployment harness have separate repositories under the Chainjump organization. Keep adjacent protocol/solver checkouts at compatible revisions; see [source snapshots](/reference/sources/).
+Keep the protocol, solver, and RandomX repositories in adjacent directories at compatible reviewed revisions. The source links below pin the versions documented here.
 
-## Protocol validation
+## Toolchains
 
-The protocol workspace pins Rust **1.97.1** and SP1 **6.3.1**. From `chainjump`:
+| Component | Version |
+| --- | --- |
+| Rust | 1.97.1 |
+| SP1 | 6.3.1 |
+| Solidity | 0.8.35, via-IR, Prague, 10,000 optimizer runs |
+| Recorded Foundry release | 1.7.1 |
+| Website Node.js | 22.13+ |
+
+## Protocol and solver checks
+
+From each Rust repository:
 
 ```sh
 cargo fmt --all -- --check
@@ -17,20 +27,16 @@ cargo test --workspace --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
 ```
 
-The Solidity sources are under `contracts/`, with `foundry.toml` in the repository root. The release uses Solidity **0.8.35**, via-IR, Prague, and optimizer runs **10,000**. Its recorded Foundry version is **1.7.1**.
-
-Run these from the protocol repository root:
+Use `--workspace` to include the solver's SP1 adapter. From the protocol repository root, also run:
 
 ```sh
 forge test
 forge lint
 ```
 
-Tests cover witness framing and mutations, output authentication, tree shape, block links, target arithmetic, ABI identity, contract transitions, payout/refund behavior, and replay protection. Read the pinned validation notes for which suites use real RandomX, deterministic structural callbacks, local verifier checks, or a mainnet fork.
-
 ## Rebuild the parent guest
 
-Place the pinned `chainjump` and `randomx-sp1` checkouts beside one another. From the protocol repository, with the pinned SP1 toolchain and Docker installed:
+With Docker and the pinned SP1 toolchain installed, run from `chainjump`:
 
 ```sh
 rebuild_dir="$(mktemp -d)"
@@ -41,41 +47,26 @@ sha256sum "$rebuild_dir/chainjump-program"
 cargo prove vkey --elf "$rebuild_dir/chainjump-program"
 ```
 
-Compare the resulting ELF and key to the [public-values reference](/proofs/public-values/) and artifact manifest. The manifest records two byte-identical Docker builds. A different parent ELF must not inherit the old verification key merely because it imports the same RandomX dependency.
+Compare the ELF and key with the [release identities](/proofs/public-values/#release-identity). The manifest records two identical Docker builds. Historical proof costs and test results belong to their recorded revisions; consult the validation and provenance sources below.
 
-Native execution of the full RandomX guest is resource intensive. The release witness observed **6,467,340,508 cycles** and **7,818,182,372 PGU**. These are measurements of that witness and release, not upper bounds for arbitrary accepted inputs.
+## Website checks
 
-## Solver and website checks
-
-From `chainjump-solver`, `cargo test --locked` covers default workspace members, which are the core crate only. Include the adapter explicitly through workspace validation:
-
-```sh
-cargo fmt --all -- --check
-cargo test --workspace --locked
-cargo clippy --workspace --all-targets --locked -- -D warnings
-```
-
-From `chainjump-website`, Node.js 22.13+ is required. Install locked dependencies, build both sites, and run relevant checks:
+From `chainjump-website`, with Playwright Chromium installed:
 
 ```sh
 npm ci
 npm run validate
 npx tsc --project docs/tsconfig.json --noEmit
-npm run docs:verify-sources
 npm run test:e2e
 ```
 
-Install Playwright's Chromium separately when needed. Source verification requires the pinned sibling repositories; ordinary static build validation does not require private source access.
+## Documentation validation
 
-## Retained proof evidence
+```sh
+npm run docs:verify-sources
+```
 
-The v0.5 manifest records one current-program request fulfilled on **2026-09-06**, with local SP1 verification, two-provider mainnet gateway calls, and production settlement fork tests. Its retained SDK proof is 2,046 bytes, converted EVM proof 356 bytes, and public journal 352 bytes. These are artifact observations, not generic size rules enforced for every downloaded SDK body.
-
-The recorded requester balance decrease was **0.416666007818182372 PROVE**. Network settlement was still marked unsettled at evidence capture, so this is historical observed balance evidence, not a finalized fee schedule or current quote.
-
-Archived v0.4 and earlier proofs use different guest identities and do not verify the current program. The deployment harness also pins an older solver revision than the latest solver documented here; do not present its historical results as tests of every subsequent solver change.
-
-These documentation checks verify source-backed statements, arithmetic, labels, rendering, and navigation. They do not rerun a paid proving job or substitute for an independent security audit.
+This checks pinned file hashes, citations, contract/configuration coverage, identities, and arithmetic/ABI examples. It requires the sibling source repositories. Static and browser checks cover links, redirects, labels, and rendering. The repository README documents source-review and publication procedures; these checks do not constitute an independent protocol audit.
 
 ## Sources
 

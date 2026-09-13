@@ -1,12 +1,14 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import inlineScriptCsp from "./integrations/inline-script-csp.mjs";
+import redirects from "./redirects.mjs";
 
 export default defineConfig({
   site: "https://docs.chainjump.org",
   outDir: "../build",
   publicDir: "../public",
   trailingSlash: "always",
+  redirects,
   markdown: { syntaxHighlight: false },
   security: {
     // Astro hashes the framework's inline scripts/styles in each built page.

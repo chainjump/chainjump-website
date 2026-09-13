@@ -5,37 +5,30 @@ sidebar:
   order: 1
 ---
 
-Chainjump v0.5 is a bonded **ETH-to-XMR intent protocol**. A user escrows native ETH, solvers bid in XMR, and the winning solver can collect the principal and its bond by proving the fixed payment-and-work predicate. This deployment does not implement XMR-to-ETH swaps, wrapped assets, a liquidity pool, or a protocol token.
+Chainjump is a bonded **ETH-to-XMR intent protocol**. Users escrow ETH, solvers compete on the XMR payment, and a proof releases the escrow to the winner.
 
 ## Components and responsibilities
 
-| Component | Responsibility | Boundary |
-| --- | --- | --- |
-| Ethereum contract | Escrow, ascending bids, timestamps, proof binding, replay markers, ETH payouts. | Recipient creation checks cover length; the guest validates the address. |
-| SP1 guest | Decode the witness, verify the selected recipient output, transaction inclusion, bounded links, and full RandomX computation. | Implements the fixed payment-and-work statement described below. |
-| SP1 verifier gateway | Verify a proof for the fixed program key and journal. | Cryptographic and verifier implementation assumptions remain. |
-| Solver | Price intents, reserve XMR, bid, pay, build witnesses, obtain proofs, and settle. | Its admission and recovery policies are implementation choices. |
-| Website and read API | Build transactions and present observations/history. | Wallets sign; the site cannot change contract rules. |
-| Monero daemons and wallet RPC | Supply chain observations and construct/relay wallet payments. | Off-chain operational trust, not an on-chain oracle. |
-| SP1 proving network | Produce a proof from the submitted private witness. | Availability, cost, and witness confidentiality are external dependencies. |
+| Component | Role |
+| --- | --- |
+| Ethereum contract | Holds ETH, runs the auction, verifies settlement, and handles expiry. |
+| Solver | Prices intents, bonds bids, pays XMR, obtains proofs, and settles. |
+| Monero daemon and wallet RPC | Supply block data and construct/relay payments. |
+| SP1 guest and verifier | Verify the payment and RandomX computation against the intent's exact terms. |
+| Proving service | Generates the proof from the solver's witness. |
+| Website and read API | Prepare wallet transactions and display quotes and history. |
 
-## The statement Ethereum accepts
+## Settlement proof
 
-The verified journal binds seven values: swap ID, exact recipient address bytes, winning XMR amount, minimum payment height, RandomX difficulty, transaction ID, and selected output key. The contract reconstructs the first five from the live award. The guest derives the transaction ID and output key.
+The proof binds the swap ID, recipient, winning amount, minimum payment height, difficulty, transaction ID, and selected output key. It verifies the payment output, transaction inclusion, links to the work block, and RandomX target.
 
-The proof establishes that a qualifying selected output appears in a payment transaction, that this transaction and a height-bearing miner transaction share a committed transaction root, and that a work block commits through at most 64 links to that payment block. Full RandomX on the chosen work block and private key must meet the intent's threshold.
+Honest solvers reuse miners' work and perform no new mining. Fabricating commitments requires the configured [Monero-equivalent proof of work](/security/trust-model/).
 
-**Honest solvers reuse the work of Monero miners and do no new mining.** A fabricated commitment must meet the same configured RandomX target. The [security model](/security/trust-model/) explains the expected Monero-equivalent work and the assumptions behind that comparison.
+## Deployment
 
-## Version and deployment identity
+The [mainnet deployment](/reference/deployment/) has a **61-second auction** and **5% bond**. Its contract, verifier, program key, and parameters are immutable; a changed release requires a new deployment.
 
-A deployment is identified by its chain ID, contract address, runtime code including constructor immutables, verifier gateway, and program verification key. The current deployment is mainnet, with a 61-second auction and a 5% bond. See the [deployment reference](/reference/deployment/) for exact identifiers.
-
-The contract has no owner, pause, upgrade, rescue, or parameter-change method. Replacing the guest or parameters requires a new deployment; it does not alter existing intents. Off-chain releases must retain the identity of the deployment and guest that outstanding obligations use.
-
-## Read in order
-
-Follow the [lifecycle](/protocol/lifecycle/), [economics](/protocol/economics/), and [security model](/security/trust-model/) for the design. Implementers should then read the [contract interface](/reference/contract/), [public values](/proofs/public-values/), and [private witness](/proofs/witness/) specifications.
+Continue with the [swap lifecycle](/protocol/lifecycle/) or the [proof specification](/proofs/payment/).
 
 ## Sources
 

@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-Events reconstruct historical intent state after the live row is deleted. Process logs in canonical block, transaction, and log order, and bind the index to a chain ID and deployment address.
+Index events by chain ID and deployment, in canonical block, transaction, and log order. Successful receipts and matching events establish completed actions; `getSwap` alone cannot distinguish terminal outcomes.
 
 ## Events
 
@@ -56,13 +56,7 @@ Every terminal transfer is exact-or-revert. A log from a reverted execution is n
 | `ProofVerificationFailed()` | Proof selector/length check or verifier call failed. |
 | `EthTransferFailed(address recipient, uint256 amount)` | Final payout failed; the whole settlement or expiry reverted. |
 
-These are all 21 declared custom errors. They do not exhaust every possible EVM failure: ABI decoding errors, checked-arithmetic panics, out-of-gas execution, or infrastructure errors can also prevent success.
-
-## Integration rules
-
-A transaction acknowledgement is not a receipt; a receipt must have successful status and the expected event for the exact action. A nonce change by itself does not prove success. Do not infer terminal outcome solely from `getSwap` reverting.
-
-Indexers need an explicit reorganization policy. The current website index allows a tip replacement and fails closed on unsupported deeper changes. The solver additionally binds coherent reads to an exact canonical block hash. See [website and API](/developers/website-and-api/) and [RPC requirements](/solvers/setup/rpc-requirements/).
+These are all 21 custom errors. ABI decoding, arithmetic panics, out-of-gas execution, and infrastructure failures can also prevent success. Indexers must handle [reorganizations](/developers/website-and-api/#reads-and-indexing).
 
 ## Sources
 

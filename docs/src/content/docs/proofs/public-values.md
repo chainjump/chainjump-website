@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-A successful guest commits exactly **352 bytes** using standard Solidity ABI encoding of this ordered tuple:
+The guest commits exactly **352 bytes** using standard `abi.encode` of:
 
 ```text
 (bytes32 swap_id,
@@ -17,7 +17,7 @@ A successful guest commits exactly **352 bytes** using standard Solidity ABI enc
  bytes32 output_key)
 ```
 
-This is `abi.encode`, not packed encoding. Public ABI integers are big-endian 32-byte words, unlike the little-endian private witness fields.
+Amounts are piconero. Integers occupy big-endian padded words; recipient bytes preserve the exact address text. This is not packed encoding.
 
 ## Byte layout
 
@@ -34,29 +34,28 @@ This is `abi.encode`, not packed encoding. Public ABI integers are big-endian 32
 | 256 | 95 | Exact recipient ASCII bytes |
 | 351 | 1 | Zero padding |
 
-There is no leading outer length or trailing extension. The guest derives the last two tuple fields from the selected payment output. The contract reconstructs the first five from the live swap and appends the caller's `txid` and `outputKey` arguments.
+No outer length or trailing extension is allowed. The contract reconstructs the first five fields from the live swap; the proof binds the supplied `txid` and `outputKey` to guest-derived values.
 
 ## Contract verification
 
-Settlement requires the proof byte string to be at least four bytes long and start with **`0x4388a21c`**, the fixed SP1 v6.1.0 Groth16 route selector. It then invokes the immutable gateway:
+The EVM proof must start with **`0x4388a21c`**, the SP1 v6.1.0 Groth16 route, and pass:
 
 ```solidity
 verifyProof(PROGRAM_VKEY, publicValues, proof)
 ```
 
-Gateway rejection is exposed by the swap contract as `ProofVerificationFailed`. A proof for a different program key, amount, recipient, swap, transaction, or output cannot be substituted for the reconstructed statement.
-
-The four-byte precheck does not by itself validate a proof. Likewise, a downloaded SDK proof bundle is not automatically the EVM `proof` argument. Use the SP1 adapter's validated EVM conversion and verify the exact journal before submission.
+Rejection becomes `ProofVerificationFailed`. Use the adapter's validated EVM conversion; an SDK bundle is not itself the `proof` argument.
 
 ## Release identity
 
-The current parent ELF is 421,160 bytes with SHA-256 `69bf56208584b9c9ae04468c51211c8adc3aae309060c256b0cae498324c67b6`. Its EVM program key is `0x001b23c8e36754d79a501db878ef6c9e79ed97901e108b243d3564550a0bee1d`.
+| Identity | Value |
+| --- | --- |
+| Parent ELF size | 421,160 bytes |
+| ELF SHA-256 | `69bf56208584b9c9ae04468c51211c8adc3aae309060c256b0cae498324c67b6` |
+| EVM program key | `0x001b23c8e36754d79a501db878ef6c9e79ed97901e108b243d3564550a0bee1d` |
+| Succinct network VK hash | `0x0d91e47159d535e64a03b70f0ef6c9e74f6cbc8078422c907a6ac8aa0a0bee1d` |
 
-The Succinct network's native verification-key hash uses a different representation: `0x0d91e47159d535e64a03b70f0ef6c9e74f6cbc8078422c907a6ac8aa0a0bee1d`.
-
-The SP1 SDK/guest version **6.3.1** and the verifier circuit route **6.1.0** identify different layers and are intentionally both present in this release. Derive the key from the complete Chainjump guest ELF; neither the ELF SHA-256 nor the standalone RandomX guest key is the settlement program key.
-
-See [deployment](/reference/deployment/) for the immutable gateway and [build and test](/developers/build-and-test/) for recorded proof evidence and reproduction.
+These hashes identify different objects/representations. The SDK/guest version is **6.3.1**; the verifier route is **6.1.0**. Derive the program key from the complete parent ELF. See [deployment](/reference/deployment/) and [build instructions](/developers/build-and-test/).
 
 ## Sources
 

@@ -5,32 +5,24 @@ sidebar:
   order: 2
 ---
 
-The witness contains a miner transaction, two transaction-tree paths, and between one and 65 block hashing blobs. The first blob is the payment block; the last is the work block. They may be the same blob.
+The witness supplies a miner transaction, two transaction-tree paths, and **1–65 block hashing blobs**. The first blob is the payment block; the last is the work block. They may be the same.
 
 ## Height from the miner transaction
 
-The miner transaction must use the supported version-2 format with tagged-key outputs, one `txin_gen` input, and null RingCT. The guest extracts its encoded height and requires:
-
-```text
-payment_height >= min_payment_height
-```
-
-The verifier derives this miner transaction's hash and authenticates it at transaction-tree leaf zero. The height is therefore bound to the same committed root as the payment. Parsing the miner transaction does not implement every coinbase consensus rule.
+Require a version-2 miner transaction with tagged-key outputs, one `txin_gen` input, and null RingCT. Its encoded height must satisfy `payment_height >= min_payment_height`. Its hash occupies leaf zero in the payment block's transaction tree.
 
 ## Two exact transaction-tree paths
 
-Monero's `tree_hash` structure is not Bitcoin's duplicate-last-leaf tree. Use the canonical implementation to derive sibling order and path length from the authenticated transaction count and leaf index.
+Use Monero's canonical `tree_hash` shape and sibling order:
 
-The guest independently verifies:
+- Miner transaction index **0**.
+- Payment transaction index **greater than 0 and less than the transaction count**.
 
-1. Miner transaction at index **0**.
-2. Payment transaction at an index **greater than 0 and less than the transaction count**.
-
-Both roots must equal the root in the payment block's hashing blob. Every path must contain exactly the required siblings; extra or missing entries fail. Merely supplying two paths of plausible length is insufficient.
+Both paths must reach the hashing blob's transaction root and contain exactly the siblings required by their count/index. Monero does not use Bitcoin's duplicate-last-leaf tree.
 
 ## Hashing blob layout
 
-Every blob must be canonical and have major version **16**:
+Every blob requires major version **16**, canonical varints, and no trailing bytes:
 
 ```text
 varint(major_version)
@@ -42,23 +34,19 @@ transaction_root[32]
 varint(transaction_count)
 ```
 
-These are hashing blobs, not full serialized block bodies. The parser rejects trailing bytes and noncanonical inner varints.
-
-The link identifier for a blob is:
+These are hashing blobs, not serialized full blocks. Compute each link ID as:
 
 ```text
 link_id(blob) = Keccak256(varint(byte_length(blob)) || blob)
 ```
 
-The next blob's previous-block field must equal that identifier. Hashing only the blob, or prefixing a fixed-width length, would produce the wrong link ID.
+The next blob's previous-block field must equal that ID.
 
 ## Links and work
 
-`MAX_BLOCK_LINKS = 64` permits one to 65 blobs inclusive. The guest checks every adjacency, but computes RandomX **only for the final blob**. Intermediate timestamps, heights, complete transactions, and individual proof-of-work results are not independently verified.
+`MAX_BLOCK_LINKS = 64` bounds the path. Every adjacency is checked; RandomX is computed **only on the final blob**. Intermediate heights, timestamps, full transactions, and separate work results are not verified. Link count measures commitment distance, not cumulative work or confirmations.
 
-The link count is therefore a commitment distance, not a count of separately verified confirmations or cumulative work. The solver follows its trusted daemon's blocks and looks for a qualifying descendant within this bound. Honest solvers reuse the work miners have already done; they do not mine replacement blocks.
-
-See [RandomX verification](/proofs/randomx/) for the final target test and [witness encoding](/proofs/witness/) for the outer framing.
+See [RandomX](/proofs/randomx/) for the target and [witness encoding](/proofs/witness/) for framing.
 
 ## Sources
 

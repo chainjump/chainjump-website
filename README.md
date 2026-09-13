@@ -214,7 +214,7 @@ The development server defaults to port 4321; the production preview is at
 production preview to exercise search. `npm run test:e2e` covers both the app and
 docs, including docs search and mobile navigation under the production CSP.
 
-The 34 documentation pages cover user guides, protocol design and security, the
+The 30 documentation pages cover user guides, protocol design and security, the
 proof specification, solver setup and operations, development, and reference
 material. For example, `guides/create-swap.md` becomes `/guides/create-swap/`.
 `guides/swap-onchain.md` follows Create a swap and explains `createIntent`, its
@@ -274,6 +274,55 @@ runs locally and requires same-origin fetches and WebAssembly; no hosted search
 service or external font requests are needed. The deploy script copies the
 entire docs build, including `_astro/`, `pagefind/`, the sitemap, and `404.html`.
 Missing docs URLs return the branded 404 page with a 404 status.
+
+Retired pages are mapped in `docs/redirects.mjs` and
+`deploy/nginx/docs-redirects.conf`. Nginx returns permanent redirects, including
+for URLs without trailing slashes; Astro generates no-script redirect documents
+for static previews. Validation checks both mappings, destination anchors, and
+exclusion from navigation/search. The introduction and human-authored content
+are preserved independently of editorial changes to generated articles.
+
+#### Documentation source review
+
+The source snapshot pins these reviewed revisions; some repositories require
+authorized GitHub access:
+
+| Repository | Revision |
+| --- | --- |
+| chainjump | `f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f` |
+| chainjump-solver | `f2aa8013d0a2ca3abda4799dee04d2dc5b80c71e` |
+| randomx-sp1 | `957851b4b16a961c350cb45dab11f5409bcda407` |
+| chainjump-deployment-test | `2787e04b9768c410c24fc5c7f6d0601c8c961af4` |
+| chainjump-website | `8131bff219560a0c937d2de388f23b12aaa8c244` |
+
+Keep contract rules, deployed parameters, website defaults, and example solver
+policies distinct. Update prose, citations, and source hashes together after
+reviewing behavior; changing a pin merely to pass verification is insufficient.
+Documentation validation does not rerun paid proof jobs or establish an audit.
+The deployment observation is dated and used one provider.
+
+#### Protocol release references
+
+Follow the protocol's pinned [deployment guide](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/DEPLOYMENT.md)
+and the harness [runbook](https://github.com/chainjump/chainjump-deployment-test/blob/2787e04b9768c410c24fc5c7f6d0601c8c961af4/docs/RUNBOOK.md).
+Bind source, compiler settings, parent ELF/key, verifier route, and constructor
+arguments before deployment. Record the deployed runtime hash including
+immutables, transaction, canonical block/hash, chain ID, and getter values.
+Changed code or parameters require a new address; active obligations retain
+their original deployment and guest. Solver rollout requirements are documented
+in the installation guide.
+
+The harness exercises one isolated and four parallel settlements, no-bid expiry,
+and winning-bid expiry. Its `0.0001 ETH` principal, absolute difficulty `1`, and
+zero pricing deduction are test settings, not production defaults. It pins the
+older solver `47bbe39de6149da960833b97c7a0b69d75e4fea9`; retain that revision when
+describing its results. Keep runtime secrets and recovery material out of reports.
+
+Release proof measurements and fees remain in the pinned
+[validation](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/VALIDATION.md)
+and [provenance](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/PROVENANCE.md)
+records. Older guest proofs do not verify a newer program, and historical costs
+or test results do not describe current service availability or fees.
 
 ## Production deployment
 

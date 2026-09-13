@@ -5,31 +5,29 @@ sidebar:
   order: 4
 ---
 
-Restart with the **same deployment, identities, configuration domain, and durable state**. The solver is designed to resume obligations from recorded signed transactions and payment/proof metadata. Do not clear state, run a second owner, or create replacement payments to bypass ambiguity.
+Restart with the **same deployment, identities, guest, and durable state**. Restore infrastructure and inspect the recorded phase before intervening. Do not clear state or run another owner.
 
-## Phases and operating modes
+## Operating modes
 
-The durable workflow passes through payment preparation, bid broadcast and confirmation, award, payment relay and confirmation, witness construction, proof submission/request/readiness, settlement broadcast, and terminal outcomes. Some interrupted phases need reconciliation before advancing.
-
-Normal mode admits new work. Recovery-only conditions pause fresh bidding while committed work continues; recoverable conditions can clear as progress is established. A recorded bond loss separately halts fresh bidding until every investigated loss is explicitly acknowledged. Invalid state, nonce invariants, exhausted durability failures, or worker panics can stop the process.
-
-Restore infrastructure first, preserve logs and artifacts, and identify the exact phase and transaction/request identities before intervening.
+| Condition | Response |
+| --- | --- |
+| Recovery-only mode | Fresh bids pause; committed work continues and may clear the condition. |
+| Recorded bond loss | Investigate and acknowledge every loss before resuming bids. |
+| Invalid state, nonce invariant, durability failure, or worker panic | Repair the cause before restarting. |
 
 ## Ethereum ambiguity
 
-The solver persists exact signed bytes before sending them. A network error after a write can still mean the transaction was accepted. Recovery checks canonical receipts through the read providers and can rebroadcast identical bytes through the approved private paths.
-
-`nonce too low`, a null receipt, or an acknowledgement is not independently enough to declare success or replace a transaction. There is no same-nonce fee bump or cancellation. Private providers must include otherwise valid reverting transactions so a canonical receipt can resolve the nonce.
+Check canonical receipts and rebroadcast the exact persisted signed bytes through approved private paths. A null receipt, `nonce too low`, or acknowledgement alone does not resolve the transaction. There is no same-nonce fee bump or cancellation; providers must include valid reverting transactions.
 
 ## Terminal Monero payments
 
-A settled or expired Ethereum swap can still have a Monero payment whose relay outcome is uncertain. Absence from currently queried nodes does not prove a signed transaction cannot later be rebroadcast by another peer. Keep the reservation and use the normal inspection/recovery path first.
+Ethereum completion does not resolve a possibly relayed Monero payment. Keep its reservation and use normal recovery first.
 
-Exceptional abandonment requires the runner stopped, the exact stored payment txid, current absence checks, unspent input checks, and an explicit delayed-rebroadcast risk acknowledgement. The implementation persists the wallet-thaw operation before releasing the state reservation. This is an operator decision accepting a residual risk, not proof the payment was never sent.
+Exceptional abandonment requires a stopped runner, the exact stored txid, current absence and unspent-input checks, and explicit acceptance of delayed-rebroadcast risk. The solver persists thawing before releasing the reservation.
 
 ## Command reference
 
-All commands take `--config path/to/solver.toml` before the subcommand. Stop `run` before manual commands, including diagnostics. `SWAP_ID`, `PAYMENT_TXID`, and `REQUEST_ID` below are placeholders for the exact recorded identifiers.
+Pass `--config path/to/solver.toml` before each subcommand. Stop `run` before manual commands, including diagnostics. Replace the uppercase identifiers with recorded values.
 
 | `chainjump-solver` command | Effect |
 | --- | --- |
@@ -59,9 +57,7 @@ Do not use `run --deployment-test-hold-after-bid` in production operation. It is
 
 ## Durable storage failures
 
-State replacement uses file and directory `fsync`, including parent creation and rename recovery. Exhausting three post-rename directory-sync retries poisons further state access and stops the process, preserving the newer in-memory snapshot so stale state cannot overwrite it.
-
-Repair the filesystem or service conditions before restarting. Unknown artifact files are not automatically deleted. Never restore an old backup over newer active state without reconciling transactions and payments that may already have escaped.
+State replacement uses file and directory `fsync`. Three exhausted post-rename directory-sync retries poison further access and stop the process. Repair storage first; preserve newer state and unknown artifacts. Reconcile external transactions before restoring any older backup.
 
 ## Sources
 

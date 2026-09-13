@@ -5,36 +5,32 @@ sidebar:
   order: 3
 ---
 
-The principal is the user's native ETH offer. Solvers compete on the XMR delivered, and the best bidder escrows an additional ETH bond. There is no explicit protocol fee in the contract; gas, Monero transaction fees, and proving costs are separate expenses.
+Users offer native ETH; solvers compete on XMR delivered. The contract charges no protocol fee. Ethereum gas, Monero fees, and proving costs are separate expenses.
 
 ## ETH accounting
 
-For principal `P`, the deployed bond is `B = floor(P × 500 / 10,000)`, or 5% rounded down to whole wei. A very small principal can produce a zero-wei bond even though `BOND_BPS` is positive. The contract does not impose an economic minimum principal.
+For principal `P`, the deployed bond is **`B = floor(P × 500 / 10,000)` wei**. For example, `0.01 ETH` requires a `0.0005 ETH` bond. Tiny principals can round the bond to zero; solver policies impose their own economic minimums.
 
-| Outcome | Original user receives | Winning solver receives |
-| --- | --- | --- |
-| Successful settlement | The intended XMR output under the proof's security assumptions | `P + B` ETH |
-| No bids, followed by expiry | `P` ETH | Nothing |
-| Winner defaults, followed by expiry | `P + B` ETH | Nothing from the escrow |
-| Solver is outbid | No immediate user payout | Old solver's `B` is attempted as a bounded-gas refund |
+| Outcome | ETH payout |
+| --- | --- |
+| Successful settlement | `P + B` to the winning solver |
+| No bids, then expiry | `P` to the user |
+| Winner misses settlement, then expiry | `P + B` to the user |
+| A solver is outbid | Its bond is returned through a bounded-gas call |
 
-The successful solver gets its own bond back; the bond is not an additional profit. An outbid refund that fails is permanently inaccessible in this implementation. Smart-contract recipients can also block their own final payout by rejecting ETH, because settlement and expiry revert in full on transfer failure.
+The winner recovers its own bond as part of settlement. An outbid refund that fails remains trapped; final payout failure reverts the terminal action.
 
 ## Solver incentives
 
-A solver's economic return depends on the ETH principal, the cost of acquiring and transferring the promised XMR, proof charges, Ethereum gas, inventory lockup, and failure risk. The example solver uses a weighted exchange price, multiplier, and fixed deduction; none is enforced by the contract.
+Profit depends on XMR acquisition, transaction and proof fees, inventory lockup, and failure risk. The example solver applies a price multiplier and fixed deduction; see [pricing and admission](/solvers/operations/pricing-and-admission/).
 
-Measured immediately before choosing whether to perform, let `C` denote the remaining XMR and execution costs in ETH. Relative to the pre-bid balance, successful performance returns approximately `P − C`, while default loses `B`. Performance is preferable when `B >= C − P`. This simplified comparison excludes sunk costs and does not guarantee rational behavior. No finite fixed bond can force performance after an unbounded adverse price move.
+The bond penalizes missing settlement. It cannot force participation or guarantee performance after an adverse price move. Operator spending caps and profitability estimates govern that solver's exposure.
 
-The optional solver ETH profitability gate uses configured estimates, not realized future fees. Admission caps and reserves limit one solver's exposure; they do not constrain every participant or every intent.
+## Work and value
 
-## Work is not collateral
+An accepted proof returns the winning bond, so the bond adds no penalty to a successful fabricated-payment attack. Qualifying work may cover several distinct payments; the contract neither sums their difficulty targets nor caps aggregate value against work.
 
-A qualifying proof returns the winning bond even if the adversary supplied the witness. The bond therefore does not add to the cost of a successfully accepted false-payment construction. A user and solver controlled by the same actor can also cycle principal and bond through expiry without creating a penalty paid to an independent victim.
-
-The proof verifies one chosen-key RandomX threshold. It does not enforce one independently purchased work result per swap. A work block may commit to several distinct payment transactions, allowing qualifying work to be shared. The required threshold is not summed over those swaps, and there is no contract-wide cap connecting aggregate escrow value to work difficulty.
-
-This makes the chosen-key work assumption and aggregate value exposure central to the [security model](/security/trust-model/). Raising the difficulty multiplier raises the expected RandomX search effort for a fabricated commitment under the hardness assumption. Converting that effort into a monetary security budget also requires modeling hardware costs and the aggregate value covered by shared work.
+Assess the total value covered by shared work when selecting a security budget. The [security model](/security/trust-model/) explains the expected computational cost.
 
 ## Sources
 

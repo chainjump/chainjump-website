@@ -5,11 +5,7 @@ sidebar:
   order: 2
 ---
 
-The contract stores only live swaps. Terminal actions delete that storage entry and leave events as the historical record. Its four state-changing methods are `createIntent`, `placeBid`, `settle`, and `expire`; all use a reentrancy guard.
-
-## Creation
-
-Let `t₀` be the creation block timestamp, `A` the immutable auction duration, and `W` the selected settlement window:
+The contract exposes four actions. Let `t₀` be the creation block timestamp, `A` the auction duration, and `W` the settlement window:
 
 ```text
 auctionEnd = t₀ + A
@@ -17,39 +13,38 @@ deadline   = auctionEnd + W
 bond       = floor(ethPrincipal × BOND_BPS / 10,000)
 ```
 
-Creation requires a nonzero principal, exactly 95 recipient bytes, nonzero minimum amount, minimum height, and difficulty, and an in-range window. The contract checks address length only. Unsupported address contents can therefore create an intent that no valid guest proof can settle.
+## Creation
 
-The counter increments before constructing `keccak256(abi.encode(block.chainid, address(this), counter))`. Initially `bestSolver` is zero and `bestXmrAmount` is `minXmrAmount − 1`.
+`createIntent` requires positive principal, minimum XMR, height, and difficulty; exactly 95 recipient bytes; and an in-range window. Address contents are validated by the proof guest, so callers must supply a supported address.
+
+The user is the caller. Initially `bestSolver` is zero and `bestXmrAmount = minXmrAmount − 1`.
 
 ## Bidding
 
-A bid is valid only while `block.timestamp < auctionEnd`. Its amount must strictly exceed the stored best amount. Consequently the first bid can equal the user's minimum, and each later bid must improve by at least one piconero. The bidder sends exactly one bond with every bid, including a self-rebid.
+Before `auctionEnd`, `placeBid` requires a strictly higher XMR amount and exactly one bond, including for a self-rebid. The first bid may equal the user's minimum.
 
-The new bidder replaces the old winner immediately. The contract attempts to return the old bond with a 10,000-gas call. A failed refund is ignored and that bond remains trapped; there is no later withdrawal method. A pre-call gas check requires 100,000 gas remaining and reverts the entire replacement bid if unmet.
-
-The auction never extends. There is no explicit close, acceptance, or award transaction. At `timestamp == auctionEnd`, bidding is closed and settlement can begin if a winner exists.
+The previous bond is returned with a **10,000-gas call**. If that refund fails, the bond remains trapped. A replacement bid requires **100,000 gas remaining** before the refund call. The auction never extends and needs no separate close or acceptance transaction.
 
 ## Settlement
 
-Anyone can submit `settle`, but the payout always goes to the stored winning solver. The contract requires:
+`settle` requires a winner, unused transaction/output markers, and a valid proof for the immutable program key and live terms. Its allowed interval is:
 
-1. A live swap with a winning solver.
-2. `auctionEnd <= block.timestamp < deadline`.
-3. An unused transaction ID and unused recipient/output pair.
-4. A proof beginning with the fixed SP1 selector and verifying for the immutable program key and reconstructed journal.
+```text
+auctionEnd <= block.timestamp < deadline
+```
 
-On success, the contract marks both replay identifiers, deletes the live swap, emits `SwapSettled`, and transfers principal plus the winner's bond. If the transfer fails, the entire transaction reverts, including the deletion, event, and replay markers.
+Anyone may submit the proof; **principal plus bond** goes to the stored winner.
 
 ## Expiry
 
-| Live state | Earliest valid expiry | Recipient | Amount |
-| --- | --- | --- | --- |
-| No winning solver | `timestamp >= auctionEnd` | Original user | Principal |
-| Winning solver exists | `timestamp >= deadline` | Original user | Principal + winning bond |
+| Live state | Earliest expiry | Original user receives |
+| --- | --- | --- |
+| No winner | `timestamp >= auctionEnd` | Principal |
+| Winner, still unsettled | `timestamp >= deadline` | Principal plus winning bond |
 
-Expiry is permissionless, with no caller bounty. Its ETH transfer is also exact-or-revert. There is no automatic execution, early cancellation, alternate payout address, or pull-payment balance.
+Anyone may call `expire`; there is no caller bounty or automatic refund.
 
-A late Monero payment or late proof cannot reopen an expired swap. A successful settlement cannot be reversed by expiry. Both terminal states make `getSwap` revert with `SwapNotFound`, so event history is necessary to tell them apart.
+Both terminal actions delete the live row and emit an event. ETH-transfer failure reverts the entire action, including markers and events. Afterwards, `getSwap` returns `SwapNotFound`; use events to distinguish settlement from expiry. There is no early cancellation, alternate payout address, or reversal.
 
 ## Sources
 

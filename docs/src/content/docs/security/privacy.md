@@ -5,35 +5,29 @@ sidebar:
   order: 2
 ---
 
-A Chainjump intent publishes a direct relationship between an Ethereum user and a Monero recipient address. It should not be treated as an anonymous bridge merely because the proof system uses zero knowledge or the destination asset is Monero.
+A Chainjump swap publicly links an Ethereum account to a Monero recipient. Zero knowledge protects private witness material beyond the public statement.
 
 ## Public on Ethereum
 
-Creation exposes the user, exact 95-byte recipient, ETH principal, minimum XMR, minimum payment height, difficulty, and timing terms. Bids expose solver identities and bid amounts. Settlement calldata supplies the transaction ID and selected output key; the settled event includes the swap ID and transaction ID.
+| Action | Published information |
+| --- | --- |
+| Creation | User, recipient address, ETH principal, minimum XMR, height, difficulty, and deadlines |
+| Bidding | Solver identities and XMR amounts |
+| Settlement | Swap ID, Monero transaction ID, and selected output key in calldata |
 
-These observations link an Ethereum account, a Monero recipient, a promised amount, and a selected transaction/output. Deleting live contract storage at settlement or expiry does not erase transaction calldata or historical events.
+Terminal storage deletion does not erase transaction history. A fresh Monero subaddress reduces address reuse but remains visible in the intent.
 
-The guest's public journal includes all seven settlement fields. Zero knowledge hides private witness material beyond those outputs; it does not make the public statement private.
+## Provers and infrastructure
 
-## Private witness and proving services
+A remote prover receives the witness, including transaction components, outgoing-proof data, inclusion paths, and work blobs. The wallet's transaction secret key is not a witness field, but the witness reveals payment relationships. Select prover identities accordingly.
 
-The witness contains transaction components, selected output information, the outgoing-proof tuple and shared point, miner data, inclusion paths, hashing blobs, and the RandomX key. The wallet's transaction secret key is not itself a witness field, but the witness still contains sensitive transaction relationships.
+RPC providers can observe requests and simulations. Private submission must protect transaction delivery from public-mempool or searcher sharing; HTTPS alone does not establish that policy.
 
-A remote prover receives the witness needed to generate the proof and may retain it. An on-chain zero-knowledge proof does not conceal that input from the service that produced it. The solver's prover whitelist is an operational trust boundary, not an encryption guarantee.
+## Local records
 
-## Infrastructure and local state
+Solver state, artifacts, logs, and backups contain payment and transaction recovery data. Remote errors can echo sensitive material even when solver-authored log fields omit credentials. Restrict access to these records and wallet/requester secrets.
 
-Ethereum read providers can observe queries. Settlement simulations and raw transactions include sensitive calldata, so the solver restricts those operations to explicitly approved private paths. HTTPS protects transport; it does not establish a provider's mempool, builder, or searcher-sharing policy.
-
-The solver stores signed Ethereum transactions, Monero payment metadata, proof-request recovery data, and artifacts on disk. Logs intentionally retain extensive diagnostic evidence; a remote server's error can echo sensitive data even when solver-authored fields omit credentials. Protect state, artifacts, logs, backups, wallet credentials, and requester keys accordingly.
-
-The website keeps pending transaction tracking in browser storage. Clearing it does not cancel transactions. A shared browser profile can reveal account and transaction history recorded there.
-
-## Recipient reuse
-
-A fresh receiving subaddress can reduce direct address reuse and some opportunities for preparing recipient-specific data in advance. It does not hide the published subaddress, establish proof freshness or prevent all work sharing.
-
-Protocol replay protection keys selected outputs by the **exact recipient bytes plus output key**. Understand that scope before interpreting it as a broader privacy or ownership guarantee; see [replay protection](/security/replay-protection/).
+The website stores pending transaction information in the browser. A shared browser profile can expose it; clearing storage does not cancel a transaction.
 
 ## Sources
 
