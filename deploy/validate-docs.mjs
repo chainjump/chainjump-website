@@ -84,9 +84,9 @@ for (const page of pages) {
     assert.equal(labels.length, 0, `${page}: a human-generated page must not have an AI-generated label`);
     assert(/data-docs-human-label[^>]*>Human-generated<\//.test(main), `${page}: attribution text changed`);
     if (page === "bug-bounty/index.html") {
-      assert.equal(plainText(main), "Bug bounty Human-generated All issues must be submitted to security@(website).org . " +
+      assert(plainText(main).startsWith("Bug bounty Human-generated All issues must be submitted to security@(website).org . " +
         "ALL EMAILS MUST BE ENCRYPTED WITH THE SECURITY PGP KEY OR YOU WILL FORFEIT ANY REWARD. " +
-        "Include your own PGP key in the encrypted message to facilitate response.",
+        "Include your own PGP key in the encrypted message to facilitate response. "),
         "Bug bounty must preserve the human-provided reporting requirements");
       assert(main.includes('<a href="https://chainjump.org/security-pgp-key.txt">PGP KEY</a>'),
         "PGP KEY must link to the public text file on the website");

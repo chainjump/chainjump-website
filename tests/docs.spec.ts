@@ -177,7 +177,7 @@ test("every substantive page is attributed and fits a narrow viewport", async ({
       await expect(page.locator("[data-docs-human-label]")).toHaveCount(0);
     }
     if (slug === "bug-bounty") {
-      await expect(page.locator(".sl-markdown-content p")).toHaveText([
+      await expect(page.locator(".sl-markdown-content > p:nth-child(-n+3)")).toHaveText([
         "All issues must be submitted to security@(website).org.",
         "ALL EMAILS MUST BE ENCRYPTED WITH THE SECURITY PGP KEY OR YOU WILL FORFEIT ANY REWARD.",
         "Include your own PGP key in the encrypted message to facilitate response.",

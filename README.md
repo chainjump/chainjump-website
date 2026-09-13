@@ -244,7 +244,9 @@ adds a visible **AI-generated** label to the generated articles and the 404.
 The human-provided `solvers/important.md` page appears directly under Solver
 operators, before Setup and Operations, and is labeled **Human-generated**.
 The top-level `bug-bounty.md` page appears directly after Introduction, is labeled
-**Human-generated**, and contains the user's security reporting requirements.
+**Human-generated**, and contains the user's security reporting requirements,
+reward scopes, XMR payment terms, and invalid issues. Its table of contents links
+to the repository scopes and invalid issues.
 Its **PGP KEY** link points to `https://chainjump.org/security-pgp-key.txt`.
 `public/security-pgp-key.txt` is an exact copy of the supplied `security.asc`;
 update both files together when rotating the public key. Both site builds publish
