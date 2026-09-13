@@ -2,7 +2,7 @@
 title: "Quotes and settings"
 description: "How the website calculates amounts, selects Monero observations, and sets immutable intent terms."
 sidebar:
-  order: 2
+  order: 3
 ---
 
 The website proposes terms; the contract enforces the exact values you submit. Website defaults and solver admission rules can change independently of the immutable contract.

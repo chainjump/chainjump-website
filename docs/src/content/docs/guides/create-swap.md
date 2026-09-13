@@ -7,6 +7,8 @@ sidebar:
 
 Chainjump lets an Ethereum user offer ETH for a Monero payment. Solvers compete by offering more XMR, lock a bond, and submit a proof to collect the ETH. The application currently targets the [v0.5 Ethereum mainnet deployment](/reference/deployment/).
 
+To interact with the contract from the command line, follow [Swap on-chain](/guides/swap-onchain/).
+
 Chainjump's security uses Monero's RandomX proof of work: honest solvers reuse work already performed by miners, while a fabricated payment commitment must meet the configured work target. See the [security model](/security/trust-model/) for the expected-work comparison and its assumptions.
 
 ## Before starting

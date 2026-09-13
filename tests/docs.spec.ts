@@ -60,9 +60,25 @@ for (const width of [320, 390, 768]) {
     const menu = page.getByRole("button", { name: "Menu", exact: true });
     await menu.click();
     await expect(page.locator("#starlight__sidebar:popover-open")).toBeVisible();
-    await page.locator(".sidebar-content").getByRole("link", { name: "Create a swap", exact: true }).click();
+    const createSwap = page.locator(".sidebar-content").getByRole("link", { name: "Create a swap", exact: true });
+    const guideGroup = await createSwap.evaluate((link) => {
+      const group = link.closest("details")!;
+      return {
+        label: group.querySelector("summary")?.textContent?.trim(),
+        links: Array.from(group.querySelectorAll("a"), (item) => item.textContent?.trim()),
+      };
+    });
+    expect(guideGroup).toEqual({
+      label: "User guides",
+      links: ["Create a swap", "Swap on-chain", "Quotes and settings", "Tracking and refunds", "Troubleshooting"],
+    });
+    await createSwap.click();
     await expect(page.locator("#starlight__sidebar:popover-open")).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1, name: "Create a swap" })).toBeVisible();
+    await menu.click();
+    await page.locator(".sidebar-content").getByRole("link", { name: "Swap on-chain", exact: true }).click();
+    await expect(page.locator("#starlight__sidebar:popover-open")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1, name: "Swap on-chain" })).toBeVisible();
     await menu.click();
     await page.getByRole("link", { name: "Introduction", exact: true }).click();
     await expect(page.locator("#starlight__sidebar:popover-open")).toHaveCount(0);

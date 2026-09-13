@@ -2,7 +2,7 @@
 title: "Troubleshooting"
 description: "Diagnose user-facing failures without creating duplicate intents or confusing proof settlement with Monero finality."
 sidebar:
-  order: 4
+  order: 5
 ---
 
 Start with the swap ID, Ethereum transaction hash, creating account, and the exact displayed error. These identifiers let you distinguish an intent that never existed from a live intent or a terminal event.

@@ -106,6 +106,15 @@
         "chainjump:SECURITY.md"
       ]
     },
+    "guides/swap-onchain": {
+      "title": "Swap on-chain",
+      "sources": [
+        "chainjump:contracts/src/EthXmrIntentSwap.sol",
+        "chainjump-website:src/lib/fixtures/v05-mainnet-deployment.json",
+        "chainjump-website:src/lib/monero.ts",
+        "chainjump-website:src/lib/monero-network.ts"
+      ]
+    },
     "guides/quotes-and-settings": {
       "title": "Quotes and settings",
       "sources": [

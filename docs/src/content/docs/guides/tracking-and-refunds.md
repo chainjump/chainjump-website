@@ -2,7 +2,7 @@
 title: "Tracking and refunds"
 description: "Follow an intent, interpret transaction status, and recover ETH when expiry is available."
 sidebar:
-  order: 3
+  order: 4
 ---
 
 Open **History** with the Ethereum account that created the intent. History is tied to that account and the current deployment. The website reconstructs swaps from indexed contract events; terminal swaps no longer have a live contract row.
