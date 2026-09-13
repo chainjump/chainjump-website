@@ -57,6 +57,7 @@ export default defineConfig({
         },
         { label: "Developers", collapsed: true, items: [{ autogenerate: { directory: "developers" } }] },
         { label: "Reference", collapsed: true, items: [{ autogenerate: { directory: "reference" } }] },
+        { slug: "bug-bounty" },
       ],
       customCss: ["./src/styles/theme.css"],
       components: {

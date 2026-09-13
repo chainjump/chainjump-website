@@ -133,6 +133,12 @@ test("every substantive page is attributed and fits a narrow viewport", async ({
       await expect(page.locator("main [data-docs-ai-label]")).toHaveText("AI-generated");
       await expect(page.locator("[data-docs-human-label]")).toHaveCount(0);
     }
+    if (slug === "bug-bounty") {
+      await expect(page.locator(".sl-markdown-content")).toHaveText("Coming soon");
+      const active = page.locator('.sidebar-content a[aria-current="page"]');
+      await expect(active).toHaveText("Bug bounty");
+      expect(await active.evaluate((link) => link.closest("details"))).toBeNull();
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth), slug).toBeLessThanOrEqual(390);
     expect(await page.evaluate(() =>
       (window as unknown as { docsPolicyViolations: string[] }).docsPolicyViolations), slug).toEqual([]);

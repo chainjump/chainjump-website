@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-The **AI-generated documentation** is checked against the implementation and release records listed below, with source links on each AI-generated article. The [IMPORTANT page for solver operators](/solvers/important/) contains human-provided requirements and is labeled **Human-generated**. The introduction intentionally contains only “Coming soon” and has no authorship label.
+The **AI-generated documentation** is checked against the implementation and release records listed below, with source links on each AI-generated article. The [IMPORTANT page for solver operators](/solvers/important/) and the [Bug bounty placeholder](/bug-bounty/) contain human-provided text and are labeled **Human-generated**. The introduction intentionally contains only “Coming soon” and has no authorship label.
 
 ## Reviewed source snapshots
 

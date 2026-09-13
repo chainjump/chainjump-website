@@ -1,6 +1,8 @@
 ---
 const isIntroduction = Astro.url.pathname === import.meta.env.BASE_URL;
-const isHumanAuthored = Astro.url.pathname === `${import.meta.env.BASE_URL}solvers/important/`;
+const isHumanAuthored = ["solvers/important/", "bug-bounty/"].some(
+  (path) => Astro.url.pathname === `${import.meta.env.BASE_URL}${path}`,
+);
 ---
 
 {!isIntroduction && (

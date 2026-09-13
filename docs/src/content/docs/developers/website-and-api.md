@@ -48,7 +48,7 @@ Only the server environment knows private upstream endpoint URLs. Nginx connects
 
 Astro Starlight supplies hierarchical navigation, heading links, static content, and local Pagefind search. The app and docs share fonts, colors, and logo styles through `src/theme.css`. Content is Markdown under `docs/src/content/docs/`, with ordered sidebar groups in `docs/astro.config.mjs`.
 
-A shared authorship component, included by the title and hero layouts, adds **AI-generated** attribution to the generated articles and the 404. The human-provided [IMPORTANT page](/solvers/important/) directly under Solver operators is labeled **Human-generated**. The introduction has no attribution, body content, or previous/next links; its visible article contains only **Coming soon**. Generated content validation enforces these attribution rules.
+A shared authorship component, included by the title and hero layouts, adds **AI-generated** attribution to the generated articles and the 404. The human-provided [IMPORTANT page](/solvers/important/) directly under Solver operators and the top-level [Bug bounty placeholder](/bug-bounty/) are labeled **Human-generated**. The introduction has no attribution, body content, or previous/next links; its visible article contains only **Coming soon**. Generated content validation enforces these attribution rules.
 
 The build generates CSP hashes; a small integration covers Starlight's inline scripts and places the policy before scripts execute. Nginx adds framing/form restrictions. Search runs locally through same-origin fetches and WebAssembly. Publish the complete docs output, not just HTML.
 

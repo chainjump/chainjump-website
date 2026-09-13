@@ -406,6 +406,12 @@
       "authorship": "human",
       "provenance": "User-provided operator requirements, 2026-09-12",
       "sources": []
+    },
+    "bug-bounty": {
+      "title": "Bug bounty",
+      "authorship": "human",
+      "provenance": "User-provided Coming soon placeholder, 2026-09-13",
+      "sources": []
     }
   },
   "deploymentObservation": {

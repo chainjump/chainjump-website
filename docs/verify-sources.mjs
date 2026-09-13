@@ -10,6 +10,10 @@ const content = new URL("src/content/docs/", import.meta.url);
 const snapshot = JSON.parse(await readFile(new URL("source-snapshot.json", import.meta.url), "utf8"));
 const sources = new Map();
 const documents = new Map();
+const humanProvenance = new Map([
+  ["solvers/important", "User-provided operator requirements, 2026-09-12"],
+  ["bug-bounty", "User-provided Coming soon placeholder, 2026-09-13"],
+]);
 
 // Read immutable Git objects: a later docs-only README edit must not silently
 // change the evidence for a citation pinned to an earlier implementation.
@@ -31,10 +35,10 @@ for (const [slug, { title, sources: refs, authorship = "ai", provenance }] of Ob
   const markdown = await readFile(new URL(`${slug}.md`, content), "utf8");
   documents.set(slug, markdown);
   assert(markdown.includes(`title: ${JSON.stringify(title)}`), `${slug}: title differs from review manifest`);
-  if (slug === "solvers/important") {
-    assert.equal(authorship, "human", "The user-provided IMPORTANT page must retain human authorship");
-    assert.equal(provenance, "User-provided operator requirements, 2026-09-12");
-    assert.equal(refs.length, 0, "IMPORTANT records user provenance rather than pinned source citations");
+  if (humanProvenance.has(slug)) {
+    assert.equal(authorship, "human", `${slug}: the user-provided page must retain human authorship`);
+    assert.equal(provenance, humanProvenance.get(slug));
+    assert.equal(refs.length, 0, `${slug}: records user provenance rather than pinned source citations`);
   } else {
     assert.equal(authorship, "ai", `${slug}: unexpected authorship override`);
     assert(markdown.includes("## Sources"), `${slug}: missing sources section`);
