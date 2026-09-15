@@ -242,7 +242,10 @@ for (const scenario of [
   { name: "wallet disconnection", reconnect: false, reverted: false },
   { name: "wallet reconnection", reconnect: true, reverted: false },
   { name: "a reverted refund after reconnection", reconnect: true, reverted: true },
+  { name: "website quota exhaustion", reconnect: true, reverted: false, rateLimited: true },
 ]) test(`refund tracking survives reload and ${scenario.name} without a second signature`, async ({ page }) => {
+  const rateLimited = "rateLimited" in scenario;
+  if (rateLimited) await page.clock.install();
   const hash = toHex(31n, { size: 32 });
   const swapId = toHex(32n, { size: 32 });
   const blockNumber = CONTRACT_DEPLOYMENT_BLOCK + 50n;
@@ -251,7 +254,7 @@ for (const scenario of [
   let receiptReads = 0;
   let balanceReads = 0;
   await blockExternalRequests(page);
-  await page.addInitScript(({ account, hash }) => {
+  await page.addInitScript(({ account, hash, block }) => {
     let connected = false;
     const state = window as unknown as { ethereum: unknown; signatureRequests: number };
     state.signatureRequests = 0;
@@ -259,10 +262,12 @@ for (const scenario of [
       if (method === "eth_accounts") return connected ? [account] : [];
       if (method === "eth_requestAccounts") { connected = true; return [account]; }
       if (method === "eth_chainId") return "0x1";
+      if (method === "eth_call") return "0x";
+      if (method === "eth_blockNumber") return block;
       if (method === "eth_sendTransaction") { state.signatureRequests++; return hash; }
       throw new Error(`Unexpected wallet request: ${method}`);
     } };
-  }, { account: TEST_ACCOUNT, hash });
+  }, { account: TEST_ACCOUNT, hash, block: toHex(blockNumber) });
   await page.route("**/api/history?*", async (route) => {
     const now = Math.floor(Date.now() / 1000);
     await route.fulfill({ contentType: "application/json", body: JSON.stringify({ chainId: 1, contract: CONTRACT_ADDRESS,
@@ -276,6 +281,11 @@ for (const scenario of [
   });
   await page.route("**/api/rpc", async (route) => {
     const body = route.request().postDataJSON();
+    if (rateLimited && body.method === "eth_call") {
+      await route.fulfill({ status: 429, headers: { "retry-after": "60" }, contentType: "application/json",
+        body: JSON.stringify({ jsonrpc: "2.0", id: body.id, error: { code: -32005, message: "Daily request limit reached" } }) });
+      return;
+    }
     let result: unknown = "0x0";
     if (body.method === "eth_call") result = "0x";
     else if (body.method === "eth_chainId") result = "0x1";
@@ -298,6 +308,11 @@ for (const scenario of [
   await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
   await page.getByRole("button", { name: "Claim refund" }).click();
   await expect(page.getByText("Refund submitted", { exact: true })).toBeVisible();
+  if (rateLimited) {
+    await expect(page.getByText(/Confirmation checks resume after/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Check again" })).toBeDisabled();
+    await page.clock.runFor(60_001);
+  }
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("chainjump.pending.v1") ?? "{}").transactions?.[0]?.nonce)).toBe(7);
   await expect.poll(() => page.evaluate(() => (window as unknown as { signatureRequests: number }).signatureRequests)).toBe(1);
   const before = receiptReads;
@@ -313,6 +328,70 @@ for (const scenario of [
   await expect.poll(() => balanceReads).toBe(scenario.reconnect ? 1 : 0);
   expect(await page.evaluate(() => (window as unknown as { signatureRequests: number }).signatureRequests)).toBe(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("chainjump.pending.v1") ?? "{}").transactions)).toEqual([]);
+});
+
+for (const limited of [false, true]) test(`old pending records retain slow polling across reloads${limited ? " and respect a quota pause" : ""}`, async ({ page }) => {
+  await blockExternalRequests(page);
+  await installMetaMaskStub(page);
+  const clockStart = new Date("2026-09-15T12:00:00Z");
+  await page.clock.install({ time: clockStart });
+  await page.clock.pauseAt(new Date(clockStart.getTime() + 1000));
+  const submittedAt = clockStart.getTime() - 7_200_000;
+  const record = { hash: toHex(401n, { size: 32 }), account: TEST_ACCOUNT, fromBlock: String(CONTRACT_DEPLOYMENT_BLOCK),
+    nonce: 7, submittedAt, action: { kind: "refund", swapId: toHex(402n, { size: 32 }) } };
+  await page.addInitScript(({ record, contract }) => {
+    if (!localStorage.getItem("chainjump.pending.v1")) localStorage.setItem("chainjump.pending.v1",
+      JSON.stringify({ version: 1, chainId: 1, contract, transactions: [record] }));
+  }, { record, contract: CONTRACT_ADDRESS });
+  let calls = 0;
+  let receiptReads = 0;
+  let blocked = limited;
+  await page.route("**/api/rpc", async (route) => {
+    calls++;
+    const body = route.request().postDataJSON();
+    if (blocked) {
+      await route.fulfill({ status: 429, headers: { "retry-after": "120" }, contentType: "application/json",
+        body: JSON.stringify({ jsonrpc: "2.0", id: body.id, error: { code: -32005, message: "Daily request limit reached" } }) });
+      return;
+    }
+    let result: unknown;
+    if (body.method === "eth_getTransactionReceipt") { receiptReads++; result = null; }
+    else if (body.method === "eth_blockNumber") result = toHex(CONTRACT_DEPLOYMENT_BLOCK + 5n);
+    else if (body.method === "eth_getTransactionCount") result = "0x7";
+    else throw new Error(`Unexpected tracking method: ${body.method}`);
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ jsonrpc: "2.0", id: body.id, result }) });
+  });
+  await page.goto("/#history");
+  await expect(page.getByText(/1 transaction awaiting confirmation/)).toBeVisible();
+  if (limited) {
+    await expect(page.getByText(/Confirmation checks resume after/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Check again" })).toBeDisabled();
+    await page.clock.runFor(119_999);
+    expect(calls).toBe(1);
+    blocked = false;
+    await page.clock.runFor(1);
+    await expect.poll(() => receiptReads).toBe(1);
+    await expect.poll(() => calls).toBe(4);
+  } else {
+    await expect.poll(() => calls).toBe(3);
+    expect(receiptReads).toBe(1);
+    await page.clock.runFor(59_999);
+    expect(receiptReads).toBe(1);
+    await page.clock.runFor(1);
+    await expect.poll(() => calls).toBe(6);
+    expect(receiptReads).toBe(2);
+  }
+  const beforeReload = receiptReads;
+  await page.reload();
+  await expect.poll(() => receiptReads).toBe(beforeReload + 1);
+  await expect(page.getByRole("button", { name: "Check again" })).toBeEnabled();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("chainjump.pending.v1")!).transactions[0].submittedAt)).toBe(submittedAt);
+  // Wait for the complete immediate poll before advancing the paused clock.
+  await expect.poll(() => calls).toBe(limited ? 7 : 9);
+  await page.clock.runFor(59_999);
+  expect(receiptReads).toBe(beforeReload + 1);
+  await page.clock.runFor(1);
+  await expect.poll(() => receiptReads).toBe(beforeReload + 2);
 });
 
 test("renders only the tabbed swap widget and docs prompt when upstreams are unavailable", async ({ page }) => {

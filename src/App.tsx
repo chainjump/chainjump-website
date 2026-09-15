@@ -15,9 +15,9 @@ import { TestingNotice } from "./components/TestingNotice";
 import { WalletButton } from "./components/WalletButton";
 import { useWallet } from "./hooks/useWallet";
 import { useTransactions } from "./hooks/useTransactions";
-import { CHAINJUMP_ABI, CONTRACT_ADDRESS } from "./lib/contract";
 import {
   browserWalletClient,
+  prepareRefund,
   publicClient,
   readableWalletError,
 } from "./lib/ethereum";
@@ -25,6 +25,7 @@ import { loadSwapHistory, type SwapHistory, type SwapHistorySnapshot } from "./l
 import { observeMoneroNetwork, type MoneroNetworkObservation } from "./lib/monero-network";
 import { observeKucoinQuote, type KucoinQuote } from "./lib/quote";
 import type { PendingTransaction } from "./lib/pending-transactions";
+import { rpcRetryAt } from "./lib/rpc-rate-limit";
 
 type ActiveTab = "swap" | "history";
 const HISTORY_REFRESH_INTERVAL_MS = 3_000;
@@ -142,8 +143,9 @@ export default function App() {
       const currentBalance = await publicClient.getBalance({ address: wallet.account });
       if (sequence === balanceRequest.current) setBalance(currentBalance);
       return currentBalance;
-    } catch {
+    } catch (error) {
       if (sequence === balanceRequest.current) setBalance(null);
+      if (rpcRetryAt(error) > Date.now()) throw error;
       throw new Error("Could not refresh your ETH balance. Try again.");
     }
   }, [wallet.account, wallet.chainId]);
@@ -168,6 +170,7 @@ export default function App() {
     }
   }, [refreshHistory, refreshBalance, wallet.account, wallet.chainId]);
   const transactions = useTransactions(handleTransactionResult);
+  const trackingPaused = nowSeconds * 1000 < transactions.retryAt;
 
   useEffect(() => {
     // One refresh per wallet/network or view change, not two on History startup.
@@ -233,14 +236,7 @@ export default function App() {
 
     setExpiringSwapId(swap.swapId);
     try {
-      const { request } = await publicClient.simulateContract({
-        account: wallet.account,
-        address: CONTRACT_ADDRESS,
-        abi: CHAINJUMP_ABI,
-        functionName: "expire",
-        args: [swap.swapId],
-      });
-      const fromBlock = await publicClient.getBlockNumber({ cacheTime: 0 });
+      const { request, fromBlock } = await prepareRefund(wallet.provider, wallet.account, swap.swapId);
       const client = browserWalletClient(wallet.provider, wallet.account);
       const hash = await client.writeContract(request);
       transactions.submit({ hash, account: wallet.account, fromBlock, action: { kind: "refund", swapId: swap.swapId } });
@@ -275,8 +271,10 @@ export default function App() {
         <div className="main-content">
           {transactions.pending.length ? (
             <div className="transaction-monitor" role="status">
-              <span>{transactions.pending.length} transaction{transactions.pending.length === 1 ? "" : "s"} awaiting confirmation. Monitoring continues independently of your wallet connection.</span>
-              <button type="button" onClick={transactions.check}>Check again</button>
+              <span>{transactions.pending.length} transaction{transactions.pending.length === 1 ? "" : "s"} awaiting confirmation. {trackingPaused
+                ? `Request limit reached. Confirmation checks resume after ${new Date(transactions.retryAt).toLocaleString()}.`
+                : "Monitoring continues independently of your wallet connection."}</span>
+              <button type="button" onClick={transactions.check} disabled={trackingPaused}>Check again</button>
               {transactions.pending.map((record) => <a key={record.hash} href={`https://etherscan.io/tx/${record.hash}`} target="_blank" rel="noreferrer">View {record.action.kind === "refund" ? "refund" : "intent"}</a>)}
             </div>
           ) : null}

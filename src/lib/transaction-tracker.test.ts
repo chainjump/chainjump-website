@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toHex, TransactionNotFoundError, TransactionReceiptNotFoundError, type Hash, type TransactionReceipt } from "viem";
 
 import { trackTransaction, type TransactionTracker } from "./transaction-tracker";
+import { RpcRateLimitError } from "./rpc-rate-limit";
 
 const rpc = vi.hoisted(() => ({
   getTransaction: vi.fn(),
@@ -75,6 +76,55 @@ afterEach(() => {
 });
 
 describe("page-lifetime transaction tracking", () => {
+  it("slows after five minutes and one hour without resetting age on manual checks", async () => {
+    const tracker = startTracker();
+    await vi.advanceTimersByTimeAsync(300_000);
+    const fastReads = rpc.getTransactionReceipt.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(14_999);
+    expect(rpc.getTransactionReceipt).toHaveBeenCalledTimes(fastReads);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(rpc.getTransactionReceipt).toHaveBeenCalledTimes(fastReads + 1);
+    await vi.advanceTimersByTimeAsync(3_285_000);
+    const slowReads = rpc.getTransactionReceipt.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(rpc.getTransactionReceipt).toHaveBeenCalledTimes(slowReads);
+    tracker.check(); await vi.advanceTimersByTimeAsync(0);
+    expect(rpc.getTransactionReceipt).toHaveBeenCalledTimes(slowReads + 1);
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(rpc.getTransactionReceipt).toHaveBeenCalledTimes(slowReads + 1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(rpc.getTransactionReceipt).toHaveBeenCalledTimes(slowReads + 2);
+  });
+
+  it("checks an old restored transaction immediately then once a minute and still recovers replacement", async () => {
+    const tracker = trackTransaction({ hash: ORIGINAL_HASH, account: ACCOUNT, fromBlock: 100n, nonce: NONCE,
+      submittedAt: Date.now() - 7_200_000 });
+    trackers.push(tracker);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(rpc.getTransactionReceipt).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(rpc.getTransactionReceipt).toHaveBeenCalledTimes(1);
+    head = 140n; minedAt = 112n;
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(tracker.receipt).resolves.toEqual(confirmedReceipt(REPLACEMENT_HASH, 112n));
+    expect(rpc.getTransaction).not.toHaveBeenCalled();
+  });
+
+  it("waits for the quota reset even when manually checked and retains the pending transaction", async () => {
+    const retryAt = Date.now() + 120_000;
+    rpc.getTransaction.mockRejectedValueOnce(new RpcRateLimitError(retryAt));
+    const tracker = startTracker();
+    const completed = vi.fn(); void tracker.receipt.then(completed);
+    await vi.advanceTimersByTimeAsync(0);
+    tracker.check();
+    await vi.advanceTimersByTimeAsync(119_999);
+    expect(rpc.getTransaction).toHaveBeenCalledTimes(1);
+    expect(rpc.getTransactionReceipt).not.toHaveBeenCalled();
+    expect(completed).not.toHaveBeenCalled();
+    rpc.getTransactionReceipt.mockResolvedValue(confirmedReceipt(ORIGINAL_HASH, 101n));
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(tracker.receipt).resolves.toEqual(confirmedReceipt(ORIGINAL_HASH, 101n));
+  });
   it("resumes with a persisted nonce even after the original disappeared", async () => {
     rpc.getTransaction.mockRejectedValue(new Error("unknown original"));
     head = 140n; minedAt = 112n;

@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import { createHmac, randomBytes } from "node:crypto";
 import { decodeEventLog, hexToString, keccak256 } from "viem";
 import { ABI, CONTRACT, DEPLOYMENT, FIRST_BLOCK, blockHeader, hex, isHash, json } from "./protocol.mjs";
 
@@ -17,7 +18,8 @@ export class EventIndex {
         PRIMARY KEY(block_number, log_index));
       CREATE INDEX IF NOT EXISTS events_by_swap ON events(swap_id, block_number, log_index);
       CREATE INDEX IF NOT EXISTS creations_by_user ON events(user, block_number DESC, log_index DESC) WHERE kind='created';
-      CREATE TABLE IF NOT EXISTS rpc_budget (day TEXT NOT NULL, scope TEXT NOT NULL, requests INTEGER NOT NULL, PRIMARY KEY(day, scope));`);
+      CREATE TABLE IF NOT EXISTS rpc_budget (day TEXT NOT NULL, scope TEXT NOT NULL, requests INTEGER NOT NULL, PRIMARY KEY(day, scope));
+      CREATE TABLE IF NOT EXISTS rpc_client_budget (day TEXT NOT NULL, client TEXT NOT NULL, requests INTEGER NOT NULL, PRIMARY KEY(day, client));`);
     const binding = { chainId: 1, contract: this.contract, firstBlock, runtimeCodeHash: DEPLOYMENT.runtimeCodeHash, version: 1 };
     if (this.getMeta("binding") && json(this.getMeta("binding")) !== json(binding)) {
       this.db.close();
@@ -35,12 +37,31 @@ export class EventIndex {
     this.db.prepare("INSERT INTO meta VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(key, json(value));
   }
 
-  spendRequest(scope, limit) {
+  spendRequest(scope, limit, { client, clientLimit } = {}) {
     const day = new Date(this.now()).toISOString().slice(0, 10);
-    const result = this.db.prepare(`INSERT INTO rpc_budget VALUES (?, ?, 1)
-      ON CONFLICT(day, scope) DO UPDATE SET requests=requests+1 WHERE requests < ? RETURNING requests`).get(day, scope, limit);
-    this.db.prepare("DELETE FROM rpc_budget WHERE day < ?").run(day);
-    return Boolean(result);
+    return this.transaction(() => {
+      if ((this.db.prepare("SELECT requests FROM rpc_budget WHERE day=? AND scope=?").get(day, scope)?.requests ?? 0) >= limit) return false;
+      if (client !== undefined) {
+        if (scope !== "live" || !Number.isSafeInteger(clientLimit) || clientLimit < 1) throw new Error("Invalid client budget.");
+        // Persist only daily keyed identifiers and counts, never IPs or wallet queries.
+        // Keeping this key in SQLite preserves allowances across service restarts.
+        let key = this.getMeta("rpcClientBudgetKey");
+        if (key?.day !== day) {
+          key = { day, secret: randomBytes(32).toString("hex") };
+          this.setMeta("rpcClientBudgetKey", key);
+        }
+        const identifier = createHmac("sha256", key.secret).update(client).digest("hex");
+        if ((this.db.prepare("SELECT requests FROM rpc_client_budget WHERE day=? AND client=?").get(day, identifier)?.requests ?? 0) >= clientLimit) return false;
+        this.db.prepare(`INSERT INTO rpc_client_budget VALUES (?, ?, 1)
+          ON CONFLICT(day, client) DO UPDATE SET requests=requests+1`).run(day, identifier);
+      }
+      // Both counters advance together, only for an admitted upstream attempt.
+      this.db.prepare(`INSERT INTO rpc_budget VALUES (?, ?, 1)
+        ON CONFLICT(day, scope) DO UPDATE SET requests=requests+1`).run(day, scope);
+      this.db.prepare("DELETE FROM rpc_budget WHERE day < ?").run(day);
+      this.db.prepare("DELETE FROM rpc_client_budget WHERE day < ?").run(day);
+      return true;
+    });
   }
 
   state() { return this.getMeta("state"); }

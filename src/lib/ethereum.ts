@@ -7,31 +7,47 @@ import {
   stringToHex,
   type Address,
   type EIP1193Provider,
+  type Hex,
   type Transport,
 } from "viem";
 import { mainnet } from "viem/chains";
 
 import { CHAINJUMP_ABI, CONTRACT_ADDRESS } from "./contract";
+import { RpcRateLimitError, rpcRetryAt } from "./rpc-rate-limit";
 
 const GAS_ESTIMATE_RECIPIENT = "4".padEnd(95, "1");
 const GAS_RESERVE_BPS = 20_000n;
 const BASIS_POINTS = 10_000n;
 
 export const liveRpcTransport: Transport = (options) => {
+  let retryAt = 0;
   const origin = typeof window === "undefined" ? "http://localhost" : window.location.origin;
   const transport = http(new URL("/api/rpc", origin).href, {
     batch: false,
     retryCount: 0,
     timeout: 30_000,
     fetchOptions: { cache: "no-store" },
+    onFetchResponse(response) {
+      if (response.status !== 429) return;
+      const header = response.headers.get("retry-after");
+      const now = Date.now();
+      const deadline = header && /^\d+$/.test(header) ? now + Number(header) * 1000 : Date.parse(header ?? "");
+      retryAt = Math.max(retryAt, now + Math.min(86_400_000, Math.max(1000, Number.isFinite(deadline) ? deadline - now : 10_000)));
+    },
   })(options);
   return {
     ...transport,
     // Some viem actions opt into in-flight deduplication themselves. Override
     // that option at the transport boundary as well as disabling value caches.
-    request: ((args, requestOptions) => transport.request(args, {
-      ...requestOptions, dedupe: false,
-    })) as typeof transport.request,
+    request: (async (args, requestOptions) => {
+      if (Date.now() < retryAt) throw new RpcRateLimitError(retryAt);
+      try {
+        return await transport.request(args, { ...requestOptions, dedupe: false });
+      } catch (error) {
+        if (Date.now() < retryAt) throw new RpcRateLimitError(retryAt);
+        throw error;
+      }
+    }) as typeof transport.request,
   };
 };
 
@@ -42,6 +58,26 @@ export const publicClient = createPublicClient({
   batch: { multicall: false },
   transport: liveRpcTransport,
 });
+
+/** Quota exhaustion must not prevent preparing a refund for wallet approval. */
+export async function prepareRefund(provider: EthereumProvider, account: Address, swapId: Hex) {
+  const prepare = async (client: typeof publicClient) => {
+    const { request } = await client.simulateContract({
+      account, address: CONTRACT_ADDRESS, abi: CHAINJUMP_ABI, functionName: "expire", args: [swapId],
+    });
+    return { request, fromBlock: await client.getBlockNumber({ cacheTime: 0 }) };
+  };
+  try {
+    return await prepare(publicClient);
+  } catch (error) {
+    if (rpcRetryAt(error) <= Date.now()) throw error;
+    if (await walletChainId(provider) !== 1) throw new Error("Reconnect your wallet on Ethereum mainnet to prepare the refund.");
+    return prepare(createPublicClient({
+      chain: mainnet, ccipRead: false, cacheTime: 0, batch: { multicall: false },
+      transport: custom(provider as EIP1193Provider, { retryCount: 0 }),
+    }));
+  }
+}
 
 export function maximumIntentValue(
   balance: bigint,
@@ -108,6 +144,8 @@ export async function switchWalletToMainnet(provider: EthereumProvider): Promise
 }
 
 export function readableWalletError(error: unknown): string {
+  const retryAt = rpcRetryAt(error);
+  if (retryAt > Date.now()) return new RpcRateLimitError(retryAt).message;
   if (typeof error === "object" && error !== null) {
     const candidate = error as { code?: number; shortMessage?: string; message?: string };
     if (candidate.code === 4001) return "Request rejected in MetaMask.";

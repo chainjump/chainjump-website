@@ -9,9 +9,11 @@ import { Admission, ApiError, UpstreamRpc, validateRpc } from "./rpc.mjs";
 import { isAddress, json } from "./protocol.mjs";
 
 const MAX_BODY = 16384;
-function respond(response, status, body) {
+function respond(response, status, body, retryAt) {
   response.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store",
-    "x-content-type-options": "nosniff", ...(status === 429 ? { "retry-after": "10" } : {}) });
+    "x-content-type-options": "nosniff", ...(status === 429 ? {
+      "retry-after": String(retryAt ? Math.max(1, Math.ceil((retryAt - Date.now()) / 1000)) : 10),
+    } : {}) });
   response.end(json(body));
 }
 
@@ -60,8 +62,7 @@ export function createApi({ index, rpc, origins = ["https://chainjump.org"], adm
         const body = await requestBody(request);
         requestId = typeof body?.id === "string" && body.id.length <= 64 || Number.isSafeInteger(body?.id) ? body.id : null;
         const validated = validateRpc(body);
-        if (validated.weight > 1) { const done = admission.admit(client, validated.weight - 1); done(); }
-        const result = await rpc.request(validated.method, validated.params);
+        const result = await rpc.request(validated.method, validated.params, { client });
         respond(response, 200, { jsonrpc: "2.0", id: validated.id, result }); return;
       }
       throw new ApiError("Not found.", 404, -32601);
@@ -69,7 +70,7 @@ export function createApi({ index, rpc, origins = ["https://chainjump.org"], adm
       const known = error instanceof ApiError || [400, 409, 503].includes(error.status);
       respond(response, known ? error.status : 500, { jsonrpc: "2.0", id: requestId,
         error: { code: error.code ?? -32000, message: known ? error.message : "Request could not be completed.",
-          ...(error.data !== undefined ? { data: error.data } : {}) } });
+          ...(error.data !== undefined ? { data: error.data } : {}) } }, error.retryAt);
     } finally { release?.(); }
   });
 }
@@ -87,14 +88,15 @@ async function run() {
   const urls = [process.env.CHAINJUMP_WEB_RPC_PRIMARY, process.env.CHAINJUMP_WEB_RPC_SECONDARY].filter(Boolean);
   const rpc = new UpstreamRpc({ urls, index,
     liveDailyLimit: positiveInteger("CHAINJUMP_WEB_RPC_DAILY_LIMIT", 500000),
+    clientDailyLimit: positiveInteger("CHAINJUMP_WEB_RPC_CLIENT_DAILY_LIMIT", 10000),
     indexDailyLimit: positiveInteger("CHAINJUMP_INDEX_RPC_DAILY_LIMIT", 100000) });
   // Verify each configured endpoint before exposing any proxied reads.
   for (let endpoint = 0; endpoint < urls.length; endpoint++) {
     await verifyDeployment((method, params) => rpc.request(method, params, { scope: "index", endpoint }));
   }
   const admission = new Admission({
-    perMinute: positiveInteger("CHAINJUMP_WEB_RPC_CLIENT_UNITS_PER_MINUTE", 240),
-    globalPerMinute: positiveInteger("CHAINJUMP_WEB_RPC_GLOBAL_UNITS_PER_MINUTE", 1200),
+    perMinute: positiveInteger("CHAINJUMP_WEB_RPC_CLIENT_REQUESTS_PER_MINUTE", 120),
+    globalPerMinute: positiveInteger("CHAINJUMP_WEB_RPC_GLOBAL_REQUESTS_PER_MINUTE", 1200),
   });
   const server = createApi({ index, rpc, admission,
     origins: (process.env.CHAINJUMP_WEB_ORIGINS || "https://chainjump.org").split(",") });

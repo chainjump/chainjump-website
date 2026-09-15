@@ -7,6 +7,13 @@ export class ApiError extends Error {
   }
 }
 
+export class RateLimitError extends ApiError {
+  constructor(message, retryAt) {
+    super(message, 429, -32005);
+    this.retryAt = retryAt;
+  }
+}
+
 const quantity = (value) => typeof value === "string" && /^0x(?:0|[1-9a-f][\da-f]*)$/i.test(value) && value.length <= 66;
 const plainObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -26,7 +33,6 @@ export function validateRpc(body) {
     if (historical && quantity(value) && BigInt(value) >= BigInt(FIRST_BLOCK) && BigInt(value) <= BigInt(Number.MAX_SAFE_INTEGER)) return;
     throw new ApiError("Block is outside the permitted tracking range.");
   };
-  let weight = 1;
   let forwarded = params;
   switch (body.method) {
     case "eth_chainId": case "eth_blockNumber": case "eth_gasPrice": exact(0); break;
@@ -39,7 +45,7 @@ export function validateRpc(body) {
     case "eth_getBlockByNumber":
       exact(2); block(params[0], true);
       if (typeof params[1] !== "boolean") throw new ApiError("Invalid block detail flag.");
-      weight = params[1] ? 8 : 1; break;
+      break;
     case "eth_call": case "eth_estimateGas": {
       if (body.method === "eth_call") exact(2);
       else if (params.length < 1 || params.length > 2) throw new ApiError("Invalid parameter count.");
@@ -69,23 +75,22 @@ export function validateRpc(body) {
         }
       } catch { throw new ApiError("Unsupported or malformed Chainjump call."); }
       forwarded = [{ ...call, gas: call.gas ?? "0x7a120" }, ...params.slice(1)];
-      weight = 8;
       break;
     }
     default: throw new ApiError("RPC method is not permitted.", 403, -32601);
   }
-  return { method: body.method, params: forwarded, id: body.id, weight };
+  return { method: body.method, params: forwarded, id: body.id };
 }
 
 // Admission limits are not a read cache: accepted identical requests remain
 // independent upstream calls, including when they arrive concurrently.
 export class Admission {
-  constructor({ perMinute = 240, globalPerMinute = 1200, perClientConcurrent = 4, maximumConcurrent = 16,
+  constructor({ perMinute = 120, globalPerMinute = 1200, perClientConcurrent = 4, maximumConcurrent = 16,
     maximumClients = 10000, now = Date.now } = {}) {
     Object.assign(this, { perMinute, globalPerMinute, perClientConcurrent, maximumConcurrent, maximumClients, now });
     this.clients = new Map(); this.global = { tokens: globalPerMinute, at: now(), active: 0 };
   }
-  admit(client, weight = 1) {
+  admit(client) {
     const at = this.now();
     for (const [key, value] of this.clients) if (!value.active && at - value.at > 600_000) this.clients.delete(key);
     let entry = this.clients.get(client);
@@ -97,10 +102,10 @@ export class Admission {
       bucket.tokens = Math.min(capacity, bucket.tokens + Math.max(0, at - bucket.at) * capacity / 60_000);
       bucket.at = at;
     }
-    if (entry.tokens < weight || this.global.tokens < weight || entry.active >= this.perClientConcurrent || this.global.active >= this.maximumConcurrent) {
+    if (entry.tokens < 1 || this.global.tokens < 1 || entry.active >= this.perClientConcurrent || this.global.active >= this.maximumConcurrent) {
       throw new ApiError("Request limit reached. Retry later.", 429, -32005);
     }
-    entry.tokens -= weight; this.global.tokens -= weight; entry.active++; this.global.active++;
+    entry.tokens--; this.global.tokens--; entry.active++; this.global.active++;
     return () => { entry.active--; this.global.active--; };
   }
 }
@@ -124,19 +129,22 @@ export async function readLimited(response, maximumBytes) {
 }
 
 export class UpstreamRpc {
-  constructor({ urls, index, liveDailyLimit = 500000, indexDailyLimit = 100000, fetchImpl = fetch, timeout = 12000 }) {
+  constructor({ urls, index, liveDailyLimit = 500000, clientDailyLimit = 10000, indexDailyLimit = 100000, fetchImpl = fetch, timeout = 12000 }) {
     if (!Array.isArray(urls) || urls.length < 1 || urls.length > 2 || urls.some((url) => new URL(url).protocol !== "https:")) {
       throw new Error("One or two HTTPS server-side RPC endpoints are required.");
     }
-    Object.assign(this, { urls, index, liveDailyLimit, indexDailyLimit, fetchImpl, timeout });
+    Object.assign(this, { urls, index, liveDailyLimit, clientDailyLimit, indexDailyLimit, fetchImpl, timeout });
     this.sequence = 0;
   }
-  async request(method, params, { scope = "live", endpoint } = {}) {
+  async request(method, params, { scope = "live", endpoint, client } = {}) {
+    if (scope === "live" && !client) throw new ApiError("Client address is required.", 500);
     const urls = endpoint === undefined ? this.urls : [this.urls[endpoint]];
     let last = new ApiError("Ethereum RPC is temporarily unavailable.", 502, -32000);
     for (const url of urls) {
-      if (!this.index.spendRequest(scope, scope === "index" ? this.indexDailyLimit : this.liveDailyLimit)) {
-        throw new ApiError("Website RPC daily limit reached. Retry later.", 429, -32005);
+      const retryAt = (Math.floor(this.index.now() / 86400000) + 1) * 86400000;
+      if (!this.index.spendRequest(scope, scope === "index" ? this.indexDailyLimit : this.liveDailyLimit,
+        scope === "live" ? { client, clientLimit: this.clientDailyLimit } : {})) {
+        throw new RateLimitError("Daily RPC request limit reached. Try again after midnight UTC.", retryAt);
       }
       try {
         const id = ++this.sequence;

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { toHex } from "viem";
 import { CONTRACT_DEPLOYMENT_BLOCK } from "./contract";
 import { loadPendingTransactions, removePendingTransaction, savePendingTransaction, type PendingTransaction } from "./pending-transactions";
@@ -9,8 +9,29 @@ function memoryStorage(): Storage {
     getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value); }, removeItem: (key) => { values.delete(key); } };
 }
 const refund: PendingTransaction = { hash: toHex(1n, { size: 32 }), account: "0x1111111111111111111111111111111111111111",
-  fromBlock: CONTRACT_DEPLOYMENT_BLOCK + 1n, nonce: 7, action: { kind: "refund", swapId: toHex(2n, { size: 32 }) } };
+  fromBlock: CONTRACT_DEPLOYMENT_BLOCK + 1n, submittedAt: Date.UTC(2026, 8, 15), nonce: 7, action: { kind: "refund", swapId: toHex(2n, { size: 32 }) } };
 describe("pending transaction persistence", () => {
+  it("preserves submission age and upgrades older records without losing pending transactions", () => {
+    const storage = memoryStorage();
+    savePendingTransaction(refund, storage);
+    const restored = loadPendingTransactions(storage)[0]!;
+    savePendingTransaction({ ...restored, nonce: 8 }, storage);
+    expect(loadPendingTransactions(storage)[0]?.submittedAt).toBe(refund.submittedAt);
+    const key = storage.key(0)!;
+    const payload = JSON.parse(storage.getItem(key)!);
+    delete payload.transactions[0].submittedAt;
+    storage.setItem(key, JSON.stringify(payload));
+    const now = Date.UTC(2026, 8, 15, 12);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+    try {
+      const legacy = loadPendingTransactions(storage)[0]!;
+      expect(legacy.hash).toBe(refund.hash);
+      expect(legacy.submittedAt).toBe(now - 3_600_000);
+      savePendingTransaction(legacy, storage);
+      clock.mockReturnValue(now + 3_600_000);
+      expect(loadPendingTransactions(storage)[0]?.submittedAt).toBe(legacy.submittedAt);
+    } finally { clock.mockRestore(); }
+  });
   it("restores refund hashes, original nonces, sender and scan bounds after reload", () => {
     const storage = memoryStorage();
     expect(savePendingTransaction(refund, storage)).toBe(true);

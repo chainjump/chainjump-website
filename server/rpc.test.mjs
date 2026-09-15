@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 const ACCOUNT = "0x1111111111111111111111111111111111111111";
+const CLIENT = "203.0.113.1";
 const HASH = `0x${"11".repeat(32)}`;
 const request = (method, params = []) => ({ jsonrpc: "2.0", id: 1, method, params });
 
@@ -55,8 +56,8 @@ test("identical concurrent and sequential live requests all reach the upstream",
     return Response.json({ jsonrpc: "2.0", id: body.id, result: null });
   } });
   try {
-    assert.deepEqual(await Promise.all([rpc.request("eth_getTransactionReceipt", [HASH]), rpc.request("eth_getTransactionReceipt", [HASH])]), [null, null]);
-    await rpc.request("eth_getTransactionReceipt", [HASH]);
+    assert.deepEqual(await Promise.all([rpc.request("eth_getTransactionReceipt", [HASH], { client: CLIENT }), rpc.request("eth_getTransactionReceipt", [HASH], { client: CLIENT })]), [null, null]);
+    await rpc.request("eth_getTransactionReceipt", [HASH], { client: CLIENT });
     assert.equal(calls, 3);
   } finally { index.close(); }
 });
@@ -66,9 +67,9 @@ test("daily budget counts failures and failover attempts; live and index allocat
   const rpc = new UpstreamRpc({ urls: ["https://one.invalid", "https://two.invalid"], index, liveDailyLimit: 2, indexDailyLimit: 1,
     fetchImpl: async () => { calls++; throw new Error("secret endpoint information"); } });
   try {
-    await assert.rejects(rpc.request("eth_blockNumber", []), (error) => !error.message.includes("secret"));
+    await assert.rejects(rpc.request("eth_blockNumber", [], { client: CLIENT }), (error) => !error.message.includes("secret"));
     assert.equal(calls, 2);
-    await assert.rejects(rpc.request("eth_blockNumber", []), (error) => error.status === 429);
+    await assert.rejects(rpc.request("eth_blockNumber", [], { client: CLIENT }), (error) => error.status === 429);
     assert.equal(calls, 2);
     await assert.rejects(rpc.request("eth_blockNumber", [], { scope: "index" }), (error) => error.status === 429);
     assert.equal(calls, 3);
@@ -87,11 +88,11 @@ test("the raised default live budget preserves usage and leaves the index budget
     assert.equal(rpc.liveDailyLimit, 500000);
     assert.equal(rpc.indexDailyLimit, 100000);
     index.db.prepare("INSERT INTO rpc_budget VALUES (?, 'live', 20000)").run(day);
-    await rpc.request("eth_blockNumber", []);
+    await rpc.request("eth_blockNumber", [], { client: CLIENT });
     assert.equal(index.db.prepare("SELECT requests FROM rpc_budget WHERE day=? AND scope='live'").get(day).requests, 20001);
     index.db.prepare("UPDATE rpc_budget SET requests=499999 WHERE day=? AND scope='live'").run(day);
-    await rpc.request("eth_blockNumber", []);
-    await assert.rejects(rpc.request("eth_blockNumber", []), (error) => error.status === 429);
+    await rpc.request("eth_blockNumber", [], { client: CLIENT });
+    await assert.rejects(rpc.request("eth_blockNumber", [], { client: CLIENT }), (error) => error.status === 429);
     assert.equal(index.db.prepare("SELECT requests FROM rpc_budget WHERE day=? AND scope='live'").get(day).requests, 500000);
     index.db.prepare("INSERT INTO rpc_budget VALUES (?, 'index', 99999)").run(day);
     await rpc.request("eth_blockNumber", [], { scope: "index" });
@@ -117,7 +118,7 @@ test("upstream error messages and credentials are never reflected, but revert da
   const rpc = new UpstreamRpc({ urls: ["https://example.invalid/private-key"], index, fetchImpl: async (_, options) =>
     Response.json({ jsonrpc: "2.0", id: JSON.parse(options.body).id, error: { code: 3, message: "secret-key", data: "0x12345678" } }) });
   try {
-    await assert.rejects(rpc.request("eth_call", []), (error) => error.message === "Contract execution reverted." && error.data === "0x12345678");
+    await assert.rejects(rpc.request("eth_call", [], { client: CLIENT }), (error) => error.message === "Contract execution reverted." && error.data === "0x12345678");
   } finally { index.close(); }
 });
 

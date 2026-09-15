@@ -87,16 +87,25 @@ index and existing KuCoin cache are separate, intentional data stores.
   intent review each request a fresh balance. There is no balance polling timer,
   RPC response cache, or request deduplication.
 - Refundable intents expose the contract's `expire` transaction in the history
-  view.
+  view. When the website RPC returns a rate limit, refund preparation uses the
+  connected wallet's RPC after checking mainnet; the wallet still requires its
+  usual transaction approval. Other errors do not trigger this fallback.
 - Intent and refund confirmations use one application-level tracker independent
   of wallet connection/network changes. Hash, sender, reviewed intent/refund terms,
-  original nonce once observed, and the pre-signing block bound are stored in
+  original nonce once observed, submission time, and the pre-signing block bound are stored in
   browser local storage, bound to this deployment. Reloads resume read-only
   tracking without another signature. Storage failure produces a warning rather
   than abandoning the transaction. UI timeouts never report an unproven on-chain
   failure; "Check again" follows the same submission. A nonce never observed is
   not guessed. Replacements/cancellations are located through historical nonce
   reads, with bounded block-body recovery if historical state is unavailable.
+  The client checks immediately on restoration, then every 4 seconds for the
+  first 5 minutes, every 15 seconds until one hour, and every minute thereafter.
+  Reloading or checking manually preserves the original age. Older saved records
+  without a submission time use the slow interval after the immediate check.
+  This scheduling lives only in the browser; there are no server-side pending
+  transaction timers. Rate-limit responses pause website RPC calls until their
+  `Retry-After` time, including manual checks, without discarding pending records.
 - Intent and refund success messages require matching contract events in the
   confirmed receipt, including when a wallet replaces or cancels a transaction.
 - Before serving requests, the backend verifies Ethereum mainnet's chain ID,
@@ -377,18 +386,31 @@ transactions outside the contract. These are limited reads, not authentication
 that proves the caller owns a transaction.
 
 Requests/responses are bounded at 16 KiB/4 MiB. The gateway limits each client to
-four concurrent RPC requests and the service to sixteen, with weighted token
-limits (default 240/client/minute and 1,200 globally/minute). Block bodies and
-simulations each cost eight admission units. Nginx overwrites the client-IP
+four concurrent RPC requests and the service to sixteen, with unweighted token
+limits (default 120/IP/minute and 1,200 globally/minute, allowing bursts).
+Every request consumes one token. Nginx overwrites the client-IP
 header and adds an outer 10-request/second IP limit. Origin checks are additional
 browser hygiene, not an anti-bot guarantee. API access logs are disabled to avoid
 recording wallet-query associations, and upstream error messages are sanitized.
 
-Persistent UTC-day request caps default to **500,000 live requests** and
-**100,000 background-index requests**, with every upstream attempt—including
-failover and failure—counted. These are request caps, not currency or provider-RU
-budgets. They can be adjusted in the private environment file. Different
-credentials do not by themselves guarantee separate provider account quotas;
+Persistent UTC-day request caps default to **10,000 live requests per IP**,
+**500,000 live requests globally**, and **100,000 background-index requests**.
+Every upstream attempt—including failover and failure—is counted before it is
+sent. Client and global counters advance atomically; rejected calls consume
+neither daily budget. Invalid requests still consume the short-term allowance.
+History reads and the background index never consume a client's live allowance.
+Per-IP daily counters use a keyed identifier with a daily rotating key, store no
+wallet queries or raw IP addresses, and expire after the UTC day. The key and
+counters survive restarts. Shared IPs share an allowance; changing IPs does not
+bypass the global caps. Daily exhaustion returns HTTP 429 with `Retry-After`
+until midnight UTC. History stays readable; live confirmation tracking resumes
+after the cooldown, including for refunds prepared through the wallet fallback.
+These are request caps, not currency or provider-RU budgets. They can be adjusted
+in the private environment file. The minute settings are now
+`CHAINJUMP_WEB_RPC_CLIENT_REQUESTS_PER_MINUTE` and
+`CHAINJUMP_WEB_RPC_GLOBAL_REQUESTS_PER_MINUTE` (replace the old `UNITS_PER_MINUTE`
+settings); the new daily setting is `CHAINJUMP_WEB_RPC_CLIENT_DAILY_LIMIT`.
+Different credentials do not by themselves guarantee separate provider account quotas;
 reserve capacity at the provider if website and solver allocations share one.
 
 `curl --fail http://127.0.0.1:8787/api/health` checks local synchronization.
@@ -396,6 +418,7 @@ The index remains queryable but marked stale during upstream failures after the
 initial backfill; startup does not expose incomplete history as an empty wallet.
 Keep the SQLite database/WAL together when backing up a running service, or stop
 the service and back up the database. Release deployment never deletes index
-state or resets the daily request budget. All application Ethereum reads use the
-same-origin gateway or event index; wallet signing/submission still uses the
-wallet provider. Independent multi-daemon Monero checks are unchanged.
+state or resets the daily request budget. Application Ethereum reads use the
+same-origin gateway or event index, with the bounded refund-preparation fallback
+described above. Wallet signing/submission uses the wallet provider. Independent
+multi-daemon Monero checks are unchanged.

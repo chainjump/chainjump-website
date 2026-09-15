@@ -30,7 +30,8 @@ import {
 } from "../lib/quote";
 import { requireIntentCreated, type IntentTerms } from "../lib/receipts";
 import type { TransactionTracker } from "../lib/transaction-tracker";
-import type { PendingTransaction } from "../lib/pending-transactions";
+import type { PendingTransactionSubmission } from "../lib/pending-transactions";
+import { rpcRetryAt } from "../lib/rpc-rate-limit";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -81,7 +82,7 @@ interface IntentFormProps {
   refreshQuote: () => Promise<KucoinQuote>;
   connectWallet: () => Promise<Address | null>;
   switchNetwork: () => Promise<boolean>;
-  onSubmitted: (record: PendingTransaction) => TransactionTracker;
+  onSubmitted: (record: PendingTransactionSubmission) => TransactionTracker;
   restoredIntentPending: boolean;
 }
 
@@ -515,6 +516,7 @@ export function IntentForm({
       setEthAmount(formatEthAmount(maximum, 18));
     } catch (error) {
       setMaximumError(
+        rpcRetryAt(error) > Date.now() ? readableWalletError(error) :
         error instanceof Error && (error.message.includes("balance is too low") || error.message.includes("refresh your ETH balance"))
           ? error.message
           : "Could not estimate Ethereum gas. Try again.",

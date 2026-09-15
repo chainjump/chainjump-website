@@ -1,22 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TransactionReceipt } from "viem";
-import { loadPendingTransactions, removePendingTransaction, savePendingTransaction, type PendingTransaction } from "../lib/pending-transactions";
+import { loadPendingTransactions, removePendingTransaction, savePendingTransaction, type PendingTransaction, type PendingTransactionSubmission } from "../lib/pending-transactions";
 import { requireIntentCreated, requireSwapExpired } from "../lib/receipts";
 import { trackTransaction, type TransactionTracker } from "../lib/transaction-tracker";
 
 export function useTransactions(onResult: (record: PendingTransaction, receipt: TransactionReceipt, error?: unknown) => void) {
   const [pending, setPending] = useState<PendingTransaction[]>(loadPendingTransactions);
   const [storageWarning, setStorageWarning] = useState(false);
+  const [retryAt, setRetryAt] = useState(0);
   const active = useRef(new Map<string, TransactionTracker>());
   const callback = useRef(onResult);
   callback.current = onResult;
   const mounted = useRef(true);
 
-  const submit = useCallback((record: PendingTransaction): TransactionTracker => {
-    const existing = active.current.get(record.hash);
+  const submit = useCallback((submission: PendingTransactionSubmission): TransactionTracker => {
+    const existing = active.current.get(submission.hash);
     if (existing) return existing;
+    const record: PendingTransaction = { ...submission, submittedAt: submission.submittedAt ?? Date.now() };
     if (!savePendingTransaction(record)) setStorageWarning(true);
-    const tracker = trackTransaction({ ...record, onNonce: (nonce) => {
+    const tracker = trackTransaction({ ...record, onRateLimit: (deadline) => setRetryAt((current) => Math.max(current, deadline)), onNonce: (nonce) => {
       record.nonce = nonce;
       if (!savePendingTransaction(record)) setStorageWarning(true);
     } });
@@ -48,5 +50,5 @@ export function useTransactions(onResult: (record: PendingTransaction, receipt: 
     };
   }, [submit]);
 
-  return { pending, submit, storageWarning, check: () => { for (const tracker of active.current.values()) tracker.check(); } };
+  return { pending, submit, storageWarning, retryAt, check: () => { for (const tracker of active.current.values()) tracker.check(); } };
 }

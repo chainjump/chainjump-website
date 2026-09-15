@@ -6,9 +6,12 @@ export interface PendingTransaction {
   hash: Hash;
   account: Address;
   fromBlock: bigint;
+  submittedAt: number;
   nonce?: number;
   action: { kind: "intent"; terms: IntentTerms } | { kind: "refund"; swapId: Hex };
 }
+
+export type PendingTransactionSubmission = Omit<PendingTransaction, "submittedAt"> & { submittedAt?: number };
 
 const KEY = "chainjump.pending.v1";
 const address = (value: unknown): value is Address => typeof value === "string" && /^0x[\da-f]{40}$/i.test(value);
@@ -32,6 +35,11 @@ export function loadPendingTransactions(target = storage()): PendingTransaction[
             (item.nonce !== undefined && (!Number.isSafeInteger(item.nonce) || item.nonce < 0))) continue;
         const fromBlock = uint(item.fromBlock);
         if (fromBlock < CONTRACT_DEPLOYMENT_BLOCK || fromBlock > BigInt(Number.MAX_SAFE_INTEGER)) continue;
+        // Older records have no timestamp: check once on restore, then use the
+        // slow interval rather than restarting a fast polling phase on each reload.
+        const now = Date.now();
+        const submittedAt = Number.isSafeInteger(item.submittedAt) && item.submittedAt >= 0
+          ? Math.min(item.submittedAt, now) : Math.max(0, now - 3_600_000);
         let action: PendingTransaction["action"];
         if (item.action.kind === "refund" && hash(item.action.swapId)) action = { kind: "refund", swapId: item.action.swapId };
         else if (item.action.kind === "intent") {
@@ -44,7 +52,7 @@ export function loadPendingTransactions(target = storage()): PendingTransaction[
             randomxDifficulty: uint(t.randomxDifficulty), settlementWindowSeconds: t.settlementWindowSeconds } };
         } else continue;
         if (!records.some((record) => record.hash.toLowerCase() === item.hash.toLowerCase())) {
-          records.push({ hash: item.hash, account: item.account, fromBlock, nonce: item.nonce, action });
+          records.push({ hash: item.hash, account: item.account, fromBlock, submittedAt, nonce: item.nonce, action });
         }
       } catch { /* Ignore corrupt records without signing or guessing metadata. */ }
     }

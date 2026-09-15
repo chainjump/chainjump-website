@@ -6,8 +6,12 @@ import {
 } from "viem";
 
 import { publicClient } from "./ethereum";
+import { rpcRetryAt } from "./rpc-rate-limit";
 
-const POLLING_INTERVAL_MS = 4_000;
+function pollingInterval(submittedAt: number): number {
+  const age = Date.now() - submittedAt;
+  return age >= 3_600_000 ? 60_000 : age >= 300_000 ? 15_000 : 4_000;
+}
 const MAXIMUM_BACKFILL_BLOCKS_PER_POLL = 10;
 
 export interface TransactionTracker {
@@ -31,19 +35,24 @@ export function trackTransaction({
   account,
   fromBlock,
   nonce: savedNonce,
+  submittedAt = Date.now(),
   onNonce,
+  onRateLimit,
 }: {
   hash: Hash;
   account: Address;
   // Read before requesting the wallet signature, not after receiving its hash.
   fromBlock: bigint;
   nonce?: number;
+  submittedAt?: number;
   onNonce?: (nonce: number) => void;
+  onRateLimit?: (retryAt: number) => void;
 }): TransactionTracker {
   let nonce: number | undefined = savedNonce;
   let stopped = false;
   let polling = false;
   let checkRequested = false;
+  let retryAt = 0;
   let backfillBlock: bigint | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let resolveReceipt!: (receipt: TransactionReceipt) => void;
@@ -79,7 +88,8 @@ export function trackTransaction({
         }
         nonce = transaction.nonce;
         onNonce?.(nonce);
-      } catch {
+      } catch (error) {
+        if (rpcRetryAt(error) > Date.now()) throw error;
         // Still check the original receipt if transaction lookup is unavailable.
         // Without its actual nonce we cannot safely infer a replacement.
       }
@@ -119,7 +129,8 @@ export function trackTransaction({
       if (stopped) return undefined;
       const confirmed = await receiptInBlock(low);
       if (confirmed) return confirmed;
-    } catch {
+    } catch (error) {
+      if (rpcRetryAt(error) > Date.now()) throw error;
       // Not every RPC serves historical account state. Block bodies can still
       // recover the replacement; preserve this slower scan's progress as well.
     }
@@ -143,6 +154,11 @@ export function trackTransaction({
       checkRequested = true;
       return;
     }
+    if (Date.now() < retryAt) {
+      clearTimeout(timer);
+      timer = setTimeout(() => void poll(), retryAt - Date.now());
+      return;
+    }
     polling = true;
     try {
       const confirmed = await findReceipt();
@@ -150,12 +166,14 @@ export function trackTransaction({
         stopped = true;
         resolveReceipt(confirmed);
       }
-    } catch {
+    } catch (error) {
+      retryAt = Math.max(retryAt, rpcRetryAt(error));
+      if (!stopped && retryAt > Date.now()) onRateLimit?.(retryAt);
       // An RPC error is not proof of failure. Keep the nonce and block bound,
       // and retry the same read-only tracking operation in the background.
     } finally {
       polling = false;
-      if (!stopped) timer = setTimeout(() => void poll(), checkRequested ? 0 : POLLING_INTERVAL_MS);
+      if (!stopped) timer = setTimeout(() => void poll(), Math.max(retryAt - Date.now(), checkRequested ? 0 : pollingInterval(submittedAt)));
       checkRequested = false;
     }
   }
