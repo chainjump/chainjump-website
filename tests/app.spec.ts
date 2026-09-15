@@ -75,9 +75,9 @@ async function emitWalletEvent(page: Page, event: string, value: unknown) {
   }, { event, value });
 }
 
-async function mockIndexedHistory(page: Page, onRead = () => {}) {
+async function mockIndexedHistory(page: Page, onRead: () => void | Promise<void> = () => {}) {
   await page.route("**/api/history?*", async (route) => {
-    onRead();
+    await onRead();
     const now = await page.evaluate(() => Date.now());
     await route.fulfill({ contentType: "application/json", body: JSON.stringify({
       chainId: 1, contract: CONTRACT_ADDRESS, deploymentBlock: String(CONTRACT_DEPLOYMENT_BLOCK),
@@ -544,13 +544,17 @@ test("uses the connected balance minus twice the create-intent gas estimate", as
   expect(balanceReads).toBe(initialReads + 2);
 });
 
-test("3-second history polling, manual refresh, and focus read only the event index", async ({ page }) => {
+test("history refreshes quietly after the first load and reads only the event index", async ({ page }) => {
   await page.clock.install();
   await blockExternalRequests(page);
   await installMetaMaskStub(page);
   let historyReads = 0;
   let balanceReads = 0;
-  await mockIndexedHistory(page, () => { historyReads++; });
+  let releaseHistory!: () => void;
+  await mockIndexedHistory(page, () => {
+    historyReads++;
+    if (historyReads <= 2) return new Promise<void>((resolve) => { releaseHistory = resolve; });
+  });
   await page.route("**/api/rpc", async (route) => {
     const body = route.request().postDataJSON();
     expect(body.method).toBe("eth_getBalance");
@@ -559,12 +563,23 @@ test("3-second history polling, manual refresh, and focus read only the event in
   });
   await page.goto("/#history");
   await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
+  const loadingPrompt = page.getByText("Loading indexed Chainjump history…");
+  await expect(loadingPrompt).toBeVisible();
+  await expect.poll(() => historyReads).toBe(1);
+  releaseHistory();
   await expect(page.getByText(/History synchronized/)).toBeVisible();
+  await expect(page.getByText("No intents from this wallet")).toBeVisible();
+  await expect(page.locator(".index-status")).not.toContainText(/checked/i);
   expect(historyReads).toBe(1);
   expect(balanceReads).toBe(0);
   const beforePolling = historyReads;
   await page.clock.runFor(3_001);
   await expect.poll(() => historyReads).toBe(beforePolling + 1);
+  // The empty result is loaded data, so a slow refresh must not replace it.
+  await expect(loadingPrompt).toHaveCount(0);
+  await expect(page.getByText("No intents from this wallet")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Refresh", exact: true }).locator("svg")).toHaveCSS("animation-name", "none");
+  releaseHistory();
   await page.clock.runFor(6_000);
   await expect.poll(() => historyReads).toBe(beforePolling + 3);
   const beforeFocus = historyReads;

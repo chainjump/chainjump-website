@@ -49,7 +49,7 @@ function renderHistory(swap: SwapHistory, nowSeconds: number, chainTimestamp = n
 describe("History", () => {
   it("labels a stale index and disables refunds until it catches up", () => {
     const markup = renderToStaticMarkup(<History account={ACCOUNT} swaps={[NO_BID_SWAP]} loading={false} error={null}
-      nowSeconds={200} chainTimestamp={200} expiringSwapId={null} indexStale={true} indexedBlock={100n} indexedAt={190000}
+      nowSeconds={200} chainTimestamp={200} expiringSwapId={null} indexStale={true} indexedBlock={100n}
       onConnect={() => undefined} onRefresh={() => undefined} onExpire={() => undefined} onCreate={() => undefined} />);
     expect(markup).toContain("History index is catching up");
     expect(markup).toContain("Waiting for index update…");

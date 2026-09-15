@@ -309,14 +309,13 @@ export default function App() {
               <History
                 account={wallet.account}
                 swaps={swaps}
-                loading={historyLoading}
+                loading={historyLoading && historySnapshot === null}
                 error={historyError}
                 nowSeconds={nowSeconds}
                 chainTimestamp={historySnapshot?.blockTimestamp ?? 0}
                 expiringSwapId={expiringSwapId}
                 pendingRefundIds={transactions.pending.flatMap((record) => record.action.kind === "refund" ? [record.action.swapId] : [])}
                 indexedBlock={historySnapshot?.blockNumber}
-                indexedAt={historySnapshot?.indexedAt}
                 indexStale={Boolean(historySnapshot && (historySnapshot.stale || nowSeconds * 1000 - historySnapshot.indexedAt > 60_000 ||
                   nowSeconds - historySnapshot.blockTimestamp > 120 || historySnapshot.blockNumber < (receiptFloors[wallet.account?.toLowerCase() ?? ""] ?? 0n)))}
                 onConnect={() => void wallet.connect()}

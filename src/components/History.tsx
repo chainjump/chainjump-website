@@ -22,7 +22,6 @@ interface HistoryProps {
   expiringSwapId: Hex | null;
   pendingRefundIds?: Hex[];
   indexedBlock?: bigint;
-  indexedAt?: number;
   indexStale?: boolean;
   onConnect: () => void;
   onRefresh: () => void;
@@ -196,7 +195,6 @@ export function History({
   expiringSwapId,
   pendingRefundIds = [],
   indexedBlock,
-  indexedAt,
   indexStale = false,
   onConnect,
   onRefresh,
@@ -232,7 +230,6 @@ export function History({
         <p className={`index-status${indexStale ? " stale" : ""}`} role="status">
           {indexStale ? "History index is catching up. Status may be outdated." : "History synchronized"}
           {` · block ${formatInteger(indexedBlock)}`}
-          {indexedAt ? ` · checked ${Math.max(0, Math.floor(nowSeconds - indexedAt / 1000))}s ago` : ""}
         </p>
       ) : null}
 
