@@ -15,6 +15,8 @@ Rewards paid in XMR. Anything not in scope will be analyzed and rewarded based o
 
 Rewards will increase as value transferred through Chainjump increases. The current maximum reward is $2,000.
 
+A working, executable proof-of-concept is recommended and may be required if the problem is not obvious via description.
+
 ## Rewards in scope
 
 ### [chainjump](https://github.com/chainjump/chainjump)
