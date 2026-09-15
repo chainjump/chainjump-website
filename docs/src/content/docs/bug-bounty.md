@@ -81,6 +81,7 @@ Only one reward is issued per underlying issue, even when several repositories a
 
 ## Invalid issues for all scopes
 
+- Issues in upstream dependencies, which should be reported upstream
 - Issues that violate security assumptions or are obviously known (e.g. "if the solver has lots of compute, the proof PoW can be faked", "Monero might not produce a block with the required difficulty in time", "Succinct can freeze the prover at the router level")
 - Issues that need the solver to use an obviously wrong non-default config
 - DDoS (solver or website)
