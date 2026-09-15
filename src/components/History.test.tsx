@@ -39,7 +39,7 @@ function renderHistory(swap: SwapHistory, nowSeconds: number, chainTimestamp = n
       chainTimestamp={chainTimestamp}
       expiringSwapId={null}
       onConnect={() => undefined}
-      onRefresh={() => undefined}
+      onRefresh={async () => undefined}
       onExpire={() => undefined}
       onCreate={() => undefined}
     />,
@@ -50,7 +50,7 @@ describe("History", () => {
   it("labels a stale index and disables refunds until it catches up", () => {
     const markup = renderToStaticMarkup(<History account={ACCOUNT} swaps={[NO_BID_SWAP]} loading={false} error={null}
       nowSeconds={200} chainTimestamp={200} expiringSwapId={null} indexStale={true} indexedBlock={100n}
-      onConnect={() => undefined} onRefresh={() => undefined} onExpire={() => undefined} onCreate={() => undefined} />);
+      onConnect={() => undefined} onRefresh={async () => undefined} onExpire={() => undefined} onCreate={() => undefined} />);
     expect(markup).toContain("History index is catching up");
     expect(markup).toContain("Waiting for index update…");
     expect(markup).not.toContain("Claim refund");

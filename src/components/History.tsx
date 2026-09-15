@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Address, Hex } from "viem";
 
 import { formatEthAmount, formatInteger, formatXmrAmount } from "../lib/amounts";
@@ -24,10 +24,12 @@ interface HistoryProps {
   indexedBlock?: bigint;
   indexStale?: boolean;
   onConnect: () => void;
-  onRefresh: () => void;
+  onRefresh: () => Promise<void>;
   onExpire: (swap: SwapHistory) => void;
   onCreate: () => void;
 }
+
+const MINIMUM_REFRESH_FEEDBACK_MS = 400;
 
 const STATUS_LABELS: Record<SwapStatus, string> = {
   auction: "Auction open",
@@ -202,6 +204,9 @@ export function History({
   onCreate,
 }: HistoryProps) {
   const [filter, setFilter] = useState<"all" | "active" | "complete">("all");
+  const [manualRefreshing, setManualRefreshing] = useState(false);
+  const manualRefreshInFlight = useRef(false);
+  const refreshing = loading || manualRefreshing;
   const visibleSwaps = useMemo(
     () => swaps.filter((swap) => {
       const status = deriveSwapStatus(swap, chainTimestamp);
@@ -212,6 +217,20 @@ export function History({
     [filter, chainTimestamp, swaps],
   );
 
+  async function refreshManually() {
+    if (loading || manualRefreshInFlight.current) return;
+    manualRefreshInFlight.current = true;
+    setManualRefreshing(true);
+    const feedbackDelay = new Promise<void>((resolve) => window.setTimeout(resolve, MINIMUM_REFRESH_FEEDBACK_MS));
+    try {
+      await onRefresh();
+    } finally {
+      await feedbackDelay;
+      manualRefreshInFlight.current = false;
+      setManualRefreshing(false);
+    }
+  }
+
   return (
     <section className="history-panel" aria-labelledby="history-title">
       <div className="history-heading">
@@ -220,8 +239,8 @@ export function History({
           <h1 id="history-title">History</h1>
         </div>
         {account ? (
-          <button className="icon-button" type="button" onClick={onRefresh} disabled={loading}>
-            <RefreshIcon className={loading ? "spinning" : ""} /> Refresh
+          <button className="icon-button" type="button" onClick={() => void refreshManually()} disabled={refreshing} aria-busy={refreshing}>
+            <RefreshIcon className={refreshing ? "spinning" : ""} /> Refresh
           </button>
         ) : null}
       </div>
@@ -250,7 +269,7 @@ export function History({
         <div className="history-empty">
           <h3>History could not be loaded</h3>
           <p>{error}</p>
-          <button className="secondary-button" type="button" onClick={onRefresh}>Try again</button>
+          <button className="secondary-button" type="button" onClick={() => void refreshManually()} disabled={refreshing} aria-busy={refreshing}>Try again</button>
         </div>
       ) : swaps.length === 0 ? (
         <div className="history-empty">

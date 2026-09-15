@@ -545,15 +545,21 @@ test("uses the connected balance minus twice the create-intent gas estimate", as
 });
 
 test("history refreshes quietly after the first load and reads only the event index", async ({ page }) => {
-  await page.clock.install();
+  const clockStart = new Date("2026-09-15T00:00:00Z");
+  await page.clock.install({ time: clockStart });
+  await page.clock.pauseAt(new Date(clockStart.getTime() + 1000));
   await blockExternalRequests(page);
   await installMetaMaskStub(page);
   let historyReads = 0;
   let balanceReads = 0;
   let releaseHistory!: () => void;
+  let delayNextHistory = false;
   await mockIndexedHistory(page, () => {
     historyReads++;
-    if (historyReads <= 2) return new Promise<void>((resolve) => { releaseHistory = resolve; });
+    if (historyReads <= 2 || delayNextHistory) {
+      delayNextHistory = false;
+      return new Promise<void>((resolve) => { releaseHistory = resolve; });
+    }
   });
   await page.route("**/api/rpc", async (route) => {
     const body = route.request().postDataJSON();
@@ -589,8 +595,33 @@ test("history refreshes quietly after the first load and reads only the event in
   });
   await expect.poll(() => historyReads).toBeGreaterThanOrEqual(beforeFocus + 2);
   const beforeManual = historyReads;
-  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  const refreshButton = page.getByRole("button", { name: "Refresh", exact: true });
+  await refreshButton.click();
   await expect.poll(() => historyReads).toBeGreaterThan(beforeManual);
+  await expect(refreshButton).toBeDisabled();
+  await expect(refreshButton.locator("svg")).toHaveCSS("animation-name", "spin");
+  await expect(loadingPrompt).toHaveCount(0);
+  await expect(page.getByText("No intents from this wallet")).toBeVisible();
+  await page.clock.runFor(399);
+  await expect(refreshButton).toBeDisabled();
+  await page.clock.runFor(1);
+  await expect(refreshButton).toBeEnabled();
+  await expect(refreshButton.locator("svg")).toHaveCSS("animation-name", "none");
+
+  // A completed automatic poll must not stop feedback for a slow manual request.
+  delayNextHistory = true;
+  const beforeSlowManual = historyReads;
+  await refreshButton.click();
+  await expect.poll(() => historyReads).toBe(beforeSlowManual + 1);
+  await page.clock.runFor(3_001);
+  await expect.poll(() => historyReads).toBeGreaterThan(beforeSlowManual + 1);
+  await expect(refreshButton).toBeDisabled();
+  await expect(refreshButton.locator("svg")).toHaveCSS("animation-name", "spin");
+  await expect(loadingPrompt).toHaveCount(0);
+  await expect(page.getByText("No intents from this wallet")).toBeVisible();
+  releaseHistory();
+  await expect(refreshButton).toBeEnabled();
+  await expect(refreshButton.locator("svg")).toHaveCSS("animation-name", "none");
   expect(balanceReads).toBe(0);
 
   await page.getByRole("navigation").getByRole("button", { name: "Swap", exact: true }).click();

@@ -319,7 +319,7 @@ export default function App() {
                 indexStale={Boolean(historySnapshot && (historySnapshot.stale || nowSeconds * 1000 - historySnapshot.indexedAt > 60_000 ||
                   nowSeconds - historySnapshot.blockTimestamp > 120 || historySnapshot.blockNumber < (receiptFloors[wallet.account?.toLowerCase() ?? ""] ?? 0n)))}
                 onConnect={() => void wallet.connect()}
-                onRefresh={() => void refreshHistory()}
+                onRefresh={refreshHistory}
                 onExpire={(swap) => void expireSwap(swap)}
                 onCreate={() => selectTab("swap")}
               />
