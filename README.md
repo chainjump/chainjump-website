@@ -14,6 +14,12 @@ restricted, mainnet-only Ethereum read gateway. The browser uses same-origin
 Monero observations remain in the browser. The existing KuCoin service continues
 to publish its combined quote every 25 seconds.
 
+The Swap view requires users to continue through a mainnet-testing notice on
+each page load. The notice explains the risk to real funds and links to the
+swap guide. Its single Continue button unlocks the form for that page visit;
+history, refunds, and pending transaction monitoring remain accessible without
+acknowledging the notice.
+
 **Live Ethereum RPC reads are neither cached nor deduplicated.** Identical
 accepted requests, concurrent or sequential, each make an upstream request.
 JSON-RPC batches and Multicall are disabled on this path; viem value caches and

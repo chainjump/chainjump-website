@@ -11,6 +11,7 @@ import {
   ZeroPercentIcon,
 } from "./components/Icons";
 import { IntentForm } from "./components/IntentForm";
+import { TestingNotice } from "./components/TestingNotice";
 import { WalletButton } from "./components/WalletButton";
 import { useWallet } from "./hooks/useWallet";
 import { useTransactions } from "./hooks/useTransactions";
@@ -40,6 +41,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>(() =>
     window.location.hash === "#history" ? "history" : "swap",
   );
+  const [testingAcknowledged, setTestingAcknowledged] = useState(false);
   const [network, setNetwork] = useState<MoneroNetworkObservation | null>(null);
   const [networkLoading, setNetworkLoading] = useState(true);
   const [networkError, setNetworkError] = useState<string | null>(null);
@@ -57,6 +59,10 @@ export default function App() {
   const historyRequest = useRef(0);
   const balanceRequest = useRef(0);
   const [nowSeconds, setNowSeconds] = useState(() => Math.floor(Date.now() / 1_000));
+
+  useEffect(() => {
+    if (testingAcknowledged) document.getElementById("eth-amount")?.focus();
+  }, [testingAcknowledged]);
 
   useEffect(() => {
     const interval = window.setInterval(() => setNowSeconds(Math.floor(Date.now() / 1_000)), 1_000);
@@ -277,7 +283,7 @@ export default function App() {
           {transactions.storageWarning ? <p className="form-message error" role="alert">Browser storage is unavailable. Keep this page open while confirmation is pending.</p> : null}
           <div className={activeTab === "history" ? "widget-frame history-frame" : "widget-frame"}>
             {/* Keep pending intent state when navigating between tabs. */}
-            <div hidden={activeTab !== "swap"}>
+            <div hidden={activeTab !== "swap"} inert={!testingAcknowledged}>
               <IntentForm
                 account={wallet.account}
                 chainId={wallet.chainId}
@@ -356,6 +362,13 @@ export default function App() {
           <a href="https://github.com/chainjump" target="_blank" rel="noreferrer">GitHub <ArrowUpRightIcon /></a>
         </div>
       </section>
+
+      {activeTab === "swap" && !testingAcknowledged ? (
+        <TestingNotice
+          onContinue={() => setTestingAcknowledged(true)}
+          onHistory={() => selectTab("history")}
+        />
+      ) : null}
 
       {notice ? (
         <aside className={`toast ${notice.tone}`} role="status" aria-live="polite">

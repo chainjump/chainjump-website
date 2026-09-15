@@ -684,7 +684,8 @@ summary:focus-visible {
 }
 
 .settings-dialog,
-.review-dialog {
+.review-dialog,
+.testing-dialog {
   width: min(100%, 520px);
   max-height: calc(100vh - 44px);
   overflow-y: auto;
@@ -693,6 +694,45 @@ summary:focus-visible {
   border-radius: 22px;
   background: var(--paper);
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.25);
+}
+
+.testing-dialog {
+  width: min(calc(100% - 40px), 480px);
+  color: var(--ink);
+}
+
+.testing-dialog::backdrop {
+  background: rgba(10, 18, 15, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.testing-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 26px;
+  letter-spacing: -0.035em;
+}
+
+.testing-dialog p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.testing-dialog a {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.testing-dialog > .primary-button {
+  width: 100%;
+}
+
+.testing-dialog .testing-history {
+  margin: 18px 0 0;
+  font-size: 12px;
 }
 
 .dialog-heading {
@@ -1348,7 +1388,7 @@ summary:focus-visible {
   .card-heading { margin-bottom: 19px; }
   .token-value-row input, .token-value-row output { font-size: 29px; }
   .dialog-backdrop { padding: 10px; }
-  .settings-dialog, .review-dialog { max-height: calc(100vh - 20px); padding: 20px; border-radius: 18px; }
+  .settings-dialog, .review-dialog, .testing-dialog { max-height: calc(100vh - 20px); padding: 20px; border-radius: 18px; }
   .segmented-options { grid-template-columns: repeat(2, 1fr); }
   .segmented-options.compact-options { grid-template-columns: repeat(3, 1fr); }
   .review-quote { align-items: flex-start; flex-direction: column; gap: 3px; }

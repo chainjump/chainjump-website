@@ -1,0 +1,42 @@
+import { useEffect, useRef } from "react";
+
+export function TestingNotice({ onContinue, onHistory }: {
+  onContinue: () => void;
+  onHistory: () => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const continueRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    continueRef.current?.focus();
+    return () => dialog?.close();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="testing-dialog"
+      aria-labelledby="testing-title"
+      aria-describedby="testing-description testing-docs"
+      onCancel={(event) => event.preventDefault()}
+    >
+      <h2 id="testing-title">Mainnet testing</h2>
+      <p id="testing-description">
+        Chainjump is still undergoing mainnet testing. Swaps use real ETH and XMR.
+        Bugs may cause failed swaps or loss of funds.
+      </p>
+      <p id="testing-docs">
+        Please <a href="https://docs.chainjump.org/guides/create-swap/" target="_blank" rel="noreferrer">read the docs</a> before continuing.
+      </p>
+      <button ref={continueRef} className="primary-button" type="button" onClick={onContinue}>Continue</button>
+      <p className="testing-history">
+        Already have a swap? <a href="#history" onClick={(event) => {
+          event.preventDefault();
+          onHistory();
+        }}>View history and refunds</a>.
+      </p>
+    </dialog>
+  );
+}

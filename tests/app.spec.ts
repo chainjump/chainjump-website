@@ -5,6 +5,15 @@ import { MONERO_NODES } from "../src/lib/monero-network";
 
 const TEST_ACCOUNT = "0x1111111111111111111111111111111111111111";
 
+async function continueThroughTestingNotice(page: Page) {
+  await page.getByRole("dialog", { name: "Mainnet testing" }).getByRole("button", { name: "Continue", exact: true }).click();
+}
+
+async function openSwap(page: Page) {
+  await page.goto("/");
+  await continueThroughTestingNotice(page);
+}
+
 async function blockExternalRequests(page: Page) {
   await page.route(/^https:\/\//, (route) => route.abort("blockedbyclient"));
   await page.route("**/api/kucoin/**", (route) => route.abort("blockedbyclient"));
@@ -126,6 +135,66 @@ async function mockMoneroNetwork(page: Page, onRead = () => {}) {
   }
 }
 
+for (const width of [1280, 320]) test(`mainnet testing notice gates new swaps with one button at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 720 });
+  await blockExternalRequests(page);
+  await page.goto("/");
+
+  const notice = page.getByRole("dialog", { name: "Mainnet testing" });
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText("Swaps use real ETH and XMR.");
+  await expect(notice).toContainText("Bugs may cause failed swaps or loss of funds.");
+  await expect(notice).toContainText("Please read the docs before continuing.");
+  await expect(notice.getByRole("link", { name: "read the docs" })).toHaveAttribute("href", "https://docs.chainjump.org/guides/create-swap/");
+  await expect(notice.getByRole("link", { name: "read the docs" })).toHaveAttribute("target", "_blank");
+  await expect(notice.getByRole("checkbox")).toHaveCount(0);
+  await expect(notice.getByRole("button")).toHaveCount(1);
+  await expect(notice.getByRole("button", { name: "Continue", exact: true })).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await page.mouse.click(4, 4);
+  await expect(notice).toBeVisible();
+  const amount = page.locator("#eth-amount");
+  await amount.evaluate((input) => input.focus());
+  await expect(amount).not.toBeFocused();
+  await notice.getByRole("button", { name: "Continue", exact: true }).focus();
+  for (let tab = 0; tab < 4; tab++) {
+    await page.keyboard.press("Tab");
+    // Native dialogs may move focus to browser chrome, reported as body, but
+    // must never make controls on the underlying page keyboard-accessible.
+    expect(await notice.evaluate((dialog) => document.activeElement === document.body || dialog.contains(document.activeElement))).toBe(true);
+  }
+  const bounds = await notice.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+  expect(bounds!.y).toBeGreaterThanOrEqual(0);
+  expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(720);
+  expect(await notice.evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth)).toBe(true);
+
+  // Existing swaps remain reachable without acknowledging new-swap risks.
+  await notice.getByRole("link", { name: "View history and refunds" }).click();
+  await expect(notice).toHaveCount(0);
+  await expect(page).toHaveURL(/#history$/);
+  await expect(page.getByText("Connect to see your history")).toBeVisible();
+  await page.reload();
+  await expect(notice).toHaveCount(0);
+  const navigation = page.getByRole("navigation", { name: "Primary navigation" });
+  await navigation.getByRole("button", { name: "Swap", exact: true }).click();
+  await expect(notice).toBeVisible();
+
+  await continueThroughTestingNotice(page);
+  await expect(notice).toHaveCount(0);
+  await expect(amount).toBeFocused();
+  await amount.fill("0.01");
+  await navigation.getByRole("button", { name: "History", exact: true }).click();
+  await navigation.getByRole("button", { name: "Swap", exact: true }).click();
+  await expect(notice).toHaveCount(0);
+  await expect(amount).toHaveValue("0.01");
+  await page.reload();
+  await expect(notice).toBeVisible();
+});
+
 for (const gatewayAvailable of [true, false]) test(
   gatewayAvailable ? "intent review needs no public Ethereum RPCs and still enforces the wallet network"
     : "an unavailable gateway blocks intent review without requesting a wallet signature",
@@ -143,7 +212,7 @@ for (const gatewayAvailable of [true, false]) test(
     await mockKucoinMarket(page);
     await mockMoneroNetwork(page);
     if (!gatewayAvailable) await page.route("**/api/rpc", (route) => route.fulfill({ status: 503, body: "Unavailable" }));
-    await page.goto("/");
+    await openSwap(page);
     await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
     await page.getByLabel("ETH to swap").fill("0.01");
     await page.getByRole("textbox", { name: "Monero recipient" }).fill(
@@ -248,7 +317,7 @@ for (const scenario of [
 
 test("renders only the tabbed swap widget and docs prompt when upstreams are unavailable", async ({ page }) => {
   await blockExternalRequests(page);
-  await page.goto("/");
+  await openSwap(page);
 
   await expect(page.getByRole("heading", { name: "Swap", exact: true })).toBeVisible();
   await expect(page.getByRole("navigation").getByRole("button", { name: "Swap" })).toBeVisible();
@@ -314,7 +383,7 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
 test("deducts the fixed XMR amount from preview and minimum without changing selected slippage", async ({ page }) => {
   const kucoinRequests: string[] = [];
   await mockKucoinMarket(page, kucoinRequests);
-  await page.goto("/");
+  await openSwap(page);
 
   await expect(page.getByText("KuCoin market · 1 ETH = 5 XMR")).toBeVisible();
   expect(kucoinRequests).toEqual(["/api/kucoin/quote"]);
@@ -372,7 +441,7 @@ for (const tightSlippage of [false, true]) test(
       else return route.fallback();
       await route.fulfill({ json: { jsonrpc: "2.0", id: body.id, result } });
     });
-    await page.goto("/");
+    await openSwap(page);
     await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
     await page.getByLabel("ETH to swap").fill("0.02");
     await page.getByRole("textbox", { name: "Monero recipient" }).fill(
@@ -412,7 +481,7 @@ test("blocks amounts that cannot cover the fixed deduction and recovers when inc
   await mockEthereumForMaximumBalance(page);
   await mockKucoinMarket(page);
   await mockMoneroNetwork(page);
-  await page.goto("/");
+  await openSwap(page);
   await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
   await page.getByRole("textbox", { name: "Monero recipient" }).fill(
     "8AW7SotwFrqfAKnibspuuhfowW4g3asvpQvdrTmPcpNr2GmXPtBBSxUPZQATAt8Vw2hiX9GDyxB4tMNgHjwt8qYsCeFDVvn",
@@ -430,7 +499,7 @@ test("blocks amounts that cannot cover the fixed deduction and recovers when inc
 test("connects an injected wallet without a hosted account service", async ({ page }) => {
   await blockExternalRequests(page);
   await installMetaMaskStub(page);
-  await page.goto("/");
+  await openSwap(page);
 
   await page.getByRole("button", { name: "Connect wallet" }).first().click();
   const walletButton = page.locator(".wallet-button");
@@ -459,7 +528,7 @@ test("uses the connected balance minus twice the create-intent gas estimate", as
     balanceReads++;
     await route.fulfill({ contentType: "application/json", body: JSON.stringify({ jsonrpc: "2.0", id: body.id, result: toHex(balance) }) });
   });
-  await page.goto("/");
+  await openSwap(page);
 
   await page.getByRole("button", { name: "Connect wallet" }).first().click();
   const maximumButton = page.getByRole("button", { name: "Use maximum balance" });
@@ -510,6 +579,7 @@ test("3-second history polling, manual refresh, and focus read only the event in
   expect(balanceReads).toBe(0);
 
   await page.getByRole("navigation").getByRole("button", { name: "Swap", exact: true }).click();
+  await continueThroughTestingNotice(page);
   await expect(page.getByRole("button", { name: "Use maximum balance" })).toHaveText("Balance 1");
   const afterOpeningSwap = balanceReads;
   await page.clock.runFor(36_001);
@@ -542,6 +612,7 @@ test("Monero observations and quote polling run only on Swap, with fresh reads f
 
   const navigation = page.getByRole("navigation");
   await navigation.getByRole("button", { name: "Swap", exact: true }).click();
+  await continueThroughTestingNotice(page);
   await expect(page.getByText("KuCoin market · 1 ETH = 5 XMR")).toBeVisible();
   await expect.poll(() => moneroRequests).toBe(MONERO_NODES.length);
   expect(quoteRequests).toHaveLength(1);
@@ -628,7 +699,7 @@ test("balance refreshes follow wallet changes and ignore late replies from a pre
     await route.fulfill({ contentType: "application/json", body: JSON.stringify({ jsonrpc: "2.0", id: body.id,
       result: toHex((account === TEST_ACCOUNT ? 1n : 2n) * 10n ** 18n) }) });
   });
-  await page.goto("/");
+  await openSwap(page);
   await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
   await expect.poll(() => reads.length).toBe(1);
   await emitWalletEvent(page, "accountsChanged", [secondAccount]);
@@ -658,7 +729,7 @@ test("balance refreshes follow wallet changes and ignore late replies from a pre
 test("keeps the complete interface inside a narrow mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await blockExternalRequests(page);
-  await page.goto("/");
+  await openSwap(page);
 
   const dimensions = await page.evaluate(() => ({
     clientWidth: document.documentElement.clientWidth,
