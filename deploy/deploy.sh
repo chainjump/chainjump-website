@@ -83,7 +83,7 @@ if [[ "${source_root}" == "${deploy_root}" ]]; then
     fail "run this script from a source checkout, not ${deploy_root}"
 fi
 
-for required_command in certbot curl getent nginx node npm openssl rsync stat systemctl tor; do
+for required_command in certbot curl getent nginx node npm openssl rsync runuser stat systemctl tor; do
     command -v "${required_command}" >/dev/null \
         || fail "required command not found: ${required_command}"
 done
@@ -265,7 +265,7 @@ install -m 0644 "${deploy_root}/deploy/tor/chainjump.conf" /etc/tor/torrc.d/chai
 if ! grep -Fxq '%include /etc/tor/torrc.d/chainjump.conf' /etc/tor/torrc; then
     printf '\n%%include /etc/tor/torrc.d/chainjump.conf\n' >> /etc/tor/torrc
 fi
-tor --verify-config -f /etc/tor/torrc
+runuser -u debian-tor -- tor --verify-config -f /etc/tor/torrc
 systemctl enable --now tor.service
 systemctl reload-or-restart tor@default.service
 systemctl is-active --quiet tor@default.service || fail "Tor did not remain active"
