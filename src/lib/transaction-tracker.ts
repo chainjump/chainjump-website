@@ -36,6 +36,7 @@ export function trackTransaction({
   fromBlock,
   nonce: savedNonce,
   submittedAt = Date.now(),
+  readNonce,
   onNonce,
   onRateLimit,
 }: {
@@ -45,6 +46,7 @@ export function trackTransaction({
   fromBlock: bigint;
   nonce?: number;
   submittedAt?: number;
+  readNonce?: () => Promise<number | undefined>;
   onNonce?: (nonce: number) => void;
   onRateLimit?: (retryAt: number) => void;
 }): TransactionTracker {
@@ -53,6 +55,7 @@ export function trackTransaction({
   let polling = false;
   let checkRequested = false;
   let retryAt = 0;
+  let nonceLookupStarted = false;
   let backfillBlock: bigint | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let resolveReceipt!: (receipt: TransactionReceipt) => void;
@@ -89,7 +92,20 @@ export function trackTransaction({
         nonce = transaction.nonce;
         onNonce?.(nonce);
       } catch (error) {
-        if (rpcRetryAt(error) > Date.now()) throw error;
+        if (rpcRetryAt(error) > Date.now()) {
+          if (readNonce && !nonceLookupStarted && !stopped) {
+            nonceLookupStarted = true;
+            // Capture replacement metadata during the cooldown without delaying
+            // receipt tracking or recreating a record after this monitor stops.
+            void readNonce().then((value) => {
+              if (!stopped && nonce === undefined && value !== undefined) {
+                nonce = value;
+                onNonce?.(value);
+              }
+            }).catch(() => undefined);
+          }
+          throw error;
+        }
         // Still check the original receipt if transaction lookup is unavailable.
         // Without its actual nonce we cannot safely infer a replacement.
       }

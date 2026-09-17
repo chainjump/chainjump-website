@@ -243,14 +243,20 @@ for (const scenario of [
   { name: "wallet reconnection", reconnect: true, reverted: false },
   { name: "a reverted refund after reconnection", reconnect: true, reverted: true },
   { name: "website quota exhaustion", reconnect: true, reverted: false, rateLimited: true },
+  { name: "a refund cancellation during a quota pause", reconnect: true, reverted: false, rateLimited: true, replacement: "cancel" },
+  { name: "a refund speed-up during a quota pause", reconnect: true, reverted: false, rateLimited: true, replacement: "speedup" },
 ]) test(`refund tracking survives reload and ${scenario.name} without a second signature`, async ({ page }) => {
   const rateLimited = "rateLimited" in scenario;
+  const replaced = "replacement" in scenario;
+  const cancelled = replaced && scenario.replacement === "cancel";
   if (rateLimited) await page.clock.install();
   const hash = toHex(31n, { size: 32 });
+  const confirmedHash = replaced ? toHex(33n, { size: 32 }) : hash;
   const swapId = toHex(32n, { size: 32 });
   const blockNumber = CONTRACT_DEPLOYMENT_BLOCK + 50n;
   const blockHash = toHex(blockNumber, { size: 32 });
   let mined = false;
+  let blocked = rateLimited;
   let receiptReads = 0;
   let balanceReads = 0;
   await blockExternalRequests(page);
@@ -264,6 +270,7 @@ for (const scenario of [
       if (method === "eth_chainId") return "0x1";
       if (method === "eth_call") return "0x";
       if (method === "eth_blockNumber") return block;
+      if (method === "eth_getTransactionByHash") return { hash, from: account, nonce: "0x7" };
       if (method === "eth_sendTransaction") { state.signatureRequests++; return hash; }
       throw new Error(`Unexpected wallet request: ${method}`);
     } };
@@ -277,11 +284,11 @@ for (const scenario of [
         minimumXmrAmount: "1", minimumPaymentHeight: "1", randomxDifficulty: "1", auctionEndTimestamp: now - 60,
         deadlineTimestamp: now + 3540, events: [{ kind: "created", transactionHash: toHex(30n, { size: 32 }),
           blockNumber: String(CONTRACT_DEPLOYMENT_BLOCK), logIndex: 0, timestamp: now - 121 },
-        ...(mined && !scenario.reverted ? [{ kind: "expired", transactionHash: hash, blockNumber: String(blockNumber), logIndex: 0, timestamp: now }] : [])] }] }) });
+        ...(mined && !scenario.reverted && !cancelled ? [{ kind: "expired", transactionHash: confirmedHash, blockNumber: String(blockNumber), logIndex: 0, timestamp: now }] : [])] }] }) });
   });
   await page.route("**/api/rpc", async (route) => {
     const body = route.request().postDataJSON();
-    if (rateLimited && body.method === "eth_call") {
+    if (blocked) {
       await route.fulfill({ status: 429, headers: { "retry-after": "60" }, contentType: "application/json",
         body: JSON.stringify({ jsonrpc: "2.0", id: body.id, error: { code: -32005, message: "Daily request limit reached" } }) });
       return;
@@ -291,14 +298,15 @@ for (const scenario of [
     else if (body.method === "eth_chainId") result = "0x1";
     else if (body.method === "eth_getBalance") { balanceReads++; result = toHex(10n ** 18n); }
     else if (body.method === "eth_blockNumber") result = toHex(blockNumber);
-    else if (body.method === "eth_getTransactionCount") result = "0x7";
-    else if (body.method === "eth_getTransactionByHash") result = { hash, from: TEST_ACCOUNT, to: CONTRACT_ADDRESS, nonce: "0x7", type: "0x2" };
-    else if (body.method === "eth_getBlockByNumber") result = { number: toHex(blockNumber), hash: blockHash, timestamp: toHex(Math.floor(Date.now() / 1000)), transactions: [] };
+    else if (body.method === "eth_getTransactionCount") result = mined ? "0x8" : "0x7";
+    else if (body.method === "eth_getTransactionByHash") result = mined && replaced ? null : { hash, from: TEST_ACCOUNT, to: CONTRACT_ADDRESS, nonce: "0x7", type: "0x2" };
+    else if (body.method === "eth_getBlockByNumber") result = { number: toHex(blockNumber), hash: blockHash, timestamp: toHex(Math.floor(Date.now() / 1000)),
+      transactions: mined ? [{ hash: confirmedHash, from: TEST_ACCOUNT, nonce: "0x7" }] : [] };
     else if (body.method === "eth_getTransactionReceipt") {
       receiptReads++;
-      result = mined ? { transactionHash: hash, blockHash, blockNumber: toHex(blockNumber), from: TEST_ACCOUNT, to: CONTRACT_ADDRESS,
+      result = mined && body.params[0] === confirmedHash ? { transactionHash: confirmedHash, blockHash, blockNumber: toHex(blockNumber), from: TEST_ACCOUNT, to: cancelled ? TEST_ACCOUNT : CONTRACT_ADDRESS,
         transactionIndex: "0x0", status: scenario.reverted ? "0x0" : "0x1", type: "0x2", cumulativeGasUsed: "0x5208", gasUsed: "0x5208", effectiveGasPrice: "0x1",
-        logsBloom: "0x", contractAddress: null, logs: [{ address: CONTRACT_ADDRESS, transactionHash: hash, transactionIndex: "0x0",
+        logsBloom: "0x", contractAddress: null, logs: cancelled ? [] : [{ address: CONTRACT_ADDRESS, transactionHash: confirmedHash, transactionIndex: "0x0",
           blockHash, blockNumber: toHex(blockNumber), logIndex: "0x0", removed: false, data: "0x",
           topics: encodeEventTopics({ abi: CHAINJUMP_ABI, eventName: "SwapExpired", args: { swapId } }) }] } : null;
     }
@@ -311,23 +319,27 @@ for (const scenario of [
   if (rateLimited) {
     await expect(page.getByText(/Confirmation checks resume after/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Check again" })).toBeDisabled();
-    await page.clock.runFor(60_001);
   }
+  // The nonce must be persisted while gateway reads are still blocked.
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("chainjump.pending.v1") ?? "{}").transactions?.[0]?.nonce)).toBe(7);
   await expect.poll(() => page.evaluate(() => (window as unknown as { signatureRequests: number }).signatureRequests)).toBe(1);
+  if (replaced) mined = true; // The original disappears before the quota reset/reload.
   const before = receiptReads;
   await page.reload();
   await expect(page.getByRole("banner").getByRole("button", { name: "Connect wallet" })).toBeVisible();
   await expect(page.getByText(/1 transaction awaiting confirmation/)).toBeVisible();
-  await expect.poll(() => receiptReads).toBeGreaterThan(before);
+  if (rateLimited) await expect(page.getByText(/Confirmation checks resume after/)).toBeVisible();
+  else await expect.poll(() => receiptReads).toBeGreaterThan(before);
   if (scenario.reconnect) await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
   expect(balanceReads).toBe(0); // History and pending tracking do not poll balances.
   mined = true;
-  await page.getByRole("button", { name: "Check again" }).click();
-  await expect(page.locator(".toast").getByText(scenario.reverted ? "Refund not completed" : "Escrow refunded", { exact: true })).toBeVisible();
+  if (rateLimited) { blocked = false; await page.clock.runFor(60_001); }
+  else await page.getByRole("button", { name: "Check again" }).click();
+  await expect(page.locator(".toast").getByText(scenario.reverted || cancelled ? "Refund not completed" : "Escrow refunded", { exact: true })).toBeVisible();
   await expect.poll(() => balanceReads).toBe(scenario.reconnect ? 1 : 0);
   expect(await page.evaluate(() => (window as unknown as { signatureRequests: number }).signatureRequests)).toBe(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("chainjump.pending.v1") ?? "{}").transactions)).toEqual([]);
+  if (cancelled) await expect(page.getByRole("button", { name: "Claim refund" })).toBeEnabled();
 });
 
 for (const limited of [false, true]) test(`old pending records retain slow polling across reloads${limited ? " and respect a quota pause" : ""}`, async ({ page }) => {

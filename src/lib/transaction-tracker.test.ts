@@ -125,6 +125,58 @@ describe("page-lifetime transaction tracking", () => {
     await vi.advanceTimersByTimeAsync(1);
     await expect(tracker.receipt).resolves.toEqual(confirmedReceipt(ORIGINAL_HASH, 101n));
   });
+
+  it("saves the wallet nonce during a quota pause and recovers a replacement after it resets", async () => {
+    const retryAt = Date.now() + 120_000;
+    rpc.getTransaction.mockRejectedValue(new RpcRateLimitError(retryAt));
+    const onNonce = vi.fn();
+    const onRateLimit = vi.fn();
+    const readNonce = vi.fn(async () => { await new Promise((resolve) => setTimeout(resolve, 1000)); return NONCE; });
+    const tracker = trackTransaction({ hash: ORIGINAL_HASH, account: ACCOUNT, fromBlock: 100n, readNonce, onNonce, onRateLimit });
+    trackers.push(tracker);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onRateLimit).toHaveBeenCalledWith(retryAt);
+    expect(onNonce).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(onNonce).toHaveBeenCalledExactlyOnceWith(NONCE);
+    expect(rpc.getTransactionReceipt).not.toHaveBeenCalled();
+    rpc.getTransaction.mockRejectedValue(new TransactionNotFoundError({ hash: ORIGINAL_HASH }));
+    head = 140n; minedAt = 112n;
+    await vi.advanceTimersByTimeAsync(119_000);
+    await expect(tracker.receipt).resolves.toEqual(confirmedReceipt(REPLACEMENT_HASH, 112n));
+    expect(readNonce).toHaveBeenCalledTimes(1);
+    expect(rpc.getTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("continues receipt tracking if wallet nonce recovery fails, without repeating the fallback", async () => {
+    rpc.getTransaction.mockRejectedValue(new RpcRateLimitError(Date.now() + 10_000));
+    const readNonce = vi.fn().mockRejectedValue(new Error("Wallet disconnected"));
+    const onNonce = vi.fn();
+    const tracker = trackTransaction({ hash: ORIGINAL_HASH, account: ACCOUNT, fromBlock: 100n, readNonce, onNonce });
+    trackers.push(tracker);
+    await vi.advanceTimersByTimeAsync(0);
+    rpc.getTransaction.mockRejectedValue(new RpcRateLimitError(Date.now() + 20_000));
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(readNonce).toHaveBeenCalledTimes(1);
+    expect(onNonce).not.toHaveBeenCalled();
+    rpc.getTransactionReceipt.mockResolvedValue(confirmedReceipt(ORIGINAL_HASH, 101n));
+    await vi.advanceTimersByTimeAsync(10_000);
+    await expect(tracker.receipt).resolves.toEqual(confirmedReceipt(ORIGINAL_HASH, 101n));
+  });
+
+  it("ignores a late wallet nonce once the tracker is stopped", async () => {
+    rpc.getTransaction.mockRejectedValue(new RpcRateLimitError(Date.now() + 120_000));
+    let finish!: (nonce: number) => void;
+    const readNonce = vi.fn(() => new Promise<number>((resolve) => { finish = resolve; }));
+    const onNonce = vi.fn();
+    const tracker = trackTransaction({ hash: ORIGINAL_HASH, account: ACCOUNT, fromBlock: 100n, readNonce, onNonce });
+    trackers.push(tracker);
+    await vi.advanceTimersByTimeAsync(0);
+    tracker.stop(); finish(NONCE);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onNonce).not.toHaveBeenCalled();
+  });
+
   it("resumes with a persisted nonce even after the original disappeared", async () => {
     rpc.getTransaction.mockRejectedValue(new Error("unknown original"));
     head = 140n; minedAt = 112n;

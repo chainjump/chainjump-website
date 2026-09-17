@@ -21,6 +21,8 @@ const BASIS_POINTS = 10_000n;
 
 export const liveRpcTransport: Transport = (options) => {
   let retryAt = 0;
+  let active = 0;
+  const waiting: Array<() => void> = [];
   const origin = typeof window === "undefined" ? "http://localhost" : window.location.origin;
   const transport = http(new URL("/api/rpc", origin).href, {
     batch: false,
@@ -41,11 +43,20 @@ export const liveRpcTransport: Transport = (options) => {
     // that option at the transport boundary as well as disabling value caches.
     request: (async (args, requestOptions) => {
       if (Date.now() < retryAt) throw new RpcRateLimitError(retryAt);
+      // Match the gateway's per-IP concurrency limit. Hand each freed slot to
+      // the next request immediately, without merging reads or spacing them out.
+      if (active < 4) active++;
+      else await new Promise<void>((resolve) => waiting.push(resolve));
       try {
+        if (Date.now() < retryAt) throw new RpcRateLimitError(retryAt);
         return await transport.request(args, { ...requestOptions, dedupe: false });
       } catch (error) {
         if (Date.now() < retryAt) throw new RpcRateLimitError(retryAt);
         throw error;
+      } finally {
+        const next = waiting.shift();
+        if (next) next();
+        else active--;
       }
     }) as typeof transport.request,
   };
@@ -76,6 +87,26 @@ export async function prepareRefund(provider: EthereumProvider, account: Address
       chain: mainnet, ccipRead: false, cacheTime: 0, batch: { multicall: false },
       transport: custom(provider as EIP1193Provider, { retryCount: 0 }),
     }));
+  }
+}
+
+/** Recover the actual submitted nonce while website RPC access is paused. */
+export async function readWalletNonce(provider: EthereumProvider, account: Address, hash: Hex): Promise<number | undefined> {
+  const client = createPublicClient({
+    chain: mainnet, cacheTime: 0, transport: custom(provider as EIP1193Provider, { retryCount: 0 }),
+  });
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      if (await walletChainId(provider) !== 1) return;
+      const transaction = await client.getTransaction({ hash });
+      if (await walletChainId(provider) !== 1) return;
+      if (transaction.hash.toLowerCase() === hash.toLowerCase() && transaction.from.toLowerCase() === account.toLowerCase() &&
+          Number.isSafeInteger(transaction.nonce) && transaction.nonce >= 0) return transaction.nonce;
+      return;
+    } catch {
+      // A freshly broadcast transaction may not yet be visible to the wallet RPC.
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
   }
 }
 

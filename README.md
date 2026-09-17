@@ -388,7 +388,10 @@ that proves the caller owns a transaction.
 Requests/responses are bounded at 16 KiB/4 MiB. The gateway limits each client to
 four concurrent RPC requests and the service to sixteen, with unweighted token
 limits (default 120/IP/minute and 1,200 globally/minute, allowing bursts).
-Every request consumes one token. Nginx overwrites the client-IP
+The browser queues live reads at four concurrent requests per page, starting the
+next request as soon as a slot opens. Each queued RPC request remains separate;
+receipt/block consistency checks still apply. Every request consumes one token.
+Nginx overwrites the client-IP
 header and adds an outer 10-request/second IP limit. Origin checks are additional
 browser hygiene, not an anti-bot guarantee. API access logs are disabled to avoid
 recording wallet-query associations, and upstream error messages are sanitized.
@@ -405,6 +408,11 @@ counters survive restarts. Shared IPs share an allowance; changing IPs does not
 bypass the global caps. Daily exhaustion returns HTTP 429 with `Retry-After`
 until midnight UTC. History stays readable; live confirmation tracking resumes
 after the cooldown, including for refunds prepared through the wallet fallback.
+If a newly submitted refund's nonce lookup is quota-blocked, the browser makes
+up to three lookups through the submitting wallet, one second apart after errors.
+It verifies mainnet, the submitted hash, and sender before saving the actual nonce
+in the pending record. This preserves replacement/cancellation recovery after a
+reload and quota reset; it never guesses a nonce from the account's current count.
 These are request caps, not currency or provider-RU budgets. They can be adjusted
 in the private environment file. The minute settings are now
 `CHAINJUMP_WEB_RPC_CLIENT_REQUESTS_PER_MINUTE` and

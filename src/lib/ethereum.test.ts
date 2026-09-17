@@ -1,10 +1,40 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { browserWalletClient, maximumIntentValue, prepareRefund, publicClient } from "./ethereum";
+import { browserWalletClient, maximumIntentValue, prepareRefund, publicClient, readWalletNonce } from "./ethereum";
 import { CONTRACT_ADDRESS } from "./contract";
 import { RpcRateLimitError } from "./rpc-rate-limit";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
+
+describe("wallet nonce recovery", () => {
+  const account = "0x1111111111111111111111111111111111111111";
+  const hash = `0x${"11".repeat(32)}` as const;
+  it.each(["delayed", "unavailable", "hash", "sender", "nonce", "network", "network change"])("handles %s metadata safely", async (scenario) => {
+    vi.useFakeTimers();
+    let lookups = 0;
+    let chainReads = 0;
+    const request = vi.fn(async ({ method, params }: { method: string; params?: unknown[] }) => {
+      if (method === "eth_chainId") {
+        chainReads++;
+        return scenario === "network" || (scenario === "network change" && chainReads > 1) ? "0xa" : "0x1";
+      }
+      expect(method).toBe("eth_getTransactionByHash");
+      expect(params).toEqual([hash]);
+      lookups++;
+      if (scenario === "unavailable" || (scenario === "delayed" && lookups === 1)) throw new Error("RPC unavailable");
+      if (scenario === "delayed" && lookups === 2) return null;
+      return { hash: scenario === "hash" ? `0x${"22".repeat(32)}` : hash,
+        from: scenario === "sender" ? `0x${"22".repeat(20)}` : account,
+        nonce: scenario === "nonce" ? "0x20000000000000" : "0x7" };
+    });
+    const result = readWalletNonce({ request } as unknown as EthereumProvider, account, hash);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await expect(result).resolves.toBe(scenario === "delayed" ? 7 : undefined);
+    expect(lookups).toBeLessThanOrEqual(3);
+    if (["delayed", "unavailable"].includes(scenario)) expect(lookups).toBe(3);
+    if (scenario === "network") expect(lookups).toBe(0);
+  });
+});
 
 it("prepares quota-blocked refunds through the mainnet wallet without signing or using another website RPC", async () => {
   vi.spyOn(publicClient, "simulateContract").mockRejectedValue(new RpcRateLimitError(Date.now() + 60_000));

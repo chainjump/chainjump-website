@@ -19,6 +19,7 @@ import {
   browserWalletClient,
   prepareRefund,
   publicClient,
+  readWalletNonce,
   readableWalletError,
 } from "./lib/ethereum";
 import { loadSwapHistory, type SwapHistory, type SwapHistorySnapshot } from "./lib/history";
@@ -236,10 +237,12 @@ export default function App() {
 
     setExpiringSwapId(swap.swapId);
     try {
-      const { request, fromBlock } = await prepareRefund(wallet.provider, wallet.account, swap.swapId);
-      const client = browserWalletClient(wallet.provider, wallet.account);
+      const { account, provider } = wallet;
+      const { request, fromBlock } = await prepareRefund(provider, account, swap.swapId);
+      const client = browserWalletClient(provider, account);
       const hash = await client.writeContract(request);
-      transactions.submit({ hash, account: wallet.account, fromBlock, action: { kind: "refund", swapId: swap.swapId } });
+      transactions.submit({ hash, account, fromBlock, action: { kind: "refund", swapId: swap.swapId } },
+        () => readWalletNonce(provider, account, hash));
       setNotice({ tone: "pending", title: "Refund submitted", detail: "Waiting for Ethereum confirmation.", hash });
     } catch (error) {
       setNotice({ tone: "error", title: "Refund not completed", detail: readableWalletError(error) });

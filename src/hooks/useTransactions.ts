@@ -13,12 +13,12 @@ export function useTransactions(onResult: (record: PendingTransaction, receipt: 
   callback.current = onResult;
   const mounted = useRef(true);
 
-  const submit = useCallback((submission: PendingTransactionSubmission): TransactionTracker => {
+  const submit = useCallback((submission: PendingTransactionSubmission, readNonce?: () => Promise<number | undefined>): TransactionTracker => {
     const existing = active.current.get(submission.hash);
     if (existing) return existing;
     const record: PendingTransaction = { ...submission, submittedAt: submission.submittedAt ?? Date.now() };
     if (!savePendingTransaction(record)) setStorageWarning(true);
-    const tracker = trackTransaction({ ...record, onRateLimit: (deadline) => setRetryAt((current) => Math.max(current, deadline)), onNonce: (nonce) => {
+    const tracker = trackTransaction({ ...record, readNonce, onRateLimit: (deadline) => setRetryAt((current) => Math.max(current, deadline)), onNonce: (nonce) => {
       record.nonce = nonce;
       if (!savePendingTransaction(record)) setStorageWarning(true);
     } });
