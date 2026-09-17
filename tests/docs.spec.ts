@@ -5,8 +5,9 @@ import redirects from "../docs/redirects.mjs";
 const snapshot = JSON.parse(readFileSync(new URL("../docs/source-snapshot.json", import.meta.url), "utf8"));
 
 const nginx = readFileSync(new URL("../deploy/nginx/chainjump.conf", import.meta.url), "utf8");
-const docsServer = nginx.split("server_name docs.chainjump.org;").at(-1)!;
-const csp = docsServer.match(/add_header Content-Security-Policy "([^"]+)" always;/)![1];
+const docsServer = nginx.split("root /srv/chainjump-website/build;").at(-1)!;
+const csp = docsServer.match(/add_header Content-Security-Policy "([^"]+)" always;/)![1]
+  .replace("$chainjump_https_policy", "upgrade-insecure-requests");
 
 test.beforeEach(async ({ page }) => {
   // Exercise the built page's CSP together with the actual production header.

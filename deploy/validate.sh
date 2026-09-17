@@ -19,11 +19,11 @@ node "${repository_root}/deploy/validate-docs.mjs"
 temporary_directory="$(mktemp -d)"
 trap 'rm -rf "${temporary_directory}"' EXIT
 
-grep -Fq 'server_name chainjump.org;' \
+grep -Fq 'server_name chainjump.org ' \
     "${repository_root}/deploy/nginx/chainjump.conf"
 grep -Fq 'root /srv/chainjump-website/dist;' \
     "${repository_root}/deploy/nginx/chainjump.conf"
-grep -Fq 'server_name docs.chainjump.org;' \
+grep -Fq 'server_name docs.chainjump.org docs.' \
     "${repository_root}/deploy/nginx/chainjump.conf"
 grep -Fq 'root /srv/chainjump-website/build;' \
     "${repository_root}/deploy/nginx/chainjump.conf"
@@ -74,6 +74,15 @@ grep -Fq 'proxy_set_header X-Chainjump-Client-IP $remote_addr;' "${repository_ro
 grep -Fq 'EnvironmentFile=/etc/chainjump-website/rpc.env' "${repository_root}/deploy/systemd/chainjump-api.service"
 grep -Fq 'StateDirectory=chainjump-api' "${repository_root}/deploy/systemd/chainjump-api.service"
 grep -Fq 'DynamicUser=true' "${repository_root}/deploy/systemd/chainjump-api.service"
+
+# Only public hostnames are read by build/deployment validation.
+onion_hostname="$(node -p 'require(process.argv[1]).onionHostname' "${repository_root}/site.json")"
+[[ "${onion_hostname}" =~ ^[a-z2-7]{56}\.onion$ ]]
+grep -Fq "server_name chainjump.org ${onion_hostname};" "${repository_root}/deploy/nginx/chainjump.conf"
+grep -Fq "server_name docs.chainjump.org docs.${onion_hostname};" "${repository_root}/deploy/nginx/chainjump.conf"
+grep -Fq 'HiddenServiceDir /var/lib/tor/chainjump/' "${repository_root}/deploy/tor/chainjump.conf"
+grep -Fq 'HiddenServicePort 80 127.0.0.1:8080' "${repository_root}/deploy/tor/chainjump.conf"
+grep -Fq 'listen 127.0.0.1:8080;' "${repository_root}/deploy/nginx/chainjump.conf"
 
 # Release exclusions must match only the top-level frontend/docs output, never
 # a dependency's nested dist/build directories. Exercise the actual copy rule.

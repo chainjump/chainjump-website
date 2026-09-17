@@ -7,8 +7,10 @@ import { isIP } from "node:net";
 import { EventIndex, syncIndex, verifyDeployment } from "./event-index.mjs";
 import { Admission, ApiError, UpstreamRpc, validateRpc } from "./rpc.mjs";
 import { isAddress, json } from "./protocol.mjs";
+import site from "../site.json" with { type: "json" };
 
 const MAX_BODY = 16384;
+const ONION_ORIGIN = `http://${site.onionHostname}`;
 function respond(response, status, body, retryAt) {
   response.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store",
     "x-content-type-options": "nosniff", ...(status === 429 ? {
@@ -30,7 +32,7 @@ async function requestBody(request) {
   catch { throw new ApiError("Invalid JSON.", 400, -32700); }
 }
 
-export function createApi({ index, rpc, origins = ["https://chainjump.org"], admission = new Admission(),
+export function createApi({ index, rpc, origins = ["https://chainjump.org", ONION_ORIGIN], admission = new Admission(),
   historyAdmission = new Admission({ perMinute: 120, globalPerMinute: 2400 }) }) {
   return http.createServer({ requestTimeout: 15000, headersTimeout: 10000, maxHeaderSize: 8192 }, async (request, response) => {
     let release; let requestId = null;
@@ -99,7 +101,7 @@ async function run() {
     globalPerMinute: positiveInteger("CHAINJUMP_WEB_RPC_GLOBAL_REQUESTS_PER_MINUTE", 1200),
   });
   const server = createApi({ index, rpc, admission,
-    origins: (process.env.CHAINJUMP_WEB_ORIGINS || "https://chainjump.org").split(",") });
+    origins: [...(process.env.CHAINJUMP_WEB_ORIGINS || "https://chainjump.org").split(","), ONION_ORIGIN] });
   const port = positiveInteger("CHAINJUMP_API_PORT", 8787);
   server.listen(port, "127.0.0.1");
   let stopped = false;

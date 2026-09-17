@@ -151,6 +151,9 @@ test("HTTP gateway rejects unsafe requests and never uses RPC for history", asyn
     assert.equal(calls, 0);
     const results = await Promise.all([post(request("eth_chainId")), post(request("eth_chainId"))]);
     assert.equal(calls, 2); assert.ok(results.every((response) => response.status === 200 && response.headers.get("cache-control") === "no-store"));
+    const { default: site } = await import("../site.json", { with: { type: "json" } });
+    assert.equal((await post(request("eth_chainId"), { origin: `http://${site.onionHostname}` })).status, 200);
+    assert.equal((await post(request("eth_chainId"), { origin: `http://fake.${site.onionHostname}` })).status, 403);
     assert.equal((await fetch(`${base}/api/history?user=${ACCOUNT}&limit=10000`)).status, 400);
   } finally { await new Promise((resolve) => server.close(resolve)); }
 });

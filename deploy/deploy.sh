@@ -83,7 +83,7 @@ if [[ "${source_root}" == "${deploy_root}" ]]; then
     fail "run this script from a source checkout, not ${deploy_root}"
 fi
 
-for required_command in certbot curl getent nginx node npm openssl rsync stat systemctl; do
+for required_command in certbot curl getent nginx node npm openssl rsync stat systemctl tor; do
     command -v "${required_command}" >/dev/null \
         || fail "required command not found: ${required_command}"
 done
@@ -96,6 +96,15 @@ node -e 'const major = Number(process.versions.node.split(".")[0]); process.exit
 [[ -s "${api_environment}" ]] || fail "configure the private website RPC environment at ${api_environment} first"
 [[ "$(stat -c '%u:%a' "${api_environment}")" == "0:600" ]] \
     || fail "${api_environment} must be owned by root with mode 0600"
+
+# Read only the public hostname. Tor's private keys never enter the release tree.
+onion_hostname="$(node -p 'require(process.argv[1]).onionHostname' "${source_root}/site.json")"
+[[ "${onion_hostname}" =~ ^[a-z2-7]{56}\.onion$ ]] || fail "invalid public onion hostname"
+[[ -s /var/lib/tor/chainjump/hostname ]] || fail "the local Tor identity must already exist"
+[[ "$(</var/lib/tor/chainjump/hostname)" == "${onion_hostname}" ]] \
+    || fail "the local Tor hostname does not match site.json"
+onion_permissions="$(stat -c '%a' /var/lib/tor/chainjump)"
+(( (8#${onion_permissions} & 077) == 0 )) || fail "the Tor identity directory must be private"
 
 if [[ -e "${legacy_link}" && ! -L "${legacy_link}" ]]; then
     fail "refusing to replace non-symlink ${legacy_link}"
@@ -125,6 +134,8 @@ rsync --archive --delete \
     --exclude='*.log' \
     --exclude='.env*' \
     --exclude='*.sqlite*' \
+    --exclude='hs_ed25519_*' \
+    --exclude='private_key' \
     --exclude='.DS_Store' \
     "${source_root}/" "${staging_root}/"
 
@@ -248,6 +259,16 @@ if [[ "${docs_dns_ready}" == true ]]; then
     certificate_has_host "${org_certificate}" docs.chainjump.org \
         || fail "chainjump.org TLS certificate does not cover docs.chainjump.org"
 fi
+
+install -d -m 0755 /etc/tor/torrc.d
+install -m 0644 "${deploy_root}/deploy/tor/chainjump.conf" /etc/tor/torrc.d/chainjump.conf
+if ! grep -Fxq '%include /etc/tor/torrc.d/chainjump.conf' /etc/tor/torrc; then
+    printf '\n%%include /etc/tor/torrc.d/chainjump.conf\n' >> /etc/tor/torrc
+fi
+tor --verify-config -f /etc/tor/torrc
+systemctl enable --now tor.service
+systemctl reload-or-restart tor@default.service
+systemctl is-active --quiet tor@default.service || fail "Tor did not remain active"
 
 activate_config "${production_config}"
 remove_legacy_config

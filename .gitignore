@@ -9,3 +9,5 @@ test-results/
 .DS_Store
 .env*
 *.sqlite*
+hs_ed25519_*
+private_key

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { DOCS_ORIGIN } from "../lib/site";
 
 export function TestingNotice({ onContinue, onHistory }: {
   onContinue: () => void;
@@ -28,7 +29,7 @@ export function TestingNotice({ onContinue, onHistory }: {
         Bugs may cause failed swaps or loss of funds.
       </p>
       <p id="testing-docs">
-        Please <a href="https://docs.chainjump.org/guides/create-swap/" target="_blank" rel="noreferrer">read the docs</a> before continuing.
+        Please <a href={`${DOCS_ORIGIN}/guides/create-swap/`} target="_blank" rel="noreferrer">read the docs</a> before continuing.
       </p>
       <button ref={continueRef} className="primary-button" type="button" onClick={onContinue}>Continue</button>
       <p className="testing-history">

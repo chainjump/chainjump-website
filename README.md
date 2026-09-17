@@ -347,7 +347,7 @@ or test results do not describe current service availability or fees.
 
 ## Production deployment
 
-The server needs Nginx, Certbot, rsync, curl, systemd, and Node.js 22.13+ or 24+.
+The server needs Nginx, Certbot, rsync, curl, systemd, Tor, and Node.js 22.13+ or 24+.
 Create `/etc/chainjump-website/rpc.env` from `deploy/rpc.env.example`, root-owned
 with mode 0600. Use website-specific endpoints, not the solver's credentials.
 One endpoint is sufficient; a second HTTPS endpoint is optional failover. Neither
@@ -373,6 +373,33 @@ For the docs hostname, create an `A`/`AAAA` record (or a `CNAME` to
 script detects that DNS change and expands the existing `chainjump.org`
 certificate to cover `docs.chainjump.org` before enabling the production
 configuration.
+
+### Tor mirror
+
+The public onion hostname is pinned in `site.json` and `deploy/nginx/chainjump.conf`.
+The app uses that address; documentation uses its `docs.` subdomain. The footer
+links to the mirror after GitHub, and the HTTPS sites advertise `Onion-Location`.
+Both addresses serve the same release, API, index, and market cache. The onion
+listener is bound only to `127.0.0.1:8080`; Tor forwards port 80 to it. HTTPS-only
+upgrades remain on the public HTTPS sites. Documentation links stay on the mirror.
+
+Install Tor from the [Tor Project's package repository](https://support.torproject.org/little-t-tor/getting-started/installing/).
+The deployment installs `deploy/tor/chainjump.conf` under `/etc/tor/torrc.d/`,
+includes it from `/etc/tor/torrc`, and reloads `tor@default.service`.
+Its SOCKS listener is local-only at `127.0.0.1:9050` for Tor connectivity checks.
+
+**The onion identity stays only in `/var/lib/tor/chainjump/`, owned by `debian-tor`
+with no group/other access.** Tor generates and uses the keys locally. Never read,
+print, commit, upload, or copy them into deployment artifacts or cloud backups.
+Only the public `hostname` file is read by deployment. A matching local identity
+must already exist: deployment fails if it is missing or different, preventing
+an accidental address change. Host recovery must preserve that identity locally.
+
+All onion visitors reach the API as `127.0.0.1` and share the existing client
+allowance: by default 120 live requests/minute, four concurrent requests, and
+10,000 upstream attempts/day. They also remain subject to the service-wide caps.
+Nginx overwrites the client-IP header, so callers cannot select another allowance.
+The public hostname is explicitly allowed by the API's origin check.
 
 ## RPC restrictions and operational limits
 

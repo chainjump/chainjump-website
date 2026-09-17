@@ -27,6 +27,7 @@ import { observeMoneroNetwork, type MoneroNetworkObservation } from "./lib/moner
 import { observeKucoinQuote, type KucoinQuote } from "./lib/quote";
 import type { PendingTransaction } from "./lib/pending-transactions";
 import { rpcRetryAt } from "./lib/rpc-rate-limit";
+import { DOCS_ORIGIN, TOR_ORIGIN } from "./lib/site";
 
 type ActiveTab = "swap" | "history";
 const HISTORY_REFRESH_INTERVAL_MS = 3_000;
@@ -258,7 +259,7 @@ export default function App() {
         <nav className="site-tabs" aria-label="Primary navigation">
           <button type="button" className={activeTab === "swap" ? "active" : ""} onClick={() => selectTab("swap")}>Swap</button>
           <button type="button" className={activeTab === "history" ? "active" : ""} onClick={() => selectTab("history")}>History</button>
-          <a href="https://docs.chainjump.org" target="_blank" rel="noreferrer">Docs <ArrowUpRightIcon /></a>
+          <a href={DOCS_ORIGIN} target="_blank" rel="noreferrer">Docs <ArrowUpRightIcon /></a>
         </nav>
         <WalletButton
           account={wallet.account}
@@ -358,8 +359,9 @@ export default function App() {
       <section className="docs-prompt" aria-labelledby="docs-prompt-title">
         <h2 id="docs-prompt-title">Learn how it works</h2>
         <div className="resource-links">
-          <a href="https://docs.chainjump.org" target="_blank" rel="noreferrer">Docs <ArrowUpRightIcon /></a>
+          <a href={DOCS_ORIGIN} target="_blank" rel="noreferrer">Docs <ArrowUpRightIcon /></a>
           <a href="https://github.com/chainjump" target="_blank" rel="noreferrer">GitHub <ArrowUpRightIcon /></a>
+          <a href={TOR_ORIGIN} target="_blank" rel="noreferrer">Tor mirror <ArrowUpRightIcon /></a>
         </div>
       </section>
 
