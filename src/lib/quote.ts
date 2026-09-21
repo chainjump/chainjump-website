@@ -14,6 +14,8 @@ const PREVIEW_DISCOUNT_BPS = 100;
 export const KUCOIN_QUOTE_PATH = "/api/kucoin/quote";
 // Matches the solver's default per-intent deduction, in piconero; not a protocol fee.
 export const FIXED_XMR_DEDUCTION = 3_000_000_000n;
+// Temporary per-intent market-value limit before discounts/deduction, in piconero.
+export const MAXIMUM_INTENT_XMR = 2_000_000_000_000n;
 
 interface CachedKucoinQuoteResponse {
   source?: unknown;
@@ -116,6 +118,24 @@ export function calculatePreviewXmr(
   quote: Pick<KucoinQuote, "ethUsdt" | "xmrUsdt">,
 ): bigint {
   return calculateMinimumXmr(ethWei, quote, PREVIEW_DISCOUNT_BPS);
+}
+
+export function requireIntentWithinLimit(
+  ethWei: bigint,
+  quote: Pick<KucoinQuote, "ethUsdt" | "xmrUsdt">,
+): void {
+  if (ethWei > calculateMaximumIntentEth(quote)) {
+    throw new Error(`Swaps are limited to ${formatUnits(MAXIMUM_INTENT_XMR, 12)} XMR at market price during testing. Reduce the ETH amount.`);
+  }
+}
+
+/** Largest principal worth at most 2 XMR before discounts, slippage, or deduction. */
+export function calculateMaximumIntentEth(
+  quote: Pick<KucoinQuote, "ethUsdt" | "xmrUsdt">,
+): bigint {
+  if (quote.ethUsdt <= 0n || quote.xmrUsdt <= 0n) throw new Error("Market prices must be positive.");
+  // Round ETH down so even a fraction of a piconero cannot exceed the market cap.
+  return (MAXIMUM_INTENT_XMR * ETH_WEI_SCALE * quote.xmrUsdt) / (quote.ethUsdt * XMR_ATOMIC_SCALE);
 }
 
 export function parseSlippageBps(value: string): number {

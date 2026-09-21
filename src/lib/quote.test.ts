@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  calculateMaximumIntentEth,
   calculateMinimumXmr,
   calculatePreviewXmr,
   formatKucoinRate,
@@ -8,6 +9,7 @@ import {
   observeKucoinQuote,
   parseSlippageBps,
   quoteIsFresh,
+  requireIntentWithinLimit,
 } from "./quote";
 
 function installWindowTimers() {
@@ -89,6 +91,32 @@ describe("KuCoin market quotes", () => {
     expect(preview).toBe(96_000_000_000n);
     expect(minimum).toBe(95_500_000_000n);
     expect(preview).toBeGreaterThan(minimum);
+  });
+
+  it("caps the principal at 2 XMR of undiscounted market value, rounding ETH down", () => {
+    for (const quote of [
+      { ethUsdt: 1n, xmrUsdt: 1n },
+      { ethUsdt: 250_000_000_000n, xmrUsdt: 50_000_000_000n },
+      { ethUsdt: 271_234_567_891n, xmrUsdt: 43_987_654_321n },
+    ]) {
+      const maximum = calculateMaximumIntentEth(quote);
+      const marketNumerator = maximum * quote.ethUsdt;
+      const twoXmrValue = 2n * 10n ** 18n * quote.xmrUsdt;
+      expect(marketNumerator).toBeLessThanOrEqual(twoXmrValue);
+      expect((maximum + 1n) * quote.ethUsdt).toBeGreaterThan(twoXmrValue);
+      expect(() => requireIntentWithinLimit(maximum, quote)).not.toThrow();
+      expect(() => requireIntentWithinLimit(maximum + 1n, quote)).toThrow("limited to 2 XMR at market price");
+    }
+  });
+
+  it("applies the preview discount and selected slippage after the 2 XMR market cap", () => {
+    const quote = { ethUsdt: 250_000_000_000n, xmrUsdt: 50_000_000_000n };
+    const maximum = calculateMaximumIntentEth(quote);
+    expect(maximum).toBe(400_000_000_000_000_000n);
+    expect(calculatePreviewXmr(maximum, quote)).toBe(1_977_000_000_000n);
+    expect(calculateMinimumXmr(maximum, quote, 150)).toBe(1_967_000_000_000n);
+    expect(calculateMinimumXmr(maximum, quote, 0)).toBe(1_997_000_000_000n);
+    expect(calculateMinimumXmr(maximum, quote, 5_000)).toBe(997_000_000_000n);
   });
 
   it.each([0, 50, 100, 150, 225, 5_000])("preserves %i bps slippage without clamping it to the preview", (slippageBps) => {

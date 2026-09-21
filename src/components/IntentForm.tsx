@@ -20,12 +20,15 @@ import {
   type MoneroNetworkObservation,
 } from "../lib/monero-network";
 import {
+  calculateMaximumIntentEth,
   calculateMinimumXmr,
   calculatePreviewXmr,
   FIXED_XMR_DEDUCTION,
   formatKucoinRate,
+  MAXIMUM_INTENT_XMR,
   parseSlippageBps,
   quoteIsFresh,
+  requireIntentWithinLimit,
   type KucoinQuote,
 } from "../lib/quote";
 import { requireIntentCreated, type IntentTerms } from "../lib/receipts";
@@ -438,6 +441,9 @@ export function IntentForm({
       return { ...empty, amountQuoteError: error instanceof Error ? error.message : "Could not calculate XMR amounts." };
     }
   }, [parsedEth, quote, slippage.basisPoints]);
+  const amountLimitError = parsedEth !== null && quote !== null
+    ? validationError(() => requireIntentWithinLimit(parsedEth, quote))
+    : null;
   const formValid = Boolean(
     parsedEth &&
       previewXmr &&
@@ -446,6 +452,7 @@ export function IntentForm({
       recipientAddress &&
       !addressResult.error &&
       !insufficientBalance &&
+      !amountLimitError &&
       network &&
       quote,
   );
@@ -477,6 +484,7 @@ export function IntentForm({
       const ethPrincipal = parseEthAmount(ethAmount);
       const configuredSlippage = parseSlippageBps(slippageInput);
       // The refreshed estimate must still cover the deduction, even with tight slippage.
+      requireIntentWithinLimit(ethPrincipal, freshQuote);
       calculatePreviewXmr(ethPrincipal, freshQuote);
       const minimumXmrAmount = calculateMinimumXmr(ethPrincipal, freshQuote, configuredSlippage);
       if (ethPrincipal > freshBalance) {
@@ -511,15 +519,17 @@ export function IntentForm({
     setMaximumLoading(true);
     setMaximumError(null);
     try {
-      const freshBalance = await refreshBalance();
-      const maximum = await estimateMaximumIntentValue(account, freshBalance);
+      const [freshBalance, freshQuote] = await Promise.all([refreshBalance(), refreshQuote()]);
+      const balanceMaximum = await estimateMaximumIntentValue(account, freshBalance);
+      const quoteMaximum = calculateMaximumIntentEth(freshQuote);
+      const maximum = balanceMaximum < quoteMaximum ? balanceMaximum : quoteMaximum;
       setEthAmount(formatEthAmount(maximum, 18));
     } catch (error) {
       setMaximumError(
         rpcRetryAt(error) > Date.now() ? readableWalletError(error) :
         error instanceof Error && (error.message.includes("balance is too low") || error.message.includes("refresh your ETH balance"))
           ? error.message
-          : "Could not estimate Ethereum gas. Try again.",
+          : "Could not calculate the maximum swap amount. Refresh market data and try again.",
       );
     } finally {
       setMaximumLoading(false);
@@ -570,6 +580,9 @@ export function IntentForm({
           finishConfirmationWait();
           return;
         }
+
+        const freshQuote = await refreshQuote();
+        requireIntentWithinLimit(reviewSnapshot.ethPrincipal, freshQuote);
 
         const arguments_ = [
           stringToHex(reviewSnapshot.recipientAddress),
@@ -654,7 +667,7 @@ export function IntentForm({
         </button>
       </div>
 
-      <div className={`token-field ${ethError || insufficientBalance || maximumError ? "field-error" : ""}`}>
+      <div className={`token-field ${ethError || insufficientBalance || maximumError || amountLimitError ? "field-error" : ""}`}>
         <span className="field-label-row">
           <label htmlFor="eth-amount">You pay</label>
           {balance === null ? (
@@ -667,7 +680,7 @@ export function IntentForm({
               onClick={() => void useMaximumBalance()}
               aria-label="Use maximum balance"
             >
-              {maximumLoading ? "Estimating gas…" : `Balance ${formatEthAmount(balance, 5)}`}
+              {maximumLoading ? "Calculating maximum…" : `Balance ${formatEthAmount(balance, 5)}`}
             </button>
           )}
         </span>
@@ -683,6 +696,7 @@ export function IntentForm({
               setMaximumError(null);
             }}
             aria-label="ETH to swap"
+            aria-invalid={Boolean(ethError || insufficientBalance || amountLimitError)}
           />
           <strong><EthereumIcon className="token-symbol" /> ETH</strong>
         </span>
@@ -704,9 +718,11 @@ export function IntentForm({
           Min received <output aria-label="Minimum XMR received">{minimumXmr !== null ? formatXmrAmount(minimumXmr) : "0"}</output> XMR
         </small>
         <small className="minimum-received">Includes {formatXmrAmount(FIXED_XMR_DEDUCTION)} XMR fixed deduction</small>
+        <small className="minimum-received">Testing limit: {formatXmrAmount(MAXIMUM_INTENT_XMR)} XMR at market price</small>
       </div>
 
       {amountQuoteError ? <p className="inline-error" role="alert">{amountQuoteError}</p> : null}
+      {amountLimitError ? <p className="inline-error" role="alert">{amountLimitError}</p> : null}
       {minimumXmr !== null && previewXmr !== null && minimumXmr > previewXmr ? (
         <p className="form-message warning" role="alert">{MINIMUM_ABOVE_PREVIEW_WARNING}</p>
       ) : null}

@@ -20,6 +20,14 @@ swap guide. Its single Continue button unlocks the form for that page visit;
 history, refunds, and pending transaction monitoring remain accessible without
 acknowledging the notice.
 
+During testing, the frontend limits each intent's undiscounted market value to
+**2 XMR**, before fees or slippage. At that limit the estimated receipt is
+**1.977 XMR**, and the default minimum is **1.967 XMR**. Review and signing refresh
+the market quote before checking the cap, and the balance button limits the ETH
+amount using that quote while retaining the gas reserve. The policy is defined
+by `MAXIMUM_INTENT_XMR` in `src/lib/quote.ts`; it is a website limit, not a contract
+restriction or a guarantee of solver liquidity.
+
 **Live Ethereum RPC reads are neither cached nor deduplicated.** Identical
 accepted requests, concurrent or sequential, each make an upstream request.
 JSON-RPC batches and Multicall are disabled on this path; viem value caches and

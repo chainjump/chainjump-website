@@ -91,7 +91,7 @@ async function mockIndexedHistory(page: Page, onRead: () => void | Promise<void>
   });
 }
 
-async function mockKucoinMarket(page: Page, requests: string[] = []) {
+async function mockKucoinMarket(page: Page, requests: string[] = [], ethUsdt = () => "2500") {
   await page.route("**/api/kucoin/**", async (route) => {
     requests.push(new URL(route.request().url()).pathname);
     const now = await page.evaluate(() => Date.now());
@@ -99,7 +99,7 @@ async function mockKucoinMarket(page: Page, requests: string[] = []) {
       contentType: "application/json",
       body: JSON.stringify({
         source: "KuCoin",
-        ethUsdt: "2500",
+        ethUsdt: ethUsdt(),
         xmrUsdt: "500",
         marketTimestamp: now,
         cachedAt: now,
@@ -510,7 +510,7 @@ test("deducts the fixed XMR amount from preview and minimum without changing sel
   await expect(page.getByText("Transactions may not complete if slippage is less than 1.5%.")).toBeVisible();
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.972");
-  await expect(page.getByRole("alert")).toContainText("Your minimum exceeds the estimated solver bid.");
+  await expect(page.getByText("Your minimum exceeds the estimated solver bid.", { exact: false })).toBeVisible();
 });
 
 for (const tightSlippage of [false, true]) test(
@@ -612,10 +612,76 @@ test("connects an injected wallet without a hosted account service", async ({ pa
   await expect(page.getByRole("button", { name: "Refresh" })).toBeVisible();
 });
 
+test("enforces the 2 XMR market-value limit before fees and slippage", async ({ page }) => {
+  await blockExternalRequests(page);
+  await installMetaMaskStub(page);
+  await mockEthereumForMaximumBalance(page);
+  await mockKucoinMarket(page);
+  await mockMoneroNetwork(page);
+  await openSwap(page);
+  await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("textbox", { name: "Monero recipient" }).fill(
+    "8AW7SotwFrqfAKnibspuuhfowW4g3asvpQvdrTmPcpNr2GmXPtBBSxUPZQATAt8Vw2hiX9GDyxB4tMNgHjwt8qYsCeFDVvn",
+  );
+  await expect(page.getByText("Testing limit: 2 XMR at market price")).toBeVisible();
+  await page.getByLabel("ETH to swap").fill("0.404");
+  await expect(page.getByLabel("XMR received preview")).toHaveText("1.9968");
+  const review = page.getByRole("button", { name: "Review swap", exact: true });
+  const limitError = page.getByText("Swaps are limited to 2 XMR at market price during testing. Reduce the ETH amount.");
+  await expect(limitError).toBeVisible();
+  await expect(review).toBeDisabled();
+  await page.getByLabel("ETH to swap").fill("0.5");
+  await page.getByRole("button", { name: "Swap settings" }).click();
+  await page.getByLabel("Custom slippage").fill("50");
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("1.247");
+  await expect(review).toBeDisabled();
+  await page.getByLabel("ETH to swap").fill("0.4");
+  await expect(review).toBeEnabled();
+  await page.getByRole("button", { name: "Swap settings" }).click();
+  await page.getByLabel("Custom slippage").fill("0");
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByLabel("XMR received preview")).toHaveText("1.977");
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("1.997");
+  await expect(review).toBeEnabled();
+  await page.getByLabel("ETH to swap").fill("0.400000000000000001");
+  await expect(limitError).toBeVisible();
+  await expect(review).toBeDisabled();
+  await page.getByLabel("ETH to swap").fill("0.4");
+  await expect(limitError).toHaveCount(0);
+  await expect(review).toBeEnabled();
+});
+
+for (const phase of ["review", "signing"]) test(`rechecks the 2 XMR limit against a fresh quote before ${phase}`, async ({ page }) => {
+  await blockExternalRequests(page);
+  await installMetaMaskStub(page);
+  await mockEthereumForMaximumBalance(page);
+  let ethPrice = "2500";
+  await mockKucoinMarket(page, [], () => ethPrice);
+  await mockMoneroNetwork(page);
+  await openSwap(page);
+  await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByLabel("ETH to swap").fill("0.4");
+  await page.getByRole("textbox", { name: "Monero recipient" }).fill(
+    "8AW7SotwFrqfAKnibspuuhfowW4g3asvpQvdrTmPcpNr2GmXPtBBSxUPZQATAt8Vw2hiX9GDyxB4tMNgHjwt8qYsCeFDVvn",
+  );
+  if (phase === "signing") {
+    await page.getByRole("button", { name: "Review swap", exact: true }).click();
+    await page.getByRole("dialog").getByRole("checkbox").check();
+  }
+  ethPrice = "3000";
+  await page.getByRole("button", { name: phase === "review" ? "Review swap" : /Create intent/, exact: phase === "review" }).click();
+  await expect(page.getByText("Swaps are limited to 2 XMR at market price during testing. Reduce the ETH amount.").first()).toBeVisible();
+  if (phase === "review") await expect(page.getByRole("dialog")).toHaveCount(0);
+  else await expect(page.getByRole("dialog").getByRole("alert")).toContainText("limited to 2 XMR");
+  expect(await page.evaluate(() => (window as unknown as { walletTransactions: unknown[] }).walletTransactions)).toEqual([]);
+});
+
 test("uses the connected balance minus twice the create-intent gas estimate", async ({ page }) => {
   await installMetaMaskStub(page);
   await mockEthereumForMaximumBalance(page);
-  let balance = 10n ** 18n;
+  await mockKucoinMarket(page);
+  let balance = 10n ** 17n;
   let balanceReads = 0;
   await page.route("**/api/rpc", async (route) => {
     const body = route.request().postDataJSON();
@@ -627,16 +693,38 @@ test("uses the connected balance minus twice the create-intent gas estimate", as
 
   await page.getByRole("button", { name: "Connect wallet" }).first().click();
   const maximumButton = page.getByRole("button", { name: "Use maximum balance" });
-  await expect(maximumButton).toHaveText("Balance 1");
+  await expect(maximumButton).toHaveText("Balance 0.1");
   const initialReads = balanceReads;
-  balance = 2n * 10n ** 18n; // An external transfer is not in Chainjump's event index.
+  balance = 2n * 10n ** 17n; // An external transfer is not in Chainjump's event index.
   await maximumButton.click();
-  await expect(page.getByLabel("ETH to swap")).toHaveValue("1.998");
+  await expect(page.getByLabel("ETH to swap")).toHaveValue("0.198");
   expect(balanceReads).toBe(initialReads + 1);
-  balance = 3n * 10n ** 18n;
+  balance = 3n * 10n ** 17n;
   await maximumButton.click();
-  await expect(page.getByLabel("ETH to swap")).toHaveValue("2.998");
+  await expect(page.getByLabel("ETH to swap")).toHaveValue("0.298");
   expect(balanceReads).toBe(initialReads + 2);
+});
+
+test("caps the balance button at 2 XMR market value independently of slippage", async ({ page }) => {
+  await blockExternalRequests(page);
+  await installMetaMaskStub(page);
+  await mockEthereumForMaximumBalance(page);
+  await mockKucoinMarket(page);
+  await openSwap(page);
+  await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("button", { name: "Use maximum balance" }).click();
+  await expect(page.getByLabel("ETH to swap")).toHaveValue("0.4");
+  await expect(page.getByLabel("XMR received preview")).toHaveText("1.977");
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("1.967");
+  await expect(page.getByText("Swaps are limited to 2 XMR at market price during testing. Reduce the ETH amount.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Swap settings" }).click();
+  await page.getByLabel("Custom slippage").fill("0");
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Use maximum balance" }).click();
+  await expect(page.getByLabel("ETH to swap")).toHaveValue("0.4");
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("1.997");
+  await expect(page.getByLabel("XMR received preview")).toHaveText("1.977");
+  await expect(page.getByText("Swaps are limited to 2 XMR at market price during testing. Reduce the ETH amount.")).toHaveCount(0);
 });
 
 test("history refreshes quietly after the first load and reads only the event index", async ({ page }) => {
