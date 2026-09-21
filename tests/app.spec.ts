@@ -623,7 +623,6 @@ test("enforces the 2 XMR market-value limit before fees and slippage", async ({ 
   await page.getByRole("textbox", { name: "Monero recipient" }).fill(
     "8AW7SotwFrqfAKnibspuuhfowW4g3asvpQvdrTmPcpNr2GmXPtBBSxUPZQATAt8Vw2hiX9GDyxB4tMNgHjwt8qYsCeFDVvn",
   );
-  await expect(page.getByText("Testing limit: 2 XMR at market price")).toBeVisible();
   await page.getByLabel("ETH to swap").fill("0.404");
   await expect(page.getByLabel("XMR received preview")).toHaveText("1.9968");
   const review = page.getByRole("button", { name: "Review swap", exact: true });

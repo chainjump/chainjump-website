@@ -25,7 +25,6 @@ import {
   calculatePreviewXmr,
   FIXED_XMR_DEDUCTION,
   formatKucoinRate,
-  MAXIMUM_INTENT_XMR,
   parseSlippageBps,
   quoteIsFresh,
   requireIntentWithinLimit,
@@ -718,7 +717,6 @@ export function IntentForm({
           Min received <output aria-label="Minimum XMR received">{minimumXmr !== null ? formatXmrAmount(minimumXmr) : "0"}</output> XMR
         </small>
         <small className="minimum-received">Includes {formatXmrAmount(FIXED_XMR_DEDUCTION)} XMR fixed deduction</small>
-        <small className="minimum-received">Testing limit: {formatXmrAmount(MAXIMUM_INTENT_XMR)} XMR at market price</small>
       </div>
 
       {amountQuoteError ? <p className="inline-error" role="alert">{amountQuoteError}</p> : null}
