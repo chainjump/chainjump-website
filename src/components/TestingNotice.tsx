@@ -20,10 +20,13 @@ export function TestingNotice({ onContinue, onHistory }: {
       ref={dialogRef}
       className="testing-dialog"
       aria-labelledby="testing-title"
-      aria-describedby="testing-description testing-docs"
+      aria-describedby="testing-warning testing-description testing-docs"
       onCancel={(event) => event.preventDefault()}
     >
       <h2 id="testing-title">Mainnet testing</h2>
+      <p id="testing-warning">
+        <strong>DO NOT USE THIS UI YET. IT IS CURRENTLY IN TESTING.</strong>
+      </p>
       <p id="testing-description">
         Chainjump is still undergoing mainnet testing. Swaps use real ETH and XMR.
         Bugs may cause failed swaps or loss of funds.
