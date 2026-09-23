@@ -719,6 +719,12 @@ summary:focus-visible {
   line-height: 1.65;
 }
 
+.testing-dialog .testing-warning {
+  color: var(--ink);
+  font-size: clamp(28px, 5vw, 36px);
+  line-height: 1.2;
+}
+
 .testing-dialog a {
   color: var(--accent);
   font-weight: 700;

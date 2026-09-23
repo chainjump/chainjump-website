@@ -24,7 +24,7 @@ export function TestingNotice({ onContinue, onHistory }: {
       onCancel={(event) => event.preventDefault()}
     >
       <h2 id="testing-title">Mainnet testing</h2>
-      <p id="testing-warning">
+      <p id="testing-warning" className="testing-warning">
         <strong>DO NOT USE THIS UI YET. IT IS CURRENTLY IN TESTING.</strong>
       </p>
       <p id="testing-description">
