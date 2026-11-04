@@ -7,8 +7,11 @@ After=network-online.target
 Type=simple
 User=www-data
 Group=www-data
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=NODE_OPTIONS=--use-openssl-ca
 Environment=KUCOIN_CACHE_PATH=/var/cache/chainjump/kucoin-quote.json
-ExecStart=/usr/bin/node /srv/chainjump-website/server/kucoin-quote-cache.mjs
+ExecStartPre=/usr/bin/env node /srv/chainjump-website/deploy/check-node.mjs
+ExecStart=/usr/bin/env node /srv/chainjump-website/server/kucoin-quote-cache.mjs
 Restart=always
 RestartSec=3s
 CacheDirectory=chainjump

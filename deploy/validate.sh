@@ -4,6 +4,7 @@ set -euo pipefail
 
 readonly repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
+node "${repository_root}/deploy/check-node.mjs"
 bash -n "${repository_root}/deploy/deploy.sh"
 bash -n "${repository_root}/deploy/renewal-hooks/reload-nginx.sh"
 node --check "${repository_root}/server/kucoin-quote-cache.mjs"
@@ -61,10 +62,19 @@ if grep -Fiq 'coingecko' "${repository_root}/deploy/nginx/chainjump.conf"; then
     exit 1
 fi
 
-grep -Fq 'ExecStart=/usr/bin/node /srv/chainjump-website/server/kucoin-quote-cache.mjs' \
+grep -Fq 'ExecStart=/usr/bin/env node /srv/chainjump-website/server/kucoin-quote-cache.mjs' \
     "${repository_root}/deploy/systemd/chainjump-kucoin-cache.service"
 grep -Fq 'RestrictAddressFamilies=AF_INET AF_UNIX' \
     "${repository_root}/deploy/systemd/chainjump-kucoin-cache.service"
+
+for service in chainjump-api chainjump-kucoin-cache; do
+    grep -Fxq 'Environment=PATH=/usr/local/bin:/usr/bin:/bin' \
+        "${repository_root}/deploy/systemd/${service}.service"
+    grep -Fxq 'Environment=NODE_OPTIONS=--use-openssl-ca' \
+        "${repository_root}/deploy/systemd/${service}.service"
+    grep -Fxq 'ExecStartPre=/usr/bin/env node /srv/chainjump-website/deploy/check-node.mjs' \
+        "${repository_root}/deploy/systemd/${service}.service"
+done
 
 for route in /api/history /api/rpc; do
     grep -Fq "location = ${route} {" "${repository_root}/deploy/nginx/chainjump.conf"

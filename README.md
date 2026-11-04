@@ -196,7 +196,9 @@ are never stored in Git.
 
 ## Local development
 
-Node.js 22.13+ (with `node:sqlite`) or 24+ is required.
+Use Node.js 24.22.2, pinned in `.nvmrc`. Supported release lines require at least
+22.23.4, 24.22.1, or 26.12.1, including the
+[October 2026 security fixes](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases).
 
 ```sh
 npm ci
@@ -355,7 +357,10 @@ or test results do not describe current service availability or fees.
 
 ## Production deployment
 
-The server needs Nginx, Certbot, rsync, curl, systemd, Tor, and Node.js 22.13+ or 24+.
+The server needs Nginx, Certbot, rsync, curl, systemd, Tor, and a supported patched
+Node.js release as listed above. Update the OS trust store through authenticated
+APT repositories before downloading runtime updates. Verify official Node.js
+release signatures and archive checksums before installation.
 Create `/etc/chainjump-website/rpc.env` from `deploy/rpc.env.example`, root-owned
 with mode 0600. Use website-specific endpoints, not the solver's credentials.
 One endpoint is sufficient; a second HTTPS endpoint is optional failover. Neither
@@ -368,8 +373,9 @@ sudo ./deploy/deploy.sh
 
 The script installs an exact staged copy and locked production dependencies under
 `/srv/chainjump-website`, verifies backend synchronization and the KuCoin service,
-tests Nginx, and reloads it. The API uses Node from `/usr/local/bin` before
-`/usr/bin`, and deployment checks that this runtime supports SQLite.
+tests Nginx, and reloads it. Both Node services prefer `/usr/local/bin` before
+`/usr/bin`, reject runtimes below the security minimum at startup, and use the
+OS CA store through `--use-openssl-ca`. Deployment also checks SQLite support.
 `LETSENCRYPT_EMAIL` is required only when an apex or `.st` certificate does
 not exist yet. Deployment also installs an executable Certbot deploy hook at
 `/etc/letsencrypt/renewal-hooks/deploy/chainjump-reload-nginx` before enabling

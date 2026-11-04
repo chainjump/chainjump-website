@@ -9,8 +9,10 @@ DynamicUser=true
 StateDirectory=chainjump-api
 StateDirectoryMode=0700
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=NODE_OPTIONS=--use-openssl-ca
 Environment=CHAINJUMP_INDEX_PATH=/var/lib/chainjump-api/history.sqlite
 EnvironmentFile=/etc/chainjump-website/rpc.env
+ExecStartPre=/usr/bin/env node /srv/chainjump-website/deploy/check-node.mjs
 ExecStart=/usr/bin/env node /srv/chainjump-website/server/api.mjs
 Restart=always
 RestartSec=10s

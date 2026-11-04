@@ -83,16 +83,17 @@ if [[ "${source_root}" == "${deploy_root}" ]]; then
     fail "run this script from a source checkout, not ${deploy_root}"
 fi
 
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 for required_command in certbot curl getent nginx node npm openssl rsync runuser stat systemctl tor; do
     command -v "${required_command}" >/dev/null \
         || fail "required command not found: ${required_command}"
 done
 
-node -e 'const major = Number(process.versions.node.split(".")[0]); process.exit(major >= 22 ? 0 : 1)' \
-    || fail "Node.js 22 or newer is required"
+node "${source_root}/deploy/check-node.mjs" \
+    || fail "A supported Node.js release with the October 2026 security fixes is required"
 /usr/bin/env PATH=/usr/local/bin:/usr/bin:/bin node --input-type=module \
     -e 'import { DatabaseSync } from "node:sqlite"; const db = new DatabaseSync(":memory:"); db.close()' \
-    || fail "The API service requires Node.js with node:sqlite (22.13+ or 24+)"
+    || fail "The API service requires Node.js with node:sqlite"
 [[ -s "${api_environment}" ]] || fail "configure the private website RPC environment at ${api_environment} first"
 [[ "$(stat -c '%u:%a' "${api_environment}")" == "0:600" ]] \
     || fail "${api_environment} must be owned by root with mode 0600"

@@ -15,7 +15,7 @@ Keep the protocol, solver, and RandomX repositories in adjacent directories at c
 | SP1 | 6.3.1 |
 | Solidity | 0.8.35, via-IR, Prague, 10,000 optimizer runs |
 | Recorded Foundry release | 1.7.1 |
-| Website Node.js | 22.13+ |
+| Website Node.js | 24.22.2 (`.nvmrc`); minimum supported releases: 22.23.4, 24.22.1, 26.12.1 |
 
 ## Protocol and solver checks
 
