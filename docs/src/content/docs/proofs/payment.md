@@ -56,6 +56,6 @@ One output must cover the entire quote; smaller outputs are not summed. Change o
 
 ## Sources
 
-- [chainjump · crates/protocol/src/monero.rs](https://github.com/chainjump/chainjump/blob/e8ae36295a0ccc82c122486efdae737fce7be64a/crates/protocol/src/monero.rs)
-- [chainjump · crates/protocol/src/witness.rs](https://github.com/chainjump/chainjump/blob/e8ae36295a0ccc82c122486efdae737fce7be64a/crates/protocol/src/witness.rs)
-- [chainjump · SPECIFICATION.md](https://github.com/chainjump/chainjump/blob/e8ae36295a0ccc82c122486efdae737fce7be64a/SPECIFICATION.md)
+- [chainjump · crates/protocol/src/monero.rs](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/crates/protocol/src/monero.rs)
+- [chainjump · crates/protocol/src/witness.rs](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/crates/protocol/src/witness.rs)
+- [chainjump · SPECIFICATION.md](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/SPECIFICATION.md)

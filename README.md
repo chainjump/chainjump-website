@@ -129,7 +129,7 @@ chain membership. The interface states this boundary before a user can sign.
 ### Recipient-bound nullifier compatibility
 
 The browser interface is compatible with protocol revision
-`e8ae36295a0ccc82c122486efdae737fce7be64a` (v0.5). The recipient-bound nullifier update
+`f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f` (v0.5). The recipient-bound nullifier update
 preserves `createIntent`, `expire`, and all four history events used here. The
 browser ABI and gateway call allowlist contain only these two user actions;
 unused contract getters are not exposed through the gateway. Only the contract
@@ -280,11 +280,11 @@ internal links and anchors, assets, and CSP; browser checks cover every page at
 a narrow viewport as well as search, hierarchy, and the introduction exception.
 
 Every AI-generated article includes source links pinned to reviewed Git revisions.
-`docs/source-snapshot.json` records source-file hashes across five repositories
+`docs/source-snapshot.json` records 67 source-file hashes across five repositories
 and a public-only, dated deployment observation, plus the human provenance of
 IMPORTANT and Bug bounty. With the pinned sibling checkouts available, run
 `npm run docs:verify-sources` to check the source objects, citations,
-all contract events/errors, all example configuration fields, deployment and
+all contract events/errors, all 63 example configuration fields, deployment and
 program identities, and documented arithmetic/ABI examples. This command needs
 source-repository access; ordinary static build validation does not. Update prose
 and review evidence together when implementation behavior changes. These checks
@@ -318,10 +318,10 @@ authorized GitHub access:
 
 | Repository | Revision |
 | --- | --- |
-| chainjump | `e8ae36295a0ccc82c122486efdae737fce7be64a` |
-| chainjump-solver | `5dbaec389ebc23942b2a078d0e19e40a45c18593` |
-| randomx-sp1 | `a51cbed4e364e0a346e9e3f1c48e7468757d081b` |
-| chainjump-deployment-test | `5ee862c5090984d4abcc222b58dc9b58a3fc6546` |
+| chainjump | `f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f` |
+| chainjump-solver | `c8c6f1f7b0128ff00db473cd5c03ebcd52b78857` |
+| randomx-sp1 | `957851b4b16a961c350cb45dab11f5409bcda407` |
+| chainjump-deployment-test | `2787e04b9768c410c24fc5c7f6d0601c8c961af4` |
 | chainjump-website | `8131bff219560a0c937d2de388f23b12aaa8c244` |
 
 Keep contract rules, deployed parameters, website defaults, and example solver
@@ -332,8 +332,8 @@ The deployment observation is dated and used one provider.
 
 #### Protocol release references
 
-Follow the protocol's pinned [deployment guide](https://github.com/chainjump/chainjump/blob/e8ae36295a0ccc82c122486efdae737fce7be64a/docs/DEPLOYMENT.md)
-and the harness [runbook](https://github.com/chainjump/chainjump-deployment-test/blob/5ee862c5090984d4abcc222b58dc9b58a3fc6546/docs/RUNBOOK.md).
+Follow the protocol's pinned [deployment guide](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/DEPLOYMENT.md)
+and the harness [runbook](https://github.com/chainjump/chainjump-deployment-test/blob/2787e04b9768c410c24fc5c7f6d0601c8c961af4/docs/RUNBOOK.md).
 Bind source, compiler settings, parent ELF/key, verifier route, and constructor
 arguments before deployment. Record the deployed runtime hash including
 immutables, transaction, canonical block/hash, chain ID, and getter values.
@@ -347,12 +347,11 @@ zero pricing deduction are test settings, not production defaults. It pins the
 older solver `47bbe39de6149da960833b97c7a0b69d75e4fea9`; retain that revision when
 describing its results. Keep runtime secrets and recovery material out of reports.
 
-Current offline execution measurements and build identities are recorded in the pinned
-[validation](https://github.com/chainjump/chainjump/blob/e8ae36295a0ccc82c122486efdae737fce7be64a/docs/VALIDATION.md)
-and [provenance](https://github.com/chainjump/chainjump/blob/e8ae36295a0ccc82c122486efdae737fce7be64a/docs/PROVENANCE.md)
-records. Fresh proof and gateway validation remain pending for the SP1 6.10.0
-guest. The existing deployment reference retains its original immutable guest
-key; the upgraded guest requires a matching new deployment.
+Release proof measurements and fees remain in the pinned
+[validation](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/VALIDATION.md)
+and [provenance](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/PROVENANCE.md)
+records. Older guest proofs do not verify a newer program, and historical costs
+or test results do not describe current service availability or fees.
 
 ## Production deployment
 

@@ -27,15 +27,15 @@ git clone git@github.com:chainjump/randomx-sp1.git
 git clone git@github.com:chainjump/chainjump.git
 git clone git@github.com:chainjump/chainjump-solver.git
 cd randomx-sp1
-git checkout a51cbed4e364e0a346e9e3f1c48e7468757d081b
+git checkout 957851b4b16a961c350cb45dab11f5409bcda407
 cd ../chainjump
-git checkout e8ae36295a0ccc82c122486efdae737fce7be64a
+git checkout f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f
 cd ../chainjump-solver
-git checkout 5dbaec389ebc23942b2a078d0e19e40a45c18593
+git checkout c8c6f1f7b0128ff00db473cd5c03ebcd52b78857
 cargo build --release --locked -p chainjump-solver-sp1 --bins
 ```
 
-The SP1 adapter builds both executables and embeds the reviewed SP1 6.10.0 program-key artifact. Fresh proof and gateway validation remain pending. This candidate requires a new deployment with its exact guest key; it cannot operate the older immutable deployment listed in the deployment reference.
+The SP1 adapter builds both executables and embeds the reviewed program-key artifact.
 
 ## Configure and start
 
@@ -45,7 +45,7 @@ mkdir -p state
 cp config/example.toml config/solver.toml
 ```
 
-After fresh proof validation and a matching new deployment, replace all placeholders with that deployment's attested values. The [deployment reference](/reference/deployment/) describes the older deployment and the fields to record. Review [configuration](/solvers/setup/configuration/) budgets and paths. Secret files must be regular owner-only files, such as `0600`; use a private state directory such as `0700`. Relative paths use the process working directory.
+Replace all placeholders using the [deployment reference](/reference/deployment/). Review [configuration](/solvers/setup/configuration/) budgets and paths. Secret files must be regular owner-only files, such as `0600`; use a private state directory such as `0700`. Relative paths use the process working directory.
 
 ```sh
 ./target/release/chainjump-solver --config config/solver.toml init-state
@@ -54,7 +54,10 @@ After fresh proof validation and a matching new deployment, replace all placehol
 ./target/release/chainjump-solver --config config/solver.toml run
 ```
 
-Run `init-state` once when creating a fresh solver state directory; never include it in a restart command. It refuses to overwrite existing state. `check-config` is offline; `account` checks the requester through the network. Supervise the single runner and [monitor it](/solvers/operations/monitoring/). Do not use `SP1_CIRCUIT_MODE=dev` or the deployment-test hold flag.
+Run `init-state` once for a fresh state directory; it refuses to overwrite existing
+state and must not be included in restart commands.
+
+`check-config` is offline; `account` checks the requester through the network. Supervise the single runner and [monitor it](/solvers/operations/monitoring/). Do not use `SP1_CIRCUIT_MODE=dev` or the deployment-test hold flag.
 
 ## Upgrades
 
@@ -64,10 +67,10 @@ Drain obligations before changing deployment or guest. Update runtime attestatio
 
 ## Sources
 
-- [chainjump-solver · README.md](https://github.com/chainjump/chainjump-solver/blob/5dbaec389ebc23942b2a078d0e19e40a45c18593/README.md)
-- [chainjump-solver · Cargo.toml](https://github.com/chainjump/chainjump-solver/blob/5dbaec389ebc23942b2a078d0e19e40a45c18593/Cargo.toml)
-- [chainjump-solver · rust-toolchain.toml](https://github.com/chainjump/chainjump-solver/blob/5dbaec389ebc23942b2a078d0e19e40a45c18593/rust-toolchain.toml)
-- [chainjump-solver · crates/sp1/src/main.rs](https://github.com/chainjump/chainjump-solver/blob/5dbaec389ebc23942b2a078d0e19e40a45c18593/crates/sp1/src/main.rs)
-- [chainjump-solver · crates/sp1/src/bin/prover.rs](https://github.com/chainjump/chainjump-solver/blob/5dbaec389ebc23942b2a078d0e19e40a45c18593/crates/sp1/src/bin/prover.rs)
-- [chainjump-solver · docs/ASSUMPTIONS.md](https://github.com/chainjump/chainjump-solver/blob/5dbaec389ebc23942b2a078d0e19e40a45c18593/docs/ASSUMPTIONS.md)
-- [chainjump-solver · docs/DEPLOYMENT_CHECKLIST.md](https://github.com/chainjump/chainjump-solver/blob/5dbaec389ebc23942b2a078d0e19e40a45c18593/docs/DEPLOYMENT_CHECKLIST.md)
+- [chainjump-solver · README.md](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/README.md)
+- [chainjump-solver · Cargo.toml](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/Cargo.toml)
+- [chainjump-solver · rust-toolchain.toml](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/rust-toolchain.toml)
+- [chainjump-solver · crates/sp1/src/main.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/crates/sp1/src/main.rs)
+- [chainjump-solver · crates/sp1/src/bin/prover.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/crates/sp1/src/bin/prover.rs)
+- [chainjump-solver · docs/ASSUMPTIONS.md](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/docs/ASSUMPTIONS.md)
+- [chainjump-solver · docs/DEPLOYMENT_CHECKLIST.md](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/docs/DEPLOYMENT_CHECKLIST.md)
