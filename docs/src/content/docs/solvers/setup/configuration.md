@@ -19,7 +19,7 @@ Validate with `check-config`, and separately qualify [RPC behavior](/solvers/set
 | `format` | `"json"` | JSON structured events or compact text. |
 | `redact_urls` | `false` | Remove complete HTTP(S) locators from diagnostics; not all possible secrets. |
 | `stderr` | `true` | Write events synchronously to standard error. |
-| `file` | `"state/solver.log"` | Optional private regular append-mode log file; rotate externally and restart. |
+| `file` | omitted | Optional private regular append-mode log file; rotate externally and restart. |
 
 ## Ethereum
 
@@ -72,7 +72,7 @@ Validate with `check-config`, and separately qualify [RPC behavior](/solvers/set
 | Field | Checked-in example | Meaning |
 | --- | --- | --- |
 | `maximum_concurrent_swaps` | `4` | Simultaneous obligations; hard maximum 16; affects timing and funds reserves. |
-| `maximum_xmr` | `"5"` | Maximum nominal XMR per admitted swap. |
+| `maximum_xmr` | `"2"` | Maximum nominal XMR per admitted swap. |
 | `maximum_bond_eth` | `"0.1"` | Maximum nominal ETH bond per admitted swap. |
 | `enable_eth_profitability_check` | `false` | Enable the optional estimated ETH profit gate; mandatory caps remain active regardless. |
 | `minimum_profit_eth` | `"0"` | Required estimated ETH profit when the optional gate is enabled. |
@@ -99,7 +99,7 @@ Validate with `check-config`, and separately qualify [RPC behavior](/solvers/set
 | `auction_timeout_seconds` | `180` | Maximum viable unassigned-auction wait, at least 60 seconds and no greater than request lifetime. |
 | `minimum_auction_period_seconds` | `15` | Positive auction duration encoded in each signed request, no greater than auction timeout. |
 | `maximum_market_price_age_seconds` | `120` | Age for an advisory market-price warning; accepted range 1–600. |
-| `maximum_price_per_billion_pgu_prove` | `"1"` | Nominal PROVE per billion PGU cap; must resolve to integer base units per PGU and align to the tick. |
+| `maximum_price_per_billion_pgu_prove` | `"1"` | Nominal PROVE per billion PGU cap; must resolve to integer base units per PGU, align to the tick, and meet the network floor. The solver rejects a higher floor without raising this cap. |
 | `maximum_total_cost_prove` | `"12"` | Hard worst-case charge cap per request, including base fee and full PGU limit. |
 | `requester_balance_cushion_prove` | `"12"` | Unallocated requester balance cushion; at least one maximum-cost request. |
 
@@ -119,6 +119,6 @@ Stop the runner before edits; signed transactions and proof requests keep their 
 
 ## Sources
 
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/f2aa8013d0a2ca3abda4799dee04d2dc5b80c71e/config/example.toml)
-- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/f2aa8013d0a2ca3abda4799dee04d2dc5b80c71e/src/config.rs)
-- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/f2aa8013d0a2ca3abda4799dee04d2dc5b80c71e/src/preflight.rs)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/5dbaec389ebc23942b2a078d0e19e40a45c18593/config/example.toml)
+- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/5dbaec389ebc23942b2a078d0e19e40a45c18593/src/config.rs)
+- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/5dbaec389ebc23942b2a078d0e19e40a45c18593/src/preflight.rs)

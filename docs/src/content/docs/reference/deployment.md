@@ -7,6 +7,8 @@ sidebar:
 
 The website uses this **v0.5 Ethereum mainnet deployment**. Its contract parameters and guest identity are immutable.
 
+The recorded deployment uses its original immutable guest key. The current SP1 6.10.0 candidate has a new key and pending proof/gateway validation; it requires a separate deployment and matching solver release.
+
 ## Contract and transaction
 
 | Field | Value |
@@ -47,6 +49,6 @@ Use the pinned deployment guide below for release construction. Solver operators
 ## Sources
 
 - [chainjump-website · src/lib/fixtures/v05-mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/8131bff219560a0c937d2de388f23b12aaa8c244/src/lib/fixtures/v05-mainnet-deployment.json)
-- [chainjump · artifacts/MANIFEST.json](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/artifacts/MANIFEST.json)
-- [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/contracts/src/EthXmrIntentSwap.sol)
-- [chainjump · docs/DEPLOYMENT.md](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/DEPLOYMENT.md)
+- [chainjump · artifacts/MANIFEST.json](https://github.com/chainjump/chainjump/blob/e8ae36295a0ccc82c122486efdae737fce7be64a/artifacts/MANIFEST.json)
+- [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/e8ae36295a0ccc82c122486efdae737fce7be64a/contracts/src/EthXmrIntentSwap.sol)
+- [chainjump · docs/DEPLOYMENT.md](https://github.com/chainjump/chainjump/blob/e8ae36295a0ccc82c122486efdae737fce7be64a/docs/DEPLOYMENT.md)

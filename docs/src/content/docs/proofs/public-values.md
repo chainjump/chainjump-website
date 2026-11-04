@@ -50,16 +50,18 @@ Rejection becomes `ProofVerificationFailed`. Use the adapter's validated EVM con
 
 | Identity | Value |
 | --- | --- |
-| Parent ELF size | 421,160 bytes |
-| ELF SHA-256 | `69bf56208584b9c9ae04468c51211c8adc3aae309060c256b0cae498324c67b6` |
-| EVM program key | `0x001b23c8e36754d79a501db878ef6c9e79ed97901e108b243d3564550a0bee1d` |
-| Succinct network VK hash | `0x0d91e47159d535e64a03b70f0ef6c9e74f6cbc8078422c907a6ac8aa0a0bee1d` |
+| Parent ELF size | 265,464 bytes |
+| ELF SHA-256 | `32c40b4af7818afbe7d4be7c95b4814ee86b816bf065179c8eb53c12c08f2ec2` |
+| EVM program key | `0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796` |
+| Succinct network VK hash | `0x34a2db1155acd42d2d3940e75d722f3943e04fbd280842b35717eb24458d0796` |
 
-These hashes identify different objects/representations. The SDK/guest version is **6.3.1**; the verifier route is **6.1.0**. Derive the program key from the complete parent ELF. See [deployment](/reference/deployment/) and [build instructions](/developers/build-and-test/).
+These hashes identify different objects/representations. The SDK/guest version is **6.10.0**; the verifier route is **6.1.0**. Derive the program key from the complete parent ELF. See [deployment](/reference/deployment/) and [build instructions](/developers/build-and-test/).
+
+This guest requires fresh proof and gateway validation before deployment. The existing deployment reference records an older immutable program key and cannot be upgraded by changing client configuration.
 
 ## Sources
 
-- [chainjump · crates/protocol/src/witness.rs](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/crates/protocol/src/witness.rs)
-- [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/contracts/src/EthXmrIntentSwap.sol)
-- [chainjump · artifacts/MANIFEST.json](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/artifacts/MANIFEST.json)
-- [chainjump · docs/WITNESS_FORMAT.md](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/WITNESS_FORMAT.md)
+- [chainjump · crates/protocol/src/witness.rs](https://github.com/chainjump/chainjump/blob/e8ae36295a0ccc82c122486efdae737fce7be64a/crates/protocol/src/witness.rs)
+- [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/e8ae36295a0ccc82c122486efdae737fce7be64a/contracts/src/EthXmrIntentSwap.sol)
+- [chainjump · artifacts/MANIFEST.json](https://github.com/chainjump/chainjump/blob/e8ae36295a0ccc82c122486efdae737fce7be64a/artifacts/MANIFEST.json)
+- [chainjump · docs/WITNESS_FORMAT.md](https://github.com/chainjump/chainjump/blob/e8ae36295a0ccc82c122486efdae737fce7be64a/docs/WITNESS_FORMAT.md)

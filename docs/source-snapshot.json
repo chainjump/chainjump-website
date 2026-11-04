@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-09-12",
+  "reviewedAt": "2026-11-04",
   "repositories": {
     "chainjump-website": {
       "revision": "8131bff219560a0c937d2de388f23b12aaa8c244",
@@ -26,7 +26,7 @@
       }
     },
     "chainjump": {
-      "revision": "f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f",
+      "revision": "e8ae36295a0ccc82c122486efdae737fce7be64a",
       "files": {
         "contracts/src/EthXmrIntentSwap.sol": "ab63855f212f3d579e54ecd30b65e9448a511084f7c16e612b46d122bcac02bb",
         "SECURITY.md": "bb8d4ea3f574ce393b2226e100e102440173489887d4c464cc2c29088a03b7d1",
@@ -39,58 +39,58 @@
         "crates/protocol/src/witness.rs": "37975a020364385019862296cdecbed561114aab30b6c97ea38e16a2246e3fde",
         "crates/protocol/src/merkle.rs": "4f7a59167b7da7d342262d3d7c19f7d407ea9f08551b4349a1d9563590b530a8",
         "crates/protocol/src/difficulty.rs": "96edbcbc9ab3aaa38c93046ea9ee789cee0def3a0c161cf3e46cd7569636dda4",
-        "artifacts/MANIFEST.json": "238a961f3060b0d6f8c06384f33bf9c7bbf2fb7161146688718d85abba429d3e",
-        "docs/VALIDATION.md": "60ec76422255bd7950d3d32cd55870050ef52c2dabca22d1f1ebe8b941b62c6d",
-        "docs/PROVENANCE.md": "73a622aeee42ec387023b20cdfd3b52dcdd5d6a83f895b92c453bccaf5aca236",
+        "artifacts/MANIFEST.json": "006877c969703f32a21a214182177e0d3b37dd44ca25fd433751e750ed76d873",
+        "docs/VALIDATION.md": "996ce47099bd80b214b05bbf83ccbf2402b431bd912a3d97b5278bc938a47bba",
+        "docs/PROVENANCE.md": "bb1f65721f9cef4b4061938a13501d304133f4c84f77bf48e9adb41ca5eaaf6d",
         "rust-toolchain.toml": "279d77167cec5426fa80f457cd066dc74a360fbe4e2816f4f3fa01487a918fdc",
         "foundry.toml": "16df00baea4819b0c7024fdf76c3f0322a73ce57d10757d7bb8847dc78d9edf3",
-        "docs/DEPLOYMENT.md": "fff26d83317a0de8f8b30b330092779e95e19c9f93448072ddcf5d20f42b3652"
+        "docs/DEPLOYMENT.md": "0767f8d932e0232345f9f515c21156fa9adbe006cc4dc1ea7afcb98e34961ca2"
       }
     },
     "chainjump-solver": {
-      "revision": "f2aa8013d0a2ca3abda4799dee04d2dc5b80c71e",
+      "revision": "5dbaec389ebc23942b2a078d0e19e40a45c18593",
       "files": {
         "src/pricing.rs": "2031b419d8440f17b858647ccecba0874b0b6feba7851d0850a312f7e89996bd",
         "src/preflight.rs": "0a7c3d24f1440b67d2d704f274f5f0b23aa34acaa5defab3ea6b4f3de1801dc7",
-        "README.md": "d42e0fa1945306894f6f28e1bf01df34ff042416dfe279a5944f5458dbd1824f",
+        "README.md": "566bbdf11e6684e9cfc9071e203e678901c580e464a99c5a380e83edb887dac3",
         "src/logging.rs": "1401d46daa22e19f4bfcdb486449d9ea914738a28a31e7e2de2de5a33d62cdbf",
-        "config/example.toml": "af8dd2cd67e22e0366bdb5306a99459ff7116818c4e7da123b8388c3eaf9511c",
+        "config/example.toml": "607923da72677eb612c774551b6e3f14df200fc9ab9ae02f077aa65d08014f04",
         "src/artifacts.rs": "79a3d037e3045fceed6f34322442c9c4c7f568445f1f65bfc90904de1b75a74a",
-        "src/config.rs": "b7f265a4e738683eb440c3bad3a4fe1f9fb0977b2d5a9fa7594696076f977ff3",
-        "Cargo.toml": "3bd30b462d53a82a00711f87a389fb7d43d522c2907b45b93f1fc6737c29a87c",
+        "src/config.rs": "332fd02f807ca287333f32ba80af1de0125d6b0b000b68c0835713598f7d63d6",
+        "Cargo.toml": "c2a434891aa9898571f0cea26f732b31d8338da7fbc16e61a4d859f71b8140c9",
         "rust-toolchain.toml": "279d77167cec5426fa80f457cd066dc74a360fbe4e2816f4f3fa01487a918fdc",
-        "crates/sp1/src/main.rs": "ccd875334175a7ea3efb86bb0b20287edc87ee5d3a368ca4317589dd9e95c504",
+        "crates/sp1/src/main.rs": "26f84e7a15fa678047d4fb65a1f65c76437d3cc3d3252463c38cfe9b267207d6",
         "crates/sp1/src/bin/prover.rs": "291c566db23bf869fac4a3e000ef293c96c30eeee82b64f5b23b84986bc0d5b6",
-        "docs/ASSUMPTIONS.md": "4d62c5d921ba817ab2110f97a41049b7c44caf0ac3c616f79c823274f6ce7957",
+        "docs/ASSUMPTIONS.md": "5e07d68835f9833287ff0c76c394c640b6a375ac49de7cebef2a5ece9841df84",
         "src/ethereum.rs": "034462d292e7678b0a30de31f512a468171f4df093e9828e7cac8c8debfa5ce5",
-        "src/runner.rs": "ec43f6278abae727af8556c6d411f472a61f1885df2ccba4e070a5adbf913dfc",
+        "src/runner.rs": "d12a84388f42cba8ce0fd8bc12894ed71c8eb86956f60b22e862d9b38e0b28a0",
         "src/monero.rs": "b6b534d6aa24021b4139222d89f0f03bbfa498afd96bb281a62aabf41ebd6280",
-        "docs/OPERATIONS.md": "fd03f9467e2632783629c11ad1c8571430bffdf576fe9525e0cfbf758f5518e3",
+        "docs/OPERATIONS.md": "4eadb98929f99fd51aba36aa6efabbba588e3077150cb71a9e1e008525d10860",
         "docs/BID_PIPELINING.md": "830f94816e4141b1ba00557f3e230a5358ec66f6faa0d5f4abb1daf3c346c136",
         "src/admission.rs": "9b1f10d0d4bf167e34ad41f5804670e3e8c7668f1294779a1aae1d9bce1daf1d",
-        "src/workflow.rs": "2b7b156bc91633a8d92d5c27b7bd2d0e99269078c1afd18ff0645e1c0c990045",
-        "src/rebalance.rs": "2ebecb16c4f3ad4cfce7890044527de6d847e8e5eb796143286521c65985eaa4",
-        "src/state.rs": "8937d93ab8f1581a53ba47ba96522899753595440ee9ced397bbf0a5a2d96e01",
-        "crates/sp1/src/prover.rs": "ab10a13292aa8df6a06516802eb0366e8c40d4d494fb5b30e5b65bca2dd4a518",
-        "crates/sp1/src/proof_network.rs": "3386b77057d997a308dd821790af52f97e8e5c575db443f66ed0257b5681c873",
+        "src/workflow.rs": "ec6092720529c5fd55ca1d80bcf18aa029d76808818931a87b06453be75f5019",
+        "src/rebalance.rs": "76392da299f60e0eb637cdb6393eb7445e92c7a76aa2e79ea0b359d4399fd678",
+        "src/state.rs": "5e2e5bc1d459d35b884f9ccbc0550cc73c719d9c9f45654c49d05194d7ddc250",
+        "crates/sp1/src/prover.rs": "824312d966b944e97e01bc44de5a674732de8222972322390ad931fb7b96b4c8",
+        "crates/sp1/src/proof_network.rs": "d31ceba3443a6c382f1bfa675bc6f98d24572ca76ee07b7095f58401d471de26",
         "src/proof.rs": "284e0600b98a254e842f754984cdeecc0636fb4f306a7b0166b9ff3a4b9338b1",
         "src/proof_wire.rs": "04aefecef5cb71e10fd6eabb402d6e667b0e74fdcda5a15c30d3f3ffcb20c1cd",
-        "docs/VALIDATION.md": "ec28a2e25ee872260642c9e4c50c9c231f53713883b9e4909d9e5a30beefc359",
-        "docs/DEPLOYMENT_CHECKLIST.md": "25a7e7d95b118afebc16f6b1bdeba95f5962978e3b8f79bb465c64ee4dde890b"
+        "docs/VALIDATION.md": "066f5f9ab029c7f99591ffbf81a0f0890c5f637f1d8ae0c7ae5ba4a97eef0ab0",
+        "docs/DEPLOYMENT_CHECKLIST.md": "d66a27a523105dee6795239cd14144f4fcdb7df5f79c58f1d2a0ae43153b51e4"
       }
     },
     "randomx-sp1": {
-      "revision": "957851b4b16a961c350cb45dab11f5409bcda407",
+      "revision": "a51cbed4e364e0a346e9e3f1c48e7468757d081b",
       "files": {
-        "README.md": "16b00fd91313d62c2c0234da58b3fb46bf87f0fc169a518896ade4a011bc375c",
+        "README.md": "ff152413bb94d043ef8c922c30461e9d412930f7c7541ca705a161ed278ebad8",
         "randomx-sp1/src/lib.rs": "24aa44c45544a29e1c1bf90115cc25983f0de9862de7d01bacc330efee21b450"
       }
     },
     "chainjump-deployment-test": {
-      "revision": "2787e04b9768c410c24fc5c7f6d0601c8c961af4",
+      "revision": "5ee862c5090984d4abcc222b58dc9b58a3fc6546",
       "files": {
-        "revisions.toml": "3a3659a4c98edf55cf5698c040944cf5d1441cf8e9ed2f581f8567cc861a7c40",
-        "README.md": "73ccf9baee7248afce77d1739f376fc2f908183cac6d4dac057106e2e8862bec",
+        "revisions.toml": "0b591afd81c6f7b88e06ab2e23a04d28661ea9f026027dd266a20292fc7b8f6a",
+        "README.md": "d04fd1b4c45286b94b8b247df0d7841db4da957edff1c8ecea0c0f8dd672d3a8",
         "docs/RUNBOOK.md": "c93dde03826ef6a7f7aee49e89380be8c19df82cdfd34aa2b6443c45b9599473"
       }
     }
