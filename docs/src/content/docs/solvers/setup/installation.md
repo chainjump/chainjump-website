@@ -23,12 +23,9 @@ Provide:
 Use Rust **1.97.1** and adjacent checkouts:
 
 ```sh
-git clone git@github.com:chainjump/randomx-sp1.git
 git clone git@github.com:chainjump/chainjump.git
 git clone git@github.com:chainjump/chainjump-solver.git
-cd randomx-sp1
-git checkout 957851b4b16a961c350cb45dab11f5409bcda407
-cd ../chainjump
+cd chainjump
 git checkout f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f
 cd ../chainjump-solver
 git checkout c8c6f1f7b0128ff00db473cd5c03ebcd52b78857
