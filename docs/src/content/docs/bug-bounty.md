@@ -85,6 +85,7 @@ Only one reward is issued per underlying issue, even when several repositories a
 
 - Issues in upstream dependencies, which should be reported upstream
 - Issues that violate security assumptions or are obviously known (e.g. "if the solver has lots of compute, the proof PoW can be faked", "Monero might not produce a block with the required difficulty in time", "Succinct can freeze the prover at the router level")
+- Failure to prove solely because the required encoded witness exceeds the documented 100 MB limit even when the payment transaction/block are valid
 - Issues that need the solver to use an obviously wrong non-default config
 - DDoS (solver or website)
 - Availability/trust issues (e.g., "if the RPCs are down/malicious, the solver cannot prove")
