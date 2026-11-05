@@ -1305,6 +1305,8 @@ summary:focus-visible {
 
 .docs-prompt {
   display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
   align-items: center;
   justify-content: space-between;
   width: min(960px, calc(100% - 40px));
@@ -1321,7 +1323,8 @@ summary:focus-visible {
 
 .resource-links {
   display: flex;
-  gap: 22px;
+  flex-wrap: wrap;
+  gap: 12px 22px;
   align-items: center;
 }
 
@@ -1410,7 +1413,7 @@ summary:focus-visible {
 }
 
 @media (max-width: 400px) {
-  .site-tabs button, .site-tabs a { padding: 0 8px; }
+  .site-tabs button, .site-tabs a { padding: 0 6px; }
   .intent-card, .history-panel { padding: 17px; }
   .card-heading h1, .history-heading h1 { font-size: 23px; }
   .token-field { padding: 14px; }
@@ -1418,6 +1421,11 @@ summary:focus-visible {
   .token-value-row strong { padding-right: 7px; font-size: 12px; }
   .quote-line { padding: 0 3px; }
   .docs-prompt { gap: 14px; align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 360px) {
+  .site-header { grid-template-columns: auto 1fr auto; }
+  .site-tabs button, .site-tabs a { padding: 0 3px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
