@@ -362,7 +362,8 @@ Node.js release as listed above. Update the OS trust store through authenticated
 APT repositories before downloading runtime updates. Verify official Node.js
 release signatures and archive checksums before installation.
 Create `/etc/chainjump-website/rpc.env` from `deploy/rpc.env.example`, root-owned
-with mode 0600. Use website-specific endpoints, not the solver's credentials.
+with mode 0600. Prefer website-specific endpoints; shared endpoints also share
+the provider's account quotas with the solver.
 One endpoint is sufficient; a second HTTPS endpoint is optional failover. Neither
 URLs nor credentials belong in Git, `VITE_` variables, or the frontend bundle.
 Then run:
@@ -370,6 +371,19 @@ Then run:
 ```sh
 sudo ./deploy/deploy.sh
 ```
+
+To rotate RPC endpoints, first check each replacement with `eth_chainId` (must
+return `0x1`) and `eth_getBlockByNumber` for a recent `latest` block. Verify the
+pinned contract runtime and deployment block through each endpoint using
+`verifyDeployment` in `server/event-index.mjs`. Then update
+`CHAINJUMP_WEB_RPC_PRIMARY` and, when used, `CHAINJUMP_WEB_RPC_SECONDARY` in the
+private environment file, preserving its ownership and mode. Restart
+`chainjump-api.service`, wait for `http://127.0.0.1:8787/api/health` to report
+`healthy: true`, and check a read through `https://chainjump.org/api/rpc`.
+The existing index resumes from its saved cursor. An endpoint-only change
+requires no frontend rebuild or full deployment. The solver's separate settings
+live in the deployment-test repository's ignored `config/deployment.toml` and
+generated solver configuration; updating them does not update this website.
 
 The script installs an exact staged copy and locked production dependencies under
 `/srv/chainjump-website`, verifies backend synchronization and the KuCoin service,
