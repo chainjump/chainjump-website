@@ -364,6 +364,7 @@ export default function App() {
           <a href="https://github.com/chainjump" target="_blank" rel="noreferrer">GitHub <ArrowUpRightIcon /></a>
           <a href={TOR_ORIGIN} target="_blank" rel="noreferrer">Tor mirror <ArrowUpRightIcon /></a>
           <a href={MATRIX_CHAT_URL} target="_blank" rel="noreferrer">Matrix chat <ArrowUpRightIcon /></a>
+          <a href="https://x.com/chainjump_org" target="_blank" rel="noreferrer">Twitter <ArrowUpRightIcon /></a>
         </div>
       </section>
 
