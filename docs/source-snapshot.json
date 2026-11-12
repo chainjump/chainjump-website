@@ -3,18 +3,18 @@
   "reviewedAt": "2026-11-12",
   "repositories": {
     "chainjump-website": {
-      "revision": "5f5bc954b7a21994d2c44b9fd7ab67c0bf161581",
+      "revision": "d88313a9d9fd167428da7a026b945b70b4152520",
       "files": {
         "src/components/IntentForm.tsx": "16de8a4491cc770154b83ba8679a76909b7e5a78489cd97911da554d994ac69c",
         "src/lib/monero.ts": "c37057dd118bb7f3a67f1e65f9b3f6193efe7aea7e274440ede8bbee89b8e504",
         "src/lib/transaction-tracker.ts": "f440ceccc5f1d80bbb75057a9c3e4a4947772f1e315915ccbe010ae40816caf8",
-        "src/lib/quote.ts": "a50b7360374a907812c0c1f7b28256c19c700ff01fd3f38882f7cf1eb9b65e76",
+        "src/lib/quote.ts": "bfec1ff31ed6e52c3662ccebd654d5d2a86756148b18f42f3e3a79d3f416eca7",
         "src/lib/monero-network.ts": "89a011281d7bb120e86d262d6c1dcbcf10edbe09c1e411b7956cb156ce9fe815",
         "server/kucoin-quote-cache.mjs": "87a26ef6ff45b297321d2a01e714e90810920de44eaedfd99443547c5543b2b9",
         "src/lib/history.ts": "1307237a39b99d42274540363dfd270f096b10a8b488b597f8a54b78c1dab60b",
         "src/lib/receipts.ts": "1bb1425013a9813f52a7ad0e1f92e37b9ae9b28dfcc3ded727d44149d9a8c851",
         "server/event-index.mjs": "e633e7f8d926fbd58cd0f60833a6d093558cbcc259a3592415c80a346d0a9bb6",
-        "README.md": "69ddc2fd5161d46d8554291ccd93cc209ed306527a0a839025d7ae4a0c6c1e43",
+        "README.md": "dd4f3fc9b5acf6910df0fe478d37c1a9f46ad794b7a6f2921a84bf06a07e89f9",
         "src/lib/pending-transactions.ts": "27a467c45bec9440a8bb177f0441dbb34916fdcf83c5df6bdeab2e0d218f5aa0",
         "src/lib/amounts.ts": "49611871e014b9c267c19f7092c2a08841ec420960c615d8954129d2dd659a50",
         "package.json": "c6ee64d07484eae10299facd441d56a9c3defb93466ff5722cca8432f033250b",

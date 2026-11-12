@@ -8,8 +8,8 @@ sidebar:
 Swap native ETH for XMR through [Chainjump](https://chainjump.org). For direct contract interaction, see [Swap on-chain](/guides/swap-onchain/).
 
 **New swaps are paused until the solver service is available.** History and
-eligible refunds remain accessible. Once enabled, the website's bounded release
-limits each intent to 0.002 XMR of undiscounted market value. The steps below
+eligible refunds remain accessible. The website's testing policy limits each
+intent to 2 XMR of undiscounted market value. The steps below
 describe that enabled flow; creating an intent directly does not guarantee a bid.
 
 ## Create the intent
@@ -30,12 +30,12 @@ Check the payment in your Monero wallet. If there is no bid or the winner misses
 
 ## Sources
 
-- [chainjump-website · src/components/IntentForm.tsx](https://github.com/chainjump/chainjump-website/blob/5f5bc954b7a21994d2c44b9fd7ab67c0bf161581/src/components/IntentForm.tsx)
-- [chainjump-website · src/lib/monero.ts](https://github.com/chainjump/chainjump-website/blob/5f5bc954b7a21994d2c44b9fd7ab67c0bf161581/src/lib/monero.ts)
-- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/5f5bc954b7a21994d2c44b9fd7ab67c0bf161581/src/lib/transaction-tracker.ts)
+- [chainjump-website · src/components/IntentForm.tsx](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/src/components/IntentForm.tsx)
+- [chainjump-website · src/lib/monero.ts](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/src/lib/monero.ts)
+- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/src/lib/transaction-tracker.ts)
 - [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/contracts/src/EthXmrIntentSwap.sol)
 - [chainjump · SECURITY.md](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/SECURITY.md)
 
-- [chainjump-website · src/lib/availability.ts](https://github.com/chainjump/chainjump-website/blob/5f5bc954b7a21994d2c44b9fd7ab67c0bf161581/src/lib/availability.ts)
+- [chainjump-website · src/lib/availability.ts](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/src/lib/availability.ts)
 
-- [chainjump-website · src/components/TestingNotice.tsx](https://github.com/chainjump/chainjump-website/blob/5f5bc954b7a21994d2c44b9fd7ab67c0bf161581/src/components/TestingNotice.tsx)
+- [chainjump-website · src/components/TestingNotice.tsx](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/src/components/TestingNotice.tsx)

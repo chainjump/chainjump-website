@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-These tables cover the pinned example and selected optional settings. Replace placeholders before use. Unknown fields are rejected; relative paths use the process working directory. The general example is distinct from the bounded website release, whose 0.002-XMR ceiling and zero fixed deduction are described in [quotes and settings](/guides/quotes-and-settings/).
+These tables cover the pinned example and selected optional settings. Replace placeholders before use. Unknown fields are rejected; relative paths use the process working directory. The general example is separate from the deployment rehearsal's operator settings and the website's pricing policy. The website's 2 XMR ceiling and zero fixed deduction are described in [quotes and settings](/guides/quotes-and-settings/).
 
 Token amounts are **quoted nominal decimals**: ETH/PROVE allow 18 fractional digits, XMR 12, and gwei nine. One ETH or PROVE is `10^18` base units; one XMR is `10^12` piconero; one gwei is `10^9` wei. The per-billion-PGU price has at most nine decimal places so each PGU resolves to whole base units.
 
