@@ -93,7 +93,7 @@ describe("KuCoin market quotes", () => {
     expect(preview).toBeGreaterThan(minimum);
   });
 
-  it("caps the principal at 0.002 XMR of undiscounted market value, rounding ETH down", () => {
+  it("caps the principal at 2 XMR of undiscounted market value, rounding ETH down", () => {
     for (const quote of [
       { ethUsdt: 1n, xmrUsdt: 1n },
       { ethUsdt: 250_000_000_000n, xmrUsdt: 50_000_000_000n },
@@ -101,22 +101,22 @@ describe("KuCoin market quotes", () => {
     ]) {
       const maximum = calculateMaximumIntentEth(quote);
       const marketNumerator = maximum * quote.ethUsdt;
-      const twoXmrValue = 2n * 10n ** 15n * quote.xmrUsdt;
+      const twoXmrValue = 2n * 10n ** 18n * quote.xmrUsdt;
       expect(marketNumerator).toBeLessThanOrEqual(twoXmrValue);
       expect((maximum + 1n) * quote.ethUsdt).toBeGreaterThan(twoXmrValue);
       expect(() => requireIntentWithinLimit(maximum, quote)).not.toThrow();
-      expect(() => requireIntentWithinLimit(maximum + 1n, quote)).toThrow("limited to 0.002 XMR at market price");
+      expect(() => requireIntentWithinLimit(maximum + 1n, quote)).toThrow("limited to 2 XMR at market price");
     }
   });
 
-  it("applies the preview discount and selected slippage after the 0.002 XMR market cap", () => {
+  it("applies the preview discount and selected slippage after the 2 XMR market cap", () => {
     const quote = { ethUsdt: 250_000_000_000n, xmrUsdt: 50_000_000_000n };
     const maximum = calculateMaximumIntentEth(quote);
-    expect(maximum).toBe(400_000_000_000_000n);
-    expect(calculatePreviewXmr(maximum, quote)).toBe(1_980_000_000n);
-    expect(calculateMinimumXmr(maximum, quote, 150)).toBe(1_970_000_000n);
-    expect(calculateMinimumXmr(maximum, quote, 0)).toBe(2_000_000_000n);
-    expect(calculateMinimumXmr(maximum, quote, 5_000)).toBe(1_000_000_000n);
+    expect(maximum).toBe(400_000_000_000_000_000n);
+    expect(calculatePreviewXmr(maximum, quote)).toBe(1_980_000_000_000n);
+    expect(calculateMinimumXmr(maximum, quote, 150)).toBe(1_970_000_000_000n);
+    expect(calculateMinimumXmr(maximum, quote, 0)).toBe(2_000_000_000_000n);
+    expect(calculateMinimumXmr(maximum, quote, 5_000)).toBe(1_000_000_000_000n);
   });
 
   it.each([0, 50, 100, 150, 225, 5_000])("preserves %i bps slippage without clamping it to the preview", (slippageBps) => {

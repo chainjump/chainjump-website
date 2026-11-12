@@ -29,9 +29,10 @@ and before a new wallet signature; pending confirmation and refunds remain usabl
 Keep the setting false until qualified, funded solver capacity is available.
 
 During testing, the frontend limits each intent's undiscounted market value to
-**0.002 XMR**, before slippage, matching the bounded release's per-swap ceiling.
-At that limit the estimated receipt is **0.00198 XMR**, and the default minimum
-is **0.00197 XMR**. The release uses zero fixed XMR deduction. Review and signing refresh
+**2 XMR**, before slippage. This website policy is separate from the deployment
+rehearsal's **0.002 XMR** per-swap budget; new website swaps remain paused.
+At the website limit the estimated receipt is **1.98 XMR**, and the default minimum
+is **1.97 XMR**. The website uses zero fixed XMR deduction. Review and signing refresh
 the market quote before checking the cap, and the balance button limits the ETH
 amount using that quote while retaining the gas reserve. The policy is defined
 by `MAXIMUM_INTENT_XMR` in `src/lib/quote.ts`; it is a website limit, not a contract

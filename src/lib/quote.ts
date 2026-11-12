@@ -15,7 +15,7 @@ export const KUCOIN_QUOTE_PATH = "/api/kucoin/quote";
 // Matches the bounded release configuration; this is not a protocol fee.
 export const FIXED_XMR_DEDUCTION = 0n;
 // Temporary per-intent market-value limit before discounts/deduction, in piconero.
-export const MAXIMUM_INTENT_XMR = 2_000_000_000n;
+export const MAXIMUM_INTENT_XMR = 2_000_000_000_000n;
 
 interface CachedKucoinQuoteResponse {
   source?: unknown;
