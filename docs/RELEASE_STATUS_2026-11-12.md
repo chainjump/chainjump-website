@@ -18,7 +18,7 @@ witness-data and recovery-provider failures below still block the live suite.
 | Solver | `225aed87776c2412203645efbcc971ef72e92caf` |
 | Deployment harness | `b77ba057eec9e21c36ff3236dbcf50006d4cd4f1` |
 | RandomX | `af41b2c51b19d7a540ecbae781ad24ed569900d8` |
-| Website implementation | `5f5bc954b7a21994d2c44b9fd7ab67c0bf161581` |
+| Website implementation (after cap restoration) | `d88313a9d9fd167428da7a026b945b70b4152520` |
 
 The harness pins the solver and protocol above; the solver pins that protocol.
 The current guest was reproduced byte-for-byte with the pinned SP1 Docker image.
@@ -138,18 +138,33 @@ and persistent safety halts remain in place. The operator inspects logs/status
 directly; the supplied solver and service units do not send notifications.
 
 The published website defaults to paused, rechecks availability before review and
-signing, preserves history/refunds, and limits test amounts to 0.002 XMR at market
+signing, preserves history/refunds, and limits test amounts to 2 XMR at market
 price with no fixed pricing deduction. Its unmeasured two-minute completion claim
 was removed. Public docs now distinguish the verified SP1 6.10 guest from the
 September immutable contract. The old index is preserved and its separate SQLite
 backup passed an integrity check; a new deployment must receive a separate
 database and matching frontend/API fixture before activation.
 
+The initial paused publication incorrectly applied the deployment rehearsal's
+0.002 XMR ceiling to the website. After the operator questioned that change, the
+pre-existing 2 XMR website policy was restored and republished at 16:16 UTC.
+The rehearsal retains its separate 0.002 XMR payment ceiling. New website swaps
+remain paused; neither limit establishes available solver liquidity. The earlier
+publication evidence records the original 0.002 XMR observation, while the
+[cap restoration check](release-evidence/2026-11-12/website-cap-restoration.json)
+records the correction. The documentation refresh was part of the requested
+release work; conflating the rehearsal budget with public website policy was
+unnecessary.
+
 Website validation passed 90 unit tests, 56 server tests, 33 application browser
 tests across the full and focused runs, and 13 documentation browser tests. Builds,
 type checking, 74 pinned-source provenance checks and deployment validation passed.
 The npm audit reports zero vulnerabilities. Publication checks verify the public
 API is healthy with `swapsEnabled=false` and the installed app/docs match the build.
+The subsequent cap correction passed all 90 unit and 56 server tests, eight
+focused application browser tests, all 13 documentation browser tests, source
+verification, builds and deployment validation. Public checks confirmed the 2 XMR
+notice, matching documentation, accessible history and `swapsEnabled=false`.
 
 ## Expenditure
 
@@ -170,6 +185,8 @@ spent.
 - [Subsequent operator decisions](release-evidence/2026-11-12/operator-decisions.json)
 - [Follow-up Monero capability and liveness check](release-evidence/2026-11-12/monero-followup-probes.json)
 - [Historical Monero capability comparison](release-evidence/2026-11-12/monero-history-comparison.json)
+- [Website cap restoration and publication check](release-evidence/2026-11-12/website-cap-restoration.json)
 
-The current published website revision is `65f006e6a3272bcdb255729fb131048ea0202c80`.
-The later evidence-only commit does not change served assets or bindings.
+The current published website revision is `2c42017282d74f12a9023be31f677a327b2ba37e`.
+The prior publication was `65f006e6a3272bcdb255729fb131048ea0202c80`.
+The later evidence-only commits do not change served assets or bindings.

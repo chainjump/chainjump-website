@@ -1,0 +1,42 @@
+{
+  "observed_at": "2026-11-12T16:16:39.004Z",
+  "published_revision": "2c42017282d74f12a9023be31f677a327b2ba37e",
+  "implementation_revision": "d88313a9d9fd167428da7a026b945b70b4152520",
+  "reason": "Restore the pre-existing 2 XMR website policy after deployment rehearsal's 0.002 XMR ceiling was incorrectly applied to the public site.",
+  "website_market_value_limit_xmr": "2",
+  "deployment_rehearsal_payment_limit_xmr": "0.002",
+  "fixed_website_deduction_xmr": "0",
+  "installed_file_matches": {
+    "dist/index.html": true,
+    "src/lib/quote.ts": true,
+    "src/components/TestingNotice.tsx": true,
+    "server/api.mjs": true,
+    "docs/source-snapshot.json": true,
+    "build/guides/create-swap/index.html": true,
+    "build/guides/quotes-and-settings/index.html": true,
+    "build/reference/deployment/index.html": true
+  },
+  "public_health": {
+    "healthy": true,
+    "indexedBlock": 26400000,
+    "swapsEnabled": false
+  },
+  "public_documentation": {
+    "guides/create-swap/": true,
+    "guides/quotes-and-settings/": true
+  },
+  "public_browser": {
+    "public_site_loaded": true,
+    "limit_2_xmr": true,
+    "paused_notice": true,
+    "history_accessible": true
+  },
+  "validation": {
+    "unit_tests_passed": 90,
+    "server_tests_passed": 56,
+    "focused_app_browser_tests_passed": 8,
+    "docs_browser_tests_passed": 13,
+    "pinned_source_files_verified": 74
+  },
+  "deployment_suite_run_for_this_correction": false
+}
