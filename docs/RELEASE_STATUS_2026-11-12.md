@@ -5,6 +5,11 @@ New swaps remain paused; no replacement mainnet contract or current-release live
 swap has been submitted. Independent outside review and a fully funded production
 solver are excluded from this work at the operator's request.
 
+The operator subsequently accepted the current Ethereum privacy arrangement and
+confirmed that this deployment must send no external notifications. Neither
+privacy confirmation nor an alert destination remains a blocker. The Monero
+witness-data and recovery-provider failures below still block the live suite.
+
 ## Frozen sources and proof
 
 | Repository | Revision |
@@ -70,16 +75,24 @@ retains the new diagnostic evidence and distinguishes capability from privacy:
 
 - Both replacement Ethereum endpoints included always-reverting and
   valid-at-simulation/later-reverting transactions, consumed their nonces and
-  permitted subsequent valid returns. Account-specific private submission and
-  confidential simulation assurances remain unconfirmed. Both URLs use one
-  provider; production infrastructure independence is still outstanding.
+  permitted subsequent valid returns. The operator has accepted the current
+  Ethereum privacy arrangement. This is an operator decision; the RPC probes
+  establish inclusion behavior. Both URLs use one provider, which the harness
+  permits for the bounded rehearsal.
 - The configured Monero primary omits requested PoW hashes. One recovery endpoint
   has no DNS address and the other timed out. The five public nodes used by the
   website also omit PoW hashes. None passed the solver's complete suitability
   requirement. This host has only 17 GiB free and cannot host a mainnet node on
   its present storage.
 
-Until those requirements are resolved, the new seven-intent live suite, six
+The [follow-up read-only check](release-evidence/2026-11-12/monero-followup-probes.json)
+at 06:16 UTC confirmed that the primary is reachable and synchronized at height
+3,804,587, but restricted and still returning an empty requested PoW hash. The
+first recovery endpoint still failed DNS resolution and the second timed out.
+The local wallet RPC service is enabled and active. The primary's failure is a
+missing solver capability, while the recovery endpoints have availability problems.
+
+Until the Monero requirements are resolved, the new seven-intent live suite, six
 controlled restart boundaries, payment-followed-by-Monero-failover, four-way
 completion times and live proof costs remain unperformed. September results are
 historical, not evidence for this release. The new proof took 219 seconds; that
@@ -96,8 +109,11 @@ The final encrypted local backup restored all 13 explicitly selected files byte-
 including the prepared release journal and report.
 The restored wallet opened offline with the official CLI and matched the expected
 public primary address. This does not establish off-host recovery or recovery of
-an active current-release solver state. A monitoring destination and delivery test
-are still required; systemd restart and journald retention do not deliver alerts.
+an active current-release solver state. External notifications are disabled by
+operator choice: no email, chat, webhook or other notification destination is
+required for this deployment. Local diagnostic logs, automatic process restart
+and persistent safety halts remain in place. The operator inspects logs/status
+directly; the supplied solver and service units do not send notifications.
 
 The published website defaults to paused, rechecks availability before review and
 signing, preserves history/refunds, and limits test amounts to 0.002 XMR at market
@@ -129,6 +145,8 @@ spent.
 - [Local operations and restore checks](release-evidence/2026-11-12/operations.json)
 - [Publication verification](release-evidence/2026-11-12/website-publication-verification.json)
 - [Public browser check](release-evidence/2026-11-12/website-public-browser.json)
+- [Subsequent operator decisions](release-evidence/2026-11-12/operator-decisions.json)
+- [Follow-up Monero capability and liveness check](release-evidence/2026-11-12/monero-followup-probes.json)
 
 The current published website revision is `65f006e6a3272bcdb255729fb131048ea0202c80`.
 The later evidence-only commit does not change served assets or bindings.

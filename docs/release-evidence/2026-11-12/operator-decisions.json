@@ -1,0 +1,16 @@
+{
+  "recorded_at": "2026-11-12T06:17:53.939729+00:00",
+  "source": "Operator instructions in the current conversation",
+  "ethereum_privacy": {
+    "accepted_by_operator": true,
+    "further_confirmation_required_for_this_deployment": false,
+    "rpc_probe_proves_privacy": false
+  },
+  "external_notifications": {
+    "enabled": false,
+    "required_for_this_deployment": false,
+    "destination_required": false,
+    "operator_choice": "No external notifications; retain local diagnostics, restart and safety-halt behavior"
+  },
+  "remaining_live_suite_infrastructure_blocker": "Monero witness-data capability and recovery-provider availability"
+}

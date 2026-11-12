@@ -26,5 +26,8 @@
   "wallet_api_quote_services": "enabled and active",
   "operator_alert_delivery_configured": false,
   "off_host_backup_tested": false,
-  "temporary_fault_proxy": "stopped"
+  "temporary_fault_proxy": "stopped",
+  "external_notifications_required_for_this_deployment": false,
+  "external_notifications_policy": "Disabled by operator choice; no destination or delivery test required",
+  "operator_policy_recorded_at": "2026-11-12T06:17:53.939729+00:00"
 }

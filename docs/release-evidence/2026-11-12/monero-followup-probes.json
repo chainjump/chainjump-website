@@ -1,0 +1,26 @@
+{
+  "checked_at": "2026-11-12T06:16:18.365822+00:00",
+  "read_only": true,
+  "observations": [
+    {
+      "role": "primary",
+      "endpoint": "https://node.monerosafe.com",
+      "reachable": true,
+      "height": 3804587,
+      "synchronized": true,
+      "restricted": true,
+      "requested_pow_hash_present": false,
+      "pow_hash": ""
+    },
+    {
+      "role": "recovery_1",
+      "endpoint": "https://librenet.io:18089",
+      "error": "<urlopen error [Errno -5] No address associated with hostname>"
+    },
+    {
+      "role": "recovery_2",
+      "endpoint": "https://xmrnode.thecorn.net",
+      "error": "<urlopen error timed out>"
+    }
+  ]
+}
