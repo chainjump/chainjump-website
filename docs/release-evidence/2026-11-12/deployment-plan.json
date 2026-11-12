@@ -1,0 +1,22 @@
+{
+  "observed_at": "2026-11-12T02:23:31Z",
+  "broadcast": false,
+  "mainnet_transactions_submitted": 0,
+  "constructor": {
+    "program_vkey": "0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796",
+    "bond_bps": 500,
+    "auction_seconds": 61,
+    "minimum_settlement_window_seconds": 3600,
+    "maximum_settlement_window_seconds": 86400
+  },
+  "maximum_fee_gwei": "1",
+  "priority_fee_gwei": "0.1",
+  "nonce_unchanged": 48,
+  "simulation": {
+    "contract_address": "0x552252a43f38fa6929cd299ec88ab12778ae1b57",
+    "sender": "0x494c9f141b52d6bae20f40021cc96ed9f44b4b08",
+    "nonce": 48,
+    "creation_input_sha256": "7914f6042e295bef686bf4acfed2c435e079bff23420bfb5b16cbfbd088d0609",
+    "transaction_hash": null
+  }
+}

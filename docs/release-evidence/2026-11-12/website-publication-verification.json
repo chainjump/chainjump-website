@@ -1,0 +1,20 @@
+{
+  "observed_at": "2026-11-12T02:39:15.094181+00:00",
+  "published_revision": "65f006e6a3272bcdb255729fb131048ea0202c80",
+  "installed_file_matches": {
+    "dist/index.html": true,
+    "server/api.mjs": true,
+    "deploy/nginx/chainjump.conf": true,
+    "build/reference/deployment/index.html": true,
+    "build/proofs/public-values/index.html": true,
+    "src/App.tsx": true,
+    "src/components/TestingNotice.tsx": true
+  },
+  "public_health": {
+    "healthy": true,
+    "indexedBlock": 26395927,
+    "swapsEnabled": false
+  },
+  "public_current_guest_docs": true,
+  "public_paused_deployment_docs": true
+}

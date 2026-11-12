@@ -1,5 +1,9 @@
 # Chainjump website
 
+The [2026-11-12 release status](docs/RELEASE_STATUS_2026-11-12.md) records the
+verified SP1 6.10 proof, frozen sources and binaries, paused website publication,
+and provider requirements still blocking the replacement deployment and live suite.
+
 This private repository is the source of truth for the application at
 [`chainjump.org`](https://chainjump.org) and the Astro Starlight documentation
 at [`docs.chainjump.org`](https://docs.chainjump.org).

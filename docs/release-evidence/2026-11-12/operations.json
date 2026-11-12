@@ -1,0 +1,30 @@
+{
+  "backup": {
+    "checked_at": "2026-11-12T02:37:09.830119+00:00",
+    "files_verified": 13,
+    "restored_bytes_match": true,
+    "storage": "local encrypted backup",
+    "original_drained_solver_swaps": 0,
+    "onion_identity_included": false
+  },
+  "wallet_restore": {
+    "checked_at": "2026-11-12T02:39:20.606162+00:00",
+    "restored_wallet_opened_offline": true,
+    "primary_address_matches": true,
+    "daemon_connection_or_transaction": false,
+    "temporary_restore_removed": true,
+    "scope": "local encrypted backup; no off-host recovery or active solver-state recovery claimed"
+  },
+  "historical_index_backup": {
+    "observed_at": "2026-11-12T02:38:26.097297+00:00",
+    "integrity_check": "ok",
+    "live_database_replaced": false
+  },
+  "solver_service": "installed, disabled and inactive",
+  "active_service_config_installed": false,
+  "new_solver_state_initialized": false,
+  "wallet_api_quote_services": "enabled and active",
+  "operator_alert_delivery_configured": false,
+  "off_host_backup_tested": false,
+  "temporary_fault_proxy": "stopped"
+}

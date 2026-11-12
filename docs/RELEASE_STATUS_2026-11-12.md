@@ -1,0 +1,134 @@
+# Release readiness — 2026-11-12
+
+The SP1 6.10 proof gate is complete. Source changes are committed and pushed.
+New swaps remain paused; no replacement mainnet contract or current-release live
+swap has been submitted. Independent outside review and a fully funded production
+solver are excluded from this work at the operator's request.
+
+## Frozen sources and proof
+
+| Repository | Revision |
+| --- | --- |
+| Protocol | `f15a5a5b7409d968e8c10b6382ae7f2ced364870` |
+| Solver | `225aed87776c2412203645efbcc971ef72e92caf` |
+| Deployment harness | `b77ba057eec9e21c36ff3236dbcf50006d4cd4f1` |
+| RandomX | `af41b2c51b19d7a540ecbae781ad24ed569900d8` |
+| Website implementation | `5f5bc954b7a21994d2c44b9fd7ab67c0bf161581` |
+
+The harness pins the solver and protocol above; the solver pins that protocol.
+The current guest was reproduced byte-for-byte with the pinned SP1 Docker image.
+Its fulfilled network proof passed local verification, Ethereum gateway calls
+through both replacement endpoints, and production settlement on an Ethereum fork.
+The proof bundle, request, identities and measured cost are retained in the
+[protocol evidence](https://github.com/chainjump/chainjump/tree/f15a5a5b7409d968e8c10b6382ae7f2ced364870/evidence/sp1-6.10.0-network-proof).
+
+The solver passed 362 tests, including its complete key-derivation test and the
+official Monero wallet test, plus seven Solidity tests. The harness passed 150
+Python tests and four helper-contract tests. Formatting and lint checks passed.
+The solver's raw dependency audit remains nonzero; the
+[dependency assessment](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/docs/DEPENDENCY_REVIEW_2026-11-12.md)
+records the open signing-arithmetic timing risk and bounded rehearsal disposition.
+
+The final `prepare --full` run completed all **28 stages** at
+2026-11-12T02:33:12Z: source tests/lints, final binary builds, program-key
+reproduction, artifact checksums, complete guest execution, both gateway checks
+and production-requester capacity. Its journal remains in `prepared` phase.
+Binary hashes and the [sanitized preparation record](release-evidence/2026-11-12/prepare.json)
+are retained alongside this report. Preparation does not waive provider or operational requirements.
+
+## Contract and exposure plan
+
+Foundry's non-broadcast simulation and separate read-only creation calls through
+both endpoints agree on the proposed runtime and every getter. This is simulation
+evidence, not a deployment receipt. Recheck nonce, balances, fees and provider
+qualification immediately before any future broadcast.
+
+| Setting | Planned value |
+| --- | --- |
+| Predicted contract at deployer nonce 48 | `0x552252a43f38fa6929cd299ec88ab12778ae1b57` |
+| Simulated runtime Keccak-256 | `0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2` |
+| Program key | `0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796` |
+| Bond / auction | 500 basis points / 61 seconds |
+| Contract settlement bounds | 3,600–86,400 seconds |
+| Rehearsal settlement window | 7,200 seconds |
+| Solver concurrency / payment ceiling | 4 / 0.002 XMR per swap |
+| Bond ceiling / wallet fee allowance | 0.000005 ETH / 0.001 XMR per payment |
+| Price multiplier / fixed deduction | 0.99 / 0 XMR |
+| Ethereum fee cap / priority fee | 1 gwei / 0.1 gwei |
+| Proof cap / attempts / requester cushion | 12 PROVE / 3 per swap / 12 PROVE |
+
+The simulation estimated 1,852,591 gas, reserving 0.001852591 ETH at the configured
+fee cap. The predicted address has no deployed code. The service candidate config
+passes syntax/policy validation but intentionally has no usable deployment scan
+start and is not installed as the active service config. No new solver state was
+initialized and no EVM/requester nonce ownership was handed to a running solver.
+
+## Provider blockers and live suite
+
+The [current provider qualification record](https://github.com/chainjump/chainjump-deployment-test/blob/b77ba057eec9e21c36ff3236dbcf50006d4cd4f1/docs/PROVIDER-QUALIFICATION-2026-11-12.md)
+retains the new diagnostic evidence and distinguishes capability from privacy:
+
+- Both replacement Ethereum endpoints included always-reverting and
+  valid-at-simulation/later-reverting transactions, consumed their nonces and
+  permitted subsequent valid returns. Account-specific private submission and
+  confidential simulation assurances remain unconfirmed. Both URLs use one
+  provider; production infrastructure independence is still outstanding.
+- The configured Monero primary omits requested PoW hashes. One recovery endpoint
+  has no DNS address and the other timed out. The five public nodes used by the
+  website also omit PoW hashes. None passed the solver's complete suitability
+  requirement. This host has only 17 GiB free and cannot host a mainnet node on
+  its present storage.
+
+Until those requirements are resolved, the new seven-intent live suite, six
+controlled restart boundaries, payment-followed-by-Monero-failover, four-way
+completion times and live proof costs remain unperformed. September results are
+historical, not evidence for this release. The new proof took 219 seconds; that
+single fixed-fixture proof is not a concurrent end-to-end swap benchmark.
+
+## Host operations and website
+
+The API, quote cache and authenticated loopback wallet RPC are enabled and active.
+The solver systemd unit and persistent state directory are installed; the solver
+remains disabled/inactive. Wallet output now uses the persistent `chainjump`
+journal namespace, with a 5 GiB budget and 10 GiB free-space reserve.
+
+The final encrypted local backup restored all 13 explicitly selected files byte-for-byte,
+including the prepared release journal and report.
+The restored wallet opened offline with the official CLI and matched the expected
+public primary address. This does not establish off-host recovery or recovery of
+an active current-release solver state. A monitoring destination and delivery test
+are still required; systemd restart and journald retention do not deliver alerts.
+
+The published website defaults to paused, rechecks availability before review and
+signing, preserves history/refunds, and limits test amounts to 0.002 XMR at market
+price with no fixed pricing deduction. Its unmeasured two-minute completion claim
+was removed. Public docs now distinguish the verified SP1 6.10 guest from the
+September immutable contract. The old index is preserved and its separate SQLite
+backup passed an integrity check; a new deployment must receive a separate
+database and matching frontend/API fixture before activation.
+
+Website validation passed 90 unit tests, 56 server tests, 33 application browser
+tests across the full and focused runs, and 13 documentation browser tests. Builds,
+type checking, 74 pinned-source provenance checks and deployment validation passed.
+The npm audit reports zero vulnerabilities. Publication checks verify the public
+API is healthy with `swapsEnabled=false` and the installed app/docs match the build.
+
+## Expenditure
+
+One current-guest proof was requested. The observed PROVE balance debit was
+2.24127223266 PROVE; the retained receipt was not yet finally settled at capture.
+All Ethereum revert probes, funding and returns cost 0.000046839259739372 ETH.
+Unused probe balances were returned. No deployment gas or live XMR payment was
+spent.
+
+## Evidence index
+
+- [Preparation and executable hashes](release-evidence/2026-11-12/prepare.json)
+- [Non-broadcast constructor plan](release-evidence/2026-11-12/deployment-plan.json)
+- [Two-endpoint runtime and getter simulation](release-evidence/2026-11-12/deployment-runtime-simulation.json)
+- [Local operations and restore checks](release-evidence/2026-11-12/operations.json)
+- [Publication verification](release-evidence/2026-11-12/website-publication-verification.json)
+- [Public browser check](release-evidence/2026-11-12/website-public-browser.json)
+
+The current published website revision is `65f006e6a3272bcdb255729fb131048ea0202c80`.
+The later evidence-only commit does not change served assets or bindings.
