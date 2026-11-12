@@ -3,12 +3,12 @@
   "reviewedAt": "2026-11-12",
   "repositories": {
     "chainjump-website": {
-      "revision": "f937359133198fc780fd53e4a6df413cd0a4bfae",
+      "revision": "5f5bc954b7a21994d2c44b9fd7ab67c0bf161581",
       "files": {
         "src/components/IntentForm.tsx": "16de8a4491cc770154b83ba8679a76909b7e5a78489cd97911da554d994ac69c",
         "src/lib/monero.ts": "c37057dd118bb7f3a67f1e65f9b3f6193efe7aea7e274440ede8bbee89b8e504",
         "src/lib/transaction-tracker.ts": "f440ceccc5f1d80bbb75057a9c3e4a4947772f1e315915ccbe010ae40816caf8",
-        "src/lib/quote.ts": "7636f3cffe0492306f36b70c973f7a5c4132888f50cd357ea91a2f3277e62239",
+        "src/lib/quote.ts": "a50b7360374a907812c0c1f7b28256c19c700ff01fd3f38882f7cf1eb9b65e76",
         "src/lib/monero-network.ts": "89a011281d7bb120e86d262d6c1dcbcf10edbe09c1e411b7956cb156ce9fe815",
         "server/kucoin-quote-cache.mjs": "87a26ef6ff45b297321d2a01e714e90810920de44eaedfd99443547c5543b2b9",
         "src/lib/history.ts": "1307237a39b99d42274540363dfd270f096b10a8b488b597f8a54b78c1dab60b",
@@ -23,7 +23,9 @@
         "server/rpc.mjs": "048a011bf3e9837b5f666005eb3c65941c633eaac5c2c7d085515c2504d9d900",
         "deploy/nginx/chainjump.conf": "075c18e207432f21cba8776d4b9c3fd618bb9456d1e74a03a035d04a31713563",
         "src/lib/fixtures/v05-mainnet-deployment.json": "a5661c2be16ce3f899b214943fcc8206494d6ec60e1da5a1d352d02fddeae8a8",
-        "src/lib/availability.ts": "e94ca775650cd4a53072a068b9265fd0a98af4826a7d333ccd5d9d9ec2299092"
+        "src/lib/availability.ts": "e94ca775650cd4a53072a068b9265fd0a98af4826a7d333ccd5d9d9ec2299092",
+        "src/components/TestingNotice.tsx": "5760b41e64a72892fdb6e18b6d841553bc8345eb5112057c79bbb8b2c470b43f",
+        "src/App.tsx": "06d344d4f096fe79590157f2375f1b2ff29d7b91e03105e237b4f4b58e2458fc"
       }
     },
     "chainjump": {
@@ -109,7 +111,8 @@
         "chainjump-website:src/lib/transaction-tracker.ts",
         "chainjump:contracts/src/EthXmrIntentSwap.sol",
         "chainjump:SECURITY.md",
-        "chainjump-website:src/lib/availability.ts"
+        "chainjump-website:src/lib/availability.ts",
+        "chainjump-website:src/components/TestingNotice.tsx"
       ]
     },
     "guides/swap-onchain": {
@@ -376,7 +379,8 @@
         "chainjump-website:server/event-index.mjs",
         "chainjump-website:src/lib/transaction-tracker.ts",
         "chainjump-website:deploy/nginx/chainjump.conf",
-        "chainjump-website:src/lib/availability.ts"
+        "chainjump-website:src/lib/availability.ts",
+        "chainjump-website:src/App.tsx"
       ]
     },
     "reference/deployment": {

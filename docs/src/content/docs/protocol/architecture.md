@@ -36,4 +36,4 @@ Continue with the [swap lifecycle](/protocol/lifecycle/) or the [proof specifica
 - [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/contracts/src/EthXmrIntentSwap.sol)
 - [chainjump · program/src/main.rs](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/program/src/main.rs)
 - [chainjump-solver · README.md](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/README.md)
-- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/README.md)
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/5f5bc954b7a21994d2c44b9fd7ab67c0bf161581/README.md)
