@@ -25,11 +25,11 @@ export function TestingNotice({ onContinue, onHistory }: {
     >
       <h2 id="testing-title">Mainnet testing</h2>
       <p id="testing-warning" className="testing-warning">
-        <strong>DO NOT USE THIS UI YET. IT IS CURRENTLY IN TESTING.</strong>
+        <strong>New swaps are paused while the production solver is unavailable.</strong>
       </p>
       <p id="testing-description">
-        Chainjump is still undergoing mainnet testing. Swaps use real ETH and XMR.
-        Bugs may cause failed swaps or loss of funds.
+        Chainjump is experimental and uses real ETH and XMR. Bugs may cause loss of
+        funds. You can view history and request eligible refunds while new swaps are paused.
       </p>
       <p id="testing-docs">
         Please <a href={`${DOCS_ORIGIN}/guides/create-swap/`} target="_blank" rel="noreferrer">read the docs</a> before continuing.

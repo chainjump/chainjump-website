@@ -16,13 +16,18 @@ to publish its combined quote every 25 seconds.
 
 The Swap view requires users to continue through a mainnet-testing notice on
 each page load. The notice explains the risk to real funds and links to the
-swap guide. Its single Continue button unlocks the form for that page visit;
+swap guide. Its single Continue button opens the form for that page visit;
 history, refunds, and pending transaction monitoring remain accessible without
-acknowledging the notice.
+acknowledging the notice. New submissions default to paused. The API reports
+`swapsEnabled` only when its index is healthy and the operator explicitly sets
+`CHAINJUMP_SWAPS_ENABLED=true`. The browser rechecks that status before review
+and before a new wallet signature; pending confirmation and refunds remain usable.
+Keep the setting false until qualified, funded solver capacity is available.
 
 During testing, the frontend limits each intent's undiscounted market value to
-**2 XMR**, before fees or slippage. At that limit the estimated receipt is
-**1.977 XMR**, and the default minimum is **1.967 XMR**. Review and signing refresh
+**0.002 XMR**, before slippage, matching the bounded release's per-swap ceiling.
+At that limit the estimated receipt is **0.00198 XMR**, and the default minimum
+is **0.00197 XMR**. The release uses zero fixed XMR deduction. Review and signing refresh
 the market quote before checking the cap, and the balance button limits the ETH
 amount using that quote while retaining the gas reserve. The policy is defined
 by `MAXIMUM_INTENT_XMR` in `src/lib/quote.ts`; it is a website limit, not a contract
@@ -38,12 +43,13 @@ index and existing KuCoin cache are separate, intentional data stores.
 ## Protocol mapping
 
 - The intent form derives XMR amounts from fresh KuCoin ETH/USDT and XMR/USDT
-  tickers. The preview is `floor(market XMR × 0.99) − 0.003 XMR`; independently,
-  the contract minimum is `floor(market XMR × (1 − selected slippage)) − 0.003 XMR`,
+  tickers. The preview is `floor(market XMR × 0.99)`; independently,
+  the contract minimum is `floor(market XMR × (1 − selected slippage))`,
   using piconero integer arithmetic. Slippage defaults to 1.5% and user choices
-  are never widened automatically. Both amounts include the solver's default
-  fixed deduction, not a protocol fee. For 0.1 XMR market value, the default
-  preview is 0.096 XMR and the minimum is 0.0955 XMR. Nonpositive net amounts
+  are never widened automatically. The bounded release has no fixed deduction;
+  the general solver example retains its separately documented defaults.
+  For 0.001 XMR market value, the default preview is 0.00099 XMR and the minimum
+  is 0.000985 XMR. The form displays exact piconero amounts. Nonpositive net amounts
   block review; a minimum above the estimated bid triggers a warning without
   overriding the user's limit. Solver prices can still differ from this estimate.
   The browser reads both source prices in one request to the origin's continuously
