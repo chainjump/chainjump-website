@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { formatUnits } from "viem";
+import { MAXIMUM_INTENT_XMR } from "../lib/quote";
 import { DOCS_ORIGIN } from "../lib/site";
 
 export function TestingNotice({ onContinue, onHistory }: {
@@ -30,6 +32,7 @@ export function TestingNotice({ onContinue, onHistory }: {
       <p id="testing-description">
         Chainjump is experimental and uses real ETH and XMR. Bugs may cause loss of
         funds. You can view history and request eligible refunds while new swaps are paused.
+        {" "}The testing limit is {formatUnits(MAXIMUM_INTENT_XMR, 12)} XMR per swap at market price.
       </p>
       <p id="testing-docs">
         Please <a href={`${DOCS_ORIGIN}/guides/create-swap/`} target="_blank" rel="noreferrer">read the docs</a> before continuing.

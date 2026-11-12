@@ -129,7 +129,7 @@ export function requireIntentWithinLimit(
   }
 }
 
-/** Largest principal worth at most 2 XMR before discounts, slippage, or deduction. */
+/** Largest principal within MAXIMUM_INTENT_XMR before discounts, slippage, or deduction. */
 export function calculateMaximumIntentEth(
   quote: Pick<KucoinQuote, "ethUsdt" | "xmrUsdt">,
 ): bigint {
