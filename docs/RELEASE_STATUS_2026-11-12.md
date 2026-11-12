@@ -92,6 +92,28 @@ first recovery endpoint still failed DNS resolution and the second timed out.
 The local wallet RPC service is enabled and active. The primary's failure is a
 missing solver capability, while the recovery endpoints have availability problems.
 
+### Why the same primary worked previously
+
+The retained September 7 and 9 configurations also used
+`https://node.monerosafe.com`. Their logs record successful `get_block` calls to
+that host immediately followed by nonempty PoW hashes and successful work
+selection. Read-only requests on November 12 for those same two historical blocks,
+again with `fill_pow_hash=true`, returned status `OK` with an empty `pow_hash`.
+The [sanitized comparison](release-evidence/2026-11-12/monero-history-comparison.json)
+retains these observations without wallet identifiers or transaction secrets.
+
+The witness builder already required this field in the August 5 initial solver
+and the successful September release. November 5 added automatic startup
+qualification and extended witness-data requirements to the recovery relays.
+That change detects the failure before bidding; removing the startup check would
+leave the same missing-field failure in witness construction after payment.
+
+Monero's [restricted RPC implementation](https://github.com/monero-project/monero/blob/v0.18.5.1/src/rpc/core_rpc_server.cpp#L2537)
+suppresses requested PoW hashes. The observations establish changed responses on
+the primary endpoint; they do not establish when or why the provider changed its
+configuration or backend. A compatible daemon response or an implemented and
+validated local PoW-computation fallback is needed to restore this capability.
+
 Until the Monero requirements are resolved, the new seven-intent live suite, six
 controlled restart boundaries, payment-followed-by-Monero-failover, four-way
 completion times and live proof costs remain unperformed. September results are
@@ -147,6 +169,7 @@ spent.
 - [Public browser check](release-evidence/2026-11-12/website-public-browser.json)
 - [Subsequent operator decisions](release-evidence/2026-11-12/operator-decisions.json)
 - [Follow-up Monero capability and liveness check](release-evidence/2026-11-12/monero-followup-probes.json)
+- [Historical Monero capability comparison](release-evidence/2026-11-12/monero-history-comparison.json)
 
 The current published website revision is `65f006e6a3272bcdb255729fb131048ea0202c80`.
 The later evidence-only commit does not change served assets or bindings.

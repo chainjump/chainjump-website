@@ -1,0 +1,37 @@
+{
+  "checked_at": "2026-11-12T16:01:52.127016+00:00",
+  "read_only": true,
+  "observations": [
+    {
+      "historical_date": "2026-09-07",
+      "primary_endpoint": "https://node.monerosafe.com",
+      "historical_get_block_http_status": 200,
+      "historical_pow_hash_present": true,
+      "historical_work_selection_succeeded": true,
+      "current_request_uses_same_historical_block": true,
+      "current_fill_pow_hash_parameter": true,
+      "current_status": "OK",
+      "current_pow_hash": ""
+    },
+    {
+      "historical_date": "2026-09-09",
+      "primary_endpoint": "https://node.monerosafe.com",
+      "historical_get_block_http_status": 200,
+      "historical_pow_hash_present": true,
+      "historical_work_selection_succeeded": true,
+      "current_request_uses_same_historical_block": true,
+      "current_fill_pow_hash_parameter": true,
+      "current_status": "OK",
+      "current_pow_hash": ""
+    }
+  ],
+  "source_history": {
+    "initial_solver_commit": "30ca0635e157eae5222f7d285e6fc7889c485afb",
+    "successful_september_solver_commit": "50cfa2b2e99d5148d7acdb41fdd03b73039b76a4",
+    "startup_qualification_commit": "71f7a9629cdd0367f45acfceb1376479caf6a132",
+    "startup_qualification_date": "2026-11-05",
+    "witness_builder_already_required_pow_hash": true
+  },
+  "provider_change_timing_or_cause_established": false,
+  "omitted": "Wallet/transaction identifiers, raw RPC bodies, private configuration and full logs"
+}
