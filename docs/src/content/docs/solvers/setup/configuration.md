@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-These tables cover all **64 fields** in the pinned example, not every parser default. Replace placeholders before use. Unknown fields are rejected; relative paths use the process working directory.
+These tables cover the pinned example and selected optional settings. Replace placeholders before use. Unknown fields are rejected; relative paths use the process working directory. The general example is distinct from the bounded website release, whose 0.002-XMR ceiling and zero fixed deduction are described in [quotes and settings](/guides/quotes-and-settings/).
 
 Token amounts are **quoted nominal decimals**: ETH/PROVE allow 18 fractional digits, XMR 12, and gwei nine. One ETH or PROVE is `10^18` base units; one XMR is `10^12` piconero; one gwei is `10^9` wei. The per-billion-PGU price has at most nine decimal places so each PGU resolves to whole base units.
 
@@ -47,12 +47,13 @@ Validate with `check-config`, and separately qualify [RPC behavior](/solvers/set
 
 | Field | Checked-in example | Meaning |
 | --- | --- | --- |
-| `daemon_url` | `Placeholder endpoint; replace` | Sole trusted synchronized mainnet chain-data daemon; HTTPS remotely, HTTP only on loopback. |
-| `rebroadcast_daemon_urls` | `2 entries; see source example` | At least two distinct fallback propagation hosts; not trusted witness sources. |
+| `daemon_url` | `Placeholder endpoint; replace` | Primary trusted synchronized mainnet chain-data daemon; HTTPS remotely, HTTP only on loopback. |
+| `rebroadcast_daemon_urls` | `2 entries; see source example` | At least two separately hosted, trusted and qualified propagation/recovery data sources. |
 | `maximum_tip_skew_blocks` | `3` | Admission height tolerance across Monero daemon observations. |
 | `wallet_rpc_url` | `Placeholder endpoint; replace` | Dedicated authenticated loopback wallet RPC; account 0. |
 | `wallet_rpc_username` | `"chainjump"` | Wallet RPC authentication username. |
 | `wallet_rpc_password_file` | `"state/wallet-rpc.password"` | Optional private regular file containing the wallet RPC password. |
+| `wallet_daemon_ca_file` | `"/etc/ssl/certs/ca-certificates.crt"` | Readable public CA bundle used when the wallet selects a remote HTTPS daemon. |
 | `transfer_priority` | `2` | Wallet transfer priority passed to Monero RPC. |
 | `fee_reserve_xmr` | `"0.001"` | Additional nominal XMR reserved for payment fees. |
 | `output_target_count` | `100` | Confirmed unspent output target, 1–120; maintenance splits produce 16 outputs. |
@@ -119,6 +120,6 @@ Stop the runner before edits; signed transactions and proof requests keep their 
 
 ## Sources
 
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/config/example.toml)
-- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/src/config.rs)
-- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/src/preflight.rs)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/config/example.toml)
+- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/config.rs)
+- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/preflight.rs)

@@ -7,6 +7,11 @@ sidebar:
 
 Swap native ETH for XMR through [Chainjump](https://chainjump.org). For direct contract interaction, see [Swap on-chain](/guides/swap-onchain/).
 
+**New swaps are paused until the solver service is available.** History and
+eligible refunds remain accessible. Once enabled, the website's bounded release
+limits each intent to 0.002 XMR of undiscounted market value. The steps below
+describe that enabled flow; creating an intent directly does not guarantee a bid.
+
 ## Create the intent
 
 1. Connect your Ethereum wallet on **mainnet**. Keep enough ETH for the swap and gas.
@@ -25,8 +30,10 @@ Check the payment in your Monero wallet. If there is no bid or the winner misses
 
 ## Sources
 
-- [chainjump-website · src/components/IntentForm.tsx](https://github.com/chainjump/chainjump-website/blob/8131bff219560a0c937d2de388f23b12aaa8c244/src/components/IntentForm.tsx)
-- [chainjump-website · src/lib/monero.ts](https://github.com/chainjump/chainjump-website/blob/8131bff219560a0c937d2de388f23b12aaa8c244/src/lib/monero.ts)
-- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/8131bff219560a0c937d2de388f23b12aaa8c244/src/lib/transaction-tracker.ts)
-- [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/contracts/src/EthXmrIntentSwap.sol)
-- [chainjump · SECURITY.md](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/SECURITY.md)
+- [chainjump-website · src/components/IntentForm.tsx](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/src/components/IntentForm.tsx)
+- [chainjump-website · src/lib/monero.ts](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/src/lib/monero.ts)
+- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/src/lib/transaction-tracker.ts)
+- [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/contracts/src/EthXmrIntentSwap.sol)
+- [chainjump · SECURITY.md](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/SECURITY.md)
+
+- [chainjump-website · src/lib/availability.ts](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/src/lib/availability.ts)

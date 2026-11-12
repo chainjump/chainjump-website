@@ -14,7 +14,7 @@ Use one host and one active process with dedicated Ethereum and SP1 identities, 
 Provide:
 
 - An Ethereum EOA with no deployed code, enough ETH for bonds/gas, and private services meeting the [RPC requirements](/solvers/setup/rpc-requirements/).
-- A trusted synchronized Monero mainnet daemon, two distinct fallback propagation hosts, and authenticated loopback wallet RPC. Configure the wallet's own daemon consistently.
+- A trusted synchronized Monero mainnet daemon, two separately hosted trusted recovery relays, and authenticated loopback wallet RPC. All daemon endpoints must pass witness-data qualification; configure the wallet's public TLS CA bundle.
 - Mature spendable XMR outputs, a funded Succinct mainnet requester, and a reviewed nonempty prover whitelist.
 - Private storage supporting atomic replacement and file/directory `fsync`.
 
@@ -60,14 +60,14 @@ state and must not be included in restart commands.
 
 Stop the runner before manual commands or configuration changes. Preserve deployment, identities, guest, and state for active obligations; restart through [recovery](/solvers/operations/recovery/).
 
-Drain obligations before changing deployment or guest. Update runtime attestation, deployment block, guest artifact, and requester settings together, and check that the new release can recover existing records. Never overwrite newer state with an old backup without reconciling external activity.
+Drain and retire the old state domain before changing deployment or guest. Earlier-release state and witness data are unsupported. Update runtime attestation, deployment block, guest artifact and requester settings together, then initialize a new isolated state directory. Never overwrite newer state with an old backup without reconciling external activity.
 
 ## Sources
 
-- [chainjump-solver · README.md](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/README.md)
-- [chainjump-solver · Cargo.toml](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/Cargo.toml)
-- [chainjump-solver · rust-toolchain.toml](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/rust-toolchain.toml)
-- [chainjump-solver · crates/sp1/src/main.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/crates/sp1/src/main.rs)
-- [chainjump-solver · crates/sp1/src/bin/prover.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/crates/sp1/src/bin/prover.rs)
-- [chainjump-solver · docs/ASSUMPTIONS.md](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/docs/ASSUMPTIONS.md)
-- [chainjump-solver · docs/DEPLOYMENT_CHECKLIST.md](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/docs/DEPLOYMENT_CHECKLIST.md)
+- [chainjump-solver · README.md](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/README.md)
+- [chainjump-solver · Cargo.toml](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/Cargo.toml)
+- [chainjump-solver · rust-toolchain.toml](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/rust-toolchain.toml)
+- [chainjump-solver · crates/sp1/src/main.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/crates/sp1/src/main.rs)
+- [chainjump-solver · crates/sp1/src/bin/prover.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/crates/sp1/src/bin/prover.rs)
+- [chainjump-solver · docs/ASSUMPTIONS.md](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/docs/ASSUMPTIONS.md)
+- [chainjump-solver · docs/DEPLOYMENT_CHECKLIST.md](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/docs/DEPLOYMENT_CHECKLIST.md)

@@ -37,9 +37,9 @@ The solver checks [qualification probability and time reserves](/solvers/operati
 
 ## Sources
 
-- [chainjump · program/src/main.rs](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/program/src/main.rs)
-- [chainjump · crates/protocol/src/difficulty.rs](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/crates/protocol/src/difficulty.rs)
-- [chainjump · crates/protocol/src/lib.rs](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/crates/protocol/src/lib.rs)
-- [chainjump · SECURITY.md](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/SECURITY.md)
-- [randomx-sp1 · README.md](https://github.com/chainjump/randomx-sp1/blob/957851b4b16a961c350cb45dab11f5409bcda407/README.md)
-- [randomx-sp1 · randomx-sp1/src/lib.rs](https://github.com/chainjump/randomx-sp1/blob/957851b4b16a961c350cb45dab11f5409bcda407/randomx-sp1/src/lib.rs)
+- [chainjump · program/src/main.rs](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/program/src/main.rs)
+- [chainjump · crates/protocol/src/difficulty.rs](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/crates/protocol/src/difficulty.rs)
+- [chainjump · crates/protocol/src/lib.rs](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/crates/protocol/src/lib.rs)
+- [chainjump · SECURITY.md](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/SECURITY.md)
+- [randomx-sp1 · README.md](https://github.com/chainjump/randomx-sp1/blob/af41b2c51b19d7a540ecbae781ad24ed569900d8/README.md)
+- [randomx-sp1 · randomx-sp1/src/lib.rs](https://github.com/chainjump/randomx-sp1/blob/af41b2c51b19d7a540ecbae781ad24ed569900d8/randomx-sp1/src/lib.rs)

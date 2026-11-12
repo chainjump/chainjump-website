@@ -1,11 +1,13 @@
 ---
 title: "Mainnet deployment"
-description: "Exact current v0.5 deployment identity, immutable settings, and a dated read-only verification observation."
+description: "The September deployment retained for history, its immutable identity, and the separate SP1 6.10 release candidate."
 sidebar:
   order: 1
 ---
 
-The website uses this **v0.5 Ethereum mainnet deployment**. Its contract parameters and guest identity are immutable.
+The website retains this **September v0.5 Ethereum mainnet deployment** for history and refunds. New swaps are paused while the production solver is unavailable. Its contract parameters and SP1 6.3.1 guest identity are immutable.
+
+The current SP1 6.10 release has a verified network proof, but it requires a new matching contract before serving swaps. The address below is not that new deployment. Updating the solver or website cannot change its program key.
 
 ## Contract and transaction
 
@@ -42,11 +44,15 @@ On **2026-09-12T04:32:42.066Z**, a read-only check through one configured provid
 
 Bind clients to the chain ID, contract address, runtime hash, deployment scan start, verifier, and parent program key. Changing parameters or guest requires a new deployment with separate IDs and replay markers; existing intents do not migrate.
 
+Give a replacement deployment a separate API index database and retain the old database as historical evidence. Update the contract fixture, frontend binding, backend binding and scan start together after independent runtime/getter verification. Keep creation disabled until the matching solver and index are ready.
+
 Use the pinned deployment guide below for release construction. Solver operators should follow [upgrade requirements](/solvers/setup/installation/#upgrades). Never substitute example placeholder addresses or deployment block `1`.
 
 ## Sources
 
-- [chainjump-website · src/lib/fixtures/v05-mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/8131bff219560a0c937d2de388f23b12aaa8c244/src/lib/fixtures/v05-mainnet-deployment.json)
-- [chainjump · artifacts/MANIFEST.json](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/artifacts/MANIFEST.json)
-- [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/contracts/src/EthXmrIntentSwap.sol)
-- [chainjump · docs/DEPLOYMENT.md](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/DEPLOYMENT.md)
+- [chainjump-website · src/lib/fixtures/v05-mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/src/lib/fixtures/v05-mainnet-deployment.json)
+- [chainjump · artifacts/MANIFEST.json](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/artifacts/MANIFEST.json)
+- [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/contracts/src/EthXmrIntentSwap.sol)
+- [chainjump · docs/DEPLOYMENT.md](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/DEPLOYMENT.md)
+
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/README.md)

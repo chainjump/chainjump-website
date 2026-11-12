@@ -35,15 +35,20 @@ A fresh bid requires exactly one canonical successor to creation, unchanged term
 
 ## Monero services
 
-Use one trusted, synchronized, non-bootstrap mainnet daemon in **unrestricted mode**. Configure at least two fallback propagation daemons on distinct hosts; their observations and relay support do not supply trusted witness facts.
+Use one trusted, synchronized, non-bootstrap mainnet daemon in **unrestricted mode**. Configure at least two separately hosted recovery relays, approved as honest sources of the same chain, transaction and witness data. Every endpoint must pass startup qualification, including requested PoW hashes, miner transaction data and split/pruned payment data.
 
-The example admits a tip skew of at most **three blocks**. Wallet RPC must be authenticated and loopback-only; its configured daemon handles first relay. Fallback failures after commitment must not suppress recovery.
+The example admits a tip skew of at most **three blocks**. Wallet RPC must be authenticated and loopback-only. The solver selects the qualified daemon through `set_daemon` and supplies the configured public CA bundle for remote TLS verification; it reapplies that selection after wallet restart.
+
+Primary failure creates a durable bidding halt that survives process restart. Qualified relays can finish existing payments and witnesses. Repair the primary, inspect the incident and explicitly acknowledge it before new bids resume. Missing PoW hashes or incomplete witness data must prevent fresh admission; propagation acceptance alone never proves payment inclusion.
 
 ## Sources
 
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/config/example.toml)
-- [chainjump-solver · src/ethereum.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/src/ethereum.rs)
-- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/src/runner.rs)
-- [chainjump-solver · src/monero.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/src/monero.rs)
-- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/docs/OPERATIONS.md)
-- [chainjump-solver · docs/BID_PIPELINING.md](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/docs/BID_PIPELINING.md)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/config/example.toml)
+- [chainjump-solver · src/ethereum.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/ethereum.rs)
+- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/runner.rs)
+- [chainjump-solver · src/monero.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/monero.rs)
+- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/docs/OPERATIONS.md)
+- [chainjump-solver · docs/BID_PIPELINING.md](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/docs/BID_PIPELINING.md)
+
+- [chainjump-solver · src/monero_rpc.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/monero_rpc.rs)
+- [chainjump-deployment-test · docs/PROVIDER-QUALIFICATION-2026-11-12.md](https://github.com/chainjump/chainjump-deployment-test/blob/b77ba057eec9e21c36ff3236dbcf50006d4cd4f1/docs/PROVIDER-QUALIFICATION-2026-11-12.md)

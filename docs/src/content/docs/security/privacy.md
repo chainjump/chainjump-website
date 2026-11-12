@@ -21,7 +21,11 @@ Terminal storage deletion does not erase transaction history. A fresh Monero sub
 
 A remote prover receives the witness, including transaction components, outgoing-proof data, inclusion paths, and work blobs. The wallet's transaction secret key is not a witness field, but the witness reveals payment relationships. Select prover identities accordingly.
 
-RPC providers can observe requests and simulations. Private submission must protect transaction delivery from public-mempool or searcher sharing; HTTPS alone does not establish that policy.
+The solver example submits public stdin while restricting prover bids to its configured whitelist. A whitelist does not make the input confidential. Review both disclosure policy and prover identities before using that configuration.
+
+RPC providers can observe requests and simulations. Private submission must protect initial and repeated transaction delivery from public-mempool or searcher sharing. Providers used for pre-signing simulations must also keep their calldata confidential; HTTPS alone does not establish those policies. Revert-inclusion tests do not prove privacy.
+
+Monero recovery relays are trusted data sources after the primary fails, as well as payment propagation nodes. Their startup witness-data checks establish required capabilities, not independent ownership or confidentiality.
 
 ## Local records
 
@@ -31,9 +35,12 @@ The website stores pending transaction information in the browser. A shared brow
 
 ## Sources
 
-- [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/contracts/src/EthXmrIntentSwap.sol)
-- [chainjump · docs/WITNESS_FORMAT.md](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/WITNESS_FORMAT.md)
-- [chainjump · SECURITY.md](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/SECURITY.md)
-- [chainjump-solver · src/logging.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/src/logging.rs)
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/config/example.toml)
-- [chainjump-website · src/lib/pending-transactions.ts](https://github.com/chainjump/chainjump-website/blob/8131bff219560a0c937d2de388f23b12aaa8c244/src/lib/pending-transactions.ts)
+- [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/contracts/src/EthXmrIntentSwap.sol)
+- [chainjump · docs/WITNESS_FORMAT.md](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/WITNESS_FORMAT.md)
+- [chainjump · SECURITY.md](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/SECURITY.md)
+- [chainjump-solver · src/logging.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/logging.rs)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/config/example.toml)
+- [chainjump-website · src/lib/pending-transactions.ts](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/src/lib/pending-transactions.ts)
+
+- [chainjump-solver · docs/DEPLOYMENT_CHECKLIST.md](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/docs/DEPLOYMENT_CHECKLIST.md)
+- [chainjump-solver · src/monero_rpc.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/monero_rpc.rs)

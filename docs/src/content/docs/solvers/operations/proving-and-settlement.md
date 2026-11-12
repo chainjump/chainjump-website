@@ -29,7 +29,7 @@ Replacing a potentially invoked attempt waits for its deadline and retains its p
 
 ## Validate proof material
 
-Downloads and decoding are bounded to **8 MiB**. Acceptance requires the exact **352-byte journal**, program identity, local Groth16 verification, and EVM selector. Repeated malformed bodies require two identical hashes before persistent-invalid classification; cryptographically invalid proofs are rejected immediately.
+Downloads and decoding are bounded to **8 MiB**. Acceptance requires the exact **352-byte journal**, program identity, local Groth16 verification, and EVM selector. Unusable or invalid artifacts remain unaccepted and retry with durable quick-then-slow backoff. A stalled candidate can permit a replacement within the three-paid-attempt cap; a valid earlier candidate can still recover while that replacement is ambiguous. Request-specific downloads survive interruption between final artifact writes and the durable proof-ready transition.
 
 ## Submit settlement
 
@@ -39,9 +39,9 @@ Settlement pays the stored winner and must precede the deadline. Afterwards, con
 
 ## Sources
 
-- [chainjump-solver · crates/sp1/src/prover.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/crates/sp1/src/prover.rs)
-- [chainjump-solver · crates/sp1/src/proof_network.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/crates/sp1/src/proof_network.rs)
-- [chainjump-solver · src/proof.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/src/proof.rs)
-- [chainjump-solver · src/proof_wire.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/src/proof_wire.rs)
-- [chainjump-solver · src/workflow.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/src/workflow.rs)
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/config/example.toml)
+- [chainjump-solver · crates/sp1/src/prover.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/crates/sp1/src/prover.rs)
+- [chainjump-solver · crates/sp1/src/proof_network.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/crates/sp1/src/proof_network.rs)
+- [chainjump-solver · src/proof.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/proof.rs)
+- [chainjump-solver · src/proof_wire.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/proof_wire.rs)
+- [chainjump-solver · src/workflow.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/workflow.rs)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/config/example.toml)

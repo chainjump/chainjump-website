@@ -12,7 +12,7 @@ Keep the protocol, solver, and RandomX repositories in adjacent directories at c
 | Component | Version |
 | --- | --- |
 | Rust | 1.97.1 |
-| SP1 | 6.3.1 |
+| SP1 | 6.10.0 |
 | Solidity | 0.8.35, via-IR, Prague, 10,000 optimizer runs |
 | Recorded Foundry release | 1.7.1 |
 | Website Node.js | 24.22.2 (`.nvmrc`); minimum supported releases: 22.23.4, 24.22.1, 26.12.1 |
@@ -30,7 +30,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 Use `--workspace` to include the solver's SP1 adapter. From the protocol repository root, also run:
 
 ```sh
-forge test
+forge test --threads 1
 forge lint
 ```
 
@@ -40,14 +40,14 @@ With Docker and the pinned SP1 toolchain installed, run from `chainjump`:
 
 ```sh
 rebuild_dir="$(mktemp -d)"
-cargo prove build --docker --tag v6.3.1 --locked \
+cargo prove build --docker --tag v6.10.0 --locked \
   --workspace-directory "$(cd .. && pwd)" \
   -p chainjump-program --output-directory "$rebuild_dir"
 sha256sum "$rebuild_dir/chainjump-program"
 cargo prove vkey --elf "$rebuild_dir/chainjump-program"
 ```
 
-Compare the ELF and key with the [release identities](/proofs/public-values/#release-identity). The manifest records two identical Docker builds. Historical proof costs and test results belong to their recorded revisions; consult the validation and provenance sources below.
+Compare the ELF and key with the [release identities](/proofs/public-values/#release-identity). The release evidence records a clean locked Docker reproduction of the retained ELF. Historical proof costs and test results belong to their recorded revisions; consult the validation and provenance sources below.
 
 ## Website checks
 
@@ -70,12 +70,12 @@ This checks pinned file hashes, citations, contract/configuration coverage, iden
 
 ## Sources
 
-- [chainjump · docs/VALIDATION.md](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/VALIDATION.md)
-- [chainjump · docs/PROVENANCE.md](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/PROVENANCE.md)
-- [chainjump · artifacts/MANIFEST.json](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/artifacts/MANIFEST.json)
-- [chainjump · rust-toolchain.toml](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/rust-toolchain.toml)
-- [chainjump · foundry.toml](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/foundry.toml)
-- [chainjump-solver · Cargo.toml](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/Cargo.toml)
-- [chainjump-solver · docs/VALIDATION.md](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/docs/VALIDATION.md)
-- [chainjump-website · package.json](https://github.com/chainjump/chainjump-website/blob/8131bff219560a0c937d2de388f23b12aaa8c244/package.json)
-- [chainjump-deployment-test · revisions.toml](https://github.com/chainjump/chainjump-deployment-test/blob/2787e04b9768c410c24fc5c7f6d0601c8c961af4/revisions.toml)
+- [chainjump · docs/VALIDATION.md](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/VALIDATION.md)
+- [chainjump · docs/PROVENANCE.md](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/PROVENANCE.md)
+- [chainjump · artifacts/MANIFEST.json](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/artifacts/MANIFEST.json)
+- [chainjump · rust-toolchain.toml](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/rust-toolchain.toml)
+- [chainjump · foundry.toml](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/foundry.toml)
+- [chainjump-solver · Cargo.toml](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/Cargo.toml)
+- [chainjump-solver · docs/VALIDATION.md](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/docs/VALIDATION.md)
+- [chainjump-website · package.json](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/package.json)
+- [chainjump-deployment-test · revisions.toml](https://github.com/chainjump/chainjump-deployment-test/blob/b77ba057eec9e21c36ff3236dbcf50006d4cd4f1/revisions.toml)

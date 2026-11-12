@@ -12,13 +12,13 @@ The website estimates a quote and prepares the exact terms enforced by the contr
 KuCoin ETH/USDT and XMR/USDT prices provide the market conversion. Calculations floor to integer piconero:
 
 ```text
-estimated XMR = floor(market XMR × 0.99) − 0.003 XMR
-minimum XMR   = floor(market XMR × (1 − slippage)) − 0.003 XMR
+estimated XMR = floor(market XMR × 0.99)
+minimum XMR   = floor(market XMR × (1 − slippage))
 ```
 
-The default slippage is **1.5%**; custom values accept up to two decimal places within **0–50%**. For a market value of **0.1 XMR**, the estimate is **0.096 XMR** and the default minimum **0.0955 XMR**. These are arithmetic examples.
+The default slippage is **1.5%**; custom values accept up to two decimal places within **0–50%**. For a market value of **0.001 XMR**, the estimate is **0.00099 XMR** and the default minimum **0.000985 XMR**. These are arithmetic examples. The website ceiling is **0.002 XMR** of undiscounted market value; price changes are rechecked before review and signing.
 
-The fixed deduction is a pricing assumption, not a protocol fee. Solvers use their own [pricing](/solvers/operations/pricing-and-admission/). Nonpositive amounts and values above `uint64` piconero cannot be submitted. Quotes must have observations no older than 120 seconds; stale data blocks review.
+This bounded release has no fixed XMR deduction. The general solver example uses different defaults; solvers choose their own [pricing](/solvers/operations/pricing-and-admission/). Nonpositive amounts and values above `uint64` piconero cannot be submitted. Quotes must have observations no older than 120 seconds; stale data blocks review. New swaps remain paused until the solver service is available; a displayed quote does not reserve liquidity.
 
 ## Payment height and difficulty
 
@@ -37,8 +37,8 @@ The deadline is the creation block timestamp plus **61 seconds plus the window**
 
 ## Sources
 
-- [chainjump-website · src/lib/quote.ts](https://github.com/chainjump/chainjump-website/blob/8131bff219560a0c937d2de388f23b12aaa8c244/src/lib/quote.ts)
-- [chainjump-website · src/lib/monero-network.ts](https://github.com/chainjump/chainjump-website/blob/8131bff219560a0c937d2de388f23b12aaa8c244/src/lib/monero-network.ts)
-- [chainjump-website · src/components/IntentForm.tsx](https://github.com/chainjump/chainjump-website/blob/8131bff219560a0c937d2de388f23b12aaa8c244/src/components/IntentForm.tsx)
-- [chainjump-website · server/kucoin-quote-cache.mjs](https://github.com/chainjump/chainjump-website/blob/8131bff219560a0c937d2de388f23b12aaa8c244/server/kucoin-quote-cache.mjs)
-- [chainjump-solver · src/pricing.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/src/pricing.rs)
+- [chainjump-website · src/lib/quote.ts](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/src/lib/quote.ts)
+- [chainjump-website · src/lib/monero-network.ts](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/src/lib/monero-network.ts)
+- [chainjump-website · src/components/IntentForm.tsx](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/src/components/IntentForm.tsx)
+- [chainjump-website · server/kucoin-quote-cache.mjs](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/server/kucoin-quote-cache.mjs)
+- [chainjump-solver · src/pricing.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/pricing.rs)

@@ -118,10 +118,10 @@ for (const observation of snapshot.deploymentObservation.observations) {
 }
 
 // Evaluate the published examples with base-unit integers, not floats.
-const market = 100_000_000_000n; // Illustrative 0.1 XMR.
-const fixed = 3_000_000_000n;
-assert.equal(market * 9900n / 10000n - fixed, 96_000_000_000n);
-assert.equal(market * 9850n / 10000n - fixed, 95_500_000_000n);
+const market = 1_000_000_000n; // Illustrative 0.001 XMR.
+const fixed = 0n;
+assert.equal(market * 9900n / 10000n - fixed, 990_000_000n);
+assert.equal(market * 9850n / 10000n - fixed, 985_000_000n);
 assert.equal(10n ** 16n * 500n / 10000n, 5n * 10n ** 14n);
 const reserve = 120 + 3 * 120 + 1860 + 4 * 120 + 600;
 assert.equal(reserve, 3420);
@@ -132,8 +132,8 @@ assert.equal(probabilityPpm, 999207n);
 for (const example of ["3,420", "999,207", "32 candidates"]) {
   assert(documents.get("solvers/operations/pricing-and-admission").includes(example));
 }
-assert(documents.get("guides/quotes-and-settings").includes("0.096 XMR"));
-assert(documents.get("guides/quotes-and-settings").includes("0.0955 XMR"));
+assert(documents.get("guides/quotes-and-settings").includes("0.00099 XMR"));
+assert(documents.get("guides/quotes-and-settings").includes("0.000985 XMR"));
 const uint64Max = 2n ** 64n - 1n;
 assert.equal(`${uint64Max / 10n ** 12n}.${String(uint64Max % 10n ** 12n).padStart(12, "0")}`, "18446744.073709551615");
 const maximumHash = 2n ** 256n - 1n;

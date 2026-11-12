@@ -13,6 +13,7 @@ Restart with the **same deployment, identities, guest, and durable state**. Rest
 | --- | --- |
 | Recovery-only mode | Fresh bids pause; committed work continues and may clear the condition. |
 | Recorded bond loss | Investigate and acknowledge every loss before resuming bids. |
+| Primary Monero failure | Keep committed recovery running through qualified relays; repair the primary and explicitly acknowledge the persistent halt. |
 | Invalid state, nonce invariant, durability failure, or worker panic | Repair the cause before restarting. |
 
 ## Ethereum ambiguity
@@ -32,6 +33,7 @@ Pass `--config path/to/solver.toml` before each subcommand. Stop `run` before ma
 | `chainjump-solver` command | Effect |
 | --- | --- |
 | `check-config` | Validate configuration without network access. |
+| `init-state` | Initialize a fresh state directory once; refuses to replace an existing checkpoint. Never run it during restart or recovery. |
 | `run` | Discover and execute the continuous workflow; can spend funds. |
 | `status SWAP_ID` | Inspect the recorded swap. |
 | `preflight SWAP_ID BID_XMR` | Run mandatory checks without bidding; amount is nominal XMR. |
@@ -43,6 +45,7 @@ Pass `--config path/to/solver.toml` before each subcommand. Stop `run` before ma
 | `build-witness SWAP_ID` | Build the canonical witness at its managed path. |
 | `settle SWAP_ID` | Sign/recover, broadcast, and confirm settlement. |
 | `resume-bidding --acknowledge-loss SWAP_ID` | Acknowledge an investigated bond loss; all losses must be acknowledged. |
+| `resume-bidding --acknowledge-monero-rpc-failure` | Acknowledge an investigated and repaired primary-daemon incident. Other independent halts remain in effect. |
 | `recover-terminal-payment SWAP_ID` | Inspect and recover a terminal payment. |
 | `recover-terminal-payment SWAP_ID --abandon PAYMENT_TXID --acknowledge-delayed-rebroadcast-risk` | Explicit exceptional abandonment after the enforced checks. |
 
@@ -61,9 +64,9 @@ State replacement uses file and directory `fsync`. Three exhausted post-rename d
 
 ## Sources
 
-- [chainjump-solver · crates/sp1/src/main.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/crates/sp1/src/main.rs)
-- [chainjump-solver · crates/sp1/src/bin/prover.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/crates/sp1/src/bin/prover.rs)
-- [chainjump-solver · src/state.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/src/state.rs)
-- [chainjump-solver · src/workflow.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/src/workflow.rs)
-- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/src/runner.rs)
-- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/c8c6f1f7b0128ff00db473cd5c03ebcd52b78857/docs/OPERATIONS.md)
+- [chainjump-solver · crates/sp1/src/main.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/crates/sp1/src/main.rs)
+- [chainjump-solver · crates/sp1/src/bin/prover.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/crates/sp1/src/bin/prover.rs)
+- [chainjump-solver · src/state.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/state.rs)
+- [chainjump-solver · src/workflow.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/workflow.rs)
+- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/runner.rs)
+- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/docs/OPERATIONS.md)

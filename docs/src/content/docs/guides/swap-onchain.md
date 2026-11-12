@@ -5,7 +5,9 @@ sidebar:
   order: 2
 ---
 
-To swap native ETH for XMR, call `createIntent` on the [Ethereum mainnet contract](https://etherscan.io/address/0x06e5bea7e937e3b437a1d3009e338191a60c5285). Set the transaction's **ETH value** to the amount you want to swap, with additional ETH in your wallet for gas.
+New swaps are paused while the production solver is unavailable. The [September Ethereum mainnet contract](https://etherscan.io/address/0x06e5bea7e937e3b437a1d3009e338191a60c5285) remains available for history and refunds; directly creating an intent there does not supply a solver. The method below documents the on-chain interface for a matching active deployment.
+
+To create an intent, call `createIntent`. Set the transaction's **ETH value** to the amount you want to swap, with additional ETH in your wallet for gas.
 
 ```solidity
 function createIntent(
@@ -31,7 +33,9 @@ You can submit the signed transaction through Etherscan's [Broadcast Transaction
 
 ## Sources
 
-- [Contract implementation](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/contracts/src/EthXmrIntentSwap.sol)
-- [Mainnet deployment](https://github.com/chainjump/chainjump-website/blob/8131bff219560a0c937d2de388f23b12aaa8c244/src/lib/fixtures/v05-mainnet-deployment.json)
-- [Monero address format](https://github.com/chainjump/chainjump-website/blob/8131bff219560a0c937d2de388f23b12aaa8c244/src/lib/monero.ts)
-- [Height and difficulty selection](https://github.com/chainjump/chainjump-website/blob/8131bff219560a0c937d2de388f23b12aaa8c244/src/lib/monero-network.ts)
+- [Contract implementation](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/contracts/src/EthXmrIntentSwap.sol)
+- [Mainnet deployment](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/src/lib/fixtures/v05-mainnet-deployment.json)
+- [Monero address format](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/src/lib/monero.ts)
+- [Height and difficulty selection](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/src/lib/monero-network.ts)
+
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/f937359133198fc780fd53e4a6df413cd0a4bfae/README.md)
