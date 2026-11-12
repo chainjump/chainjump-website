@@ -436,10 +436,10 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
   const benefits = page.getByRole("region", { name: "Why Chainjump" });
   await expect(benefits.getByRole("heading", { name: "Decentralized" })).toBeVisible();
   await expect(benefits.getByText("Swaps occur entirely on-chain and are enforced by smart contracts", { exact: true })).toBeVisible();
-  await expect(benefits.getByRole("heading", { name: "Fast and free" })).toBeVisible();
-  await expect(benefits.getByText("Receive XMR in under two minutes with zero protocol fees")).toBeVisible();
-  await expect(benefits.getByRole("heading", { name: "No freezes" })).toBeVisible();
-  await expect(benefits.getByText("Architecturally impossible for your funds to be held hostage")).toBeVisible();
+  await expect(benefits.getByRole("heading", { name: "Zero protocol fees" })).toBeVisible();
+  await expect(benefits.getByText("Solver quotes include their own pricing. Completion time depends on auctions, confirmations, and proving.")).toBeVisible();
+  await expect(benefits.getByRole("heading", { name: "Refund deadlines" })).toBeVisible();
+  await expect(benefits.getByText("Unsettled swaps become refundable after their deadlines. Refunds require an Ethereum transaction.")).toBeVisible();
 
   const benefitPositions = await benefits.locator(".benefit").evaluateAll((items) =>
     items.map((item) => {

@@ -341,15 +341,15 @@ export default function App() {
               <div className="benefit">
                 <span className="benefit-icon"><ZeroPercentIcon /></span>
                 <div>
-                  <h2>Fast and free</h2>
-                  <p>Receive XMR in under two minutes with zero protocol fees</p>
+                  <h2>Zero protocol fees</h2>
+                  <p>Solver quotes include their own pricing. Completion time depends on auctions, confirmations, and proving.</p>
                 </div>
               </div>
               <div className="benefit">
                 <span className="benefit-icon"><ShieldIcon /></span>
                 <div>
-                  <h2>No freezes</h2>
-                  <p>Architecturally impossible for your funds to be held hostage</p>
+                  <h2>Refund deadlines</h2>
+                  <p>Unsettled swaps become refundable after their deadlines. Refunds require an Ethereum transaction.</p>
                 </div>
               </div>
             </section>
