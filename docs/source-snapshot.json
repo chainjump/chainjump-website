@@ -3,7 +3,7 @@
   "reviewedAt": "2026-11-13",
   "repositories": {
     "chainjump-website": {
-      "revision": "3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294",
+      "revision": "8f45c294038749ae88a79f420c1c22717c34d58d",
       "files": {
         "src/components/IntentForm.tsx": "16de8a4491cc770154b83ba8679a76909b7e5a78489cd97911da554d994ac69c",
         "src/lib/monero.ts": "c37057dd118bb7f3a67f1e65f9b3f6193efe7aea7e274440ede8bbee89b8e504",
@@ -53,15 +53,15 @@
       }
     },
     "chainjump-solver": {
-      "revision": "a7b494613166dbca2b5bc91010bc4b9c7f7fcc48",
+      "revision": "0bb34f0d3fd418c36b91765dd83fd08fb7a461bc",
       "files": {
-        "src/pricing.rs": "2031b419d8440f17b858647ccecba0874b0b6feba7851d0850a312f7e89996bd",
+        "src/pricing.rs": "8be03718150954d85a5d531d990161825edadaebed3d36a7ac85f036dcf91250",
         "src/preflight.rs": "768263cdffd6458d94a4e69b8f9053cc3485c25a94e427391dbfb1db666db768",
-        "README.md": "2bf1759759a6103257d805f2bb3288c8eb1d52482264a2134b6cc1263fa5fc23",
+        "README.md": "f076c6e7fdbc0e0adaec8b442e4f3d3e7a05beb435dcbc852455e18ad5d360fe",
         "src/logging.rs": "1401d46daa22e19f4bfcdb486449d9ea914738a28a31e7e2de2de5a33d62cdbf",
-        "config/example.toml": "b2e3b99ee8e6fe57f9ad4302914cc212d9f4939201c1f833fcce3e0f9365f69e",
+        "config/example.toml": "693946cc5afc6b223e1da75c2a1de2a6a36a197c12fd4b3e53f0b7d3f5c8e0dd",
         "src/artifacts.rs": "2672f17dadb1a69396cfe447c38e08d5281380ffa4c76512ea1869ab7e59fe7d",
-        "src/config.rs": "b1b44d52fb72b41556f6ba6e5dca0fa55fcda3c4ef17d1f943da9ca86367a815",
+        "src/config.rs": "87bfde258e23d09192998321c6ee7a5ec4479f25fe0096ea676dc21ad407a31c",
         "Cargo.toml": "d0d677a4c1c4bb4d45f03a44e39557a031d64734aaeeaf6fe780077611efaf30",
         "rust-toolchain.toml": "279d77167cec5426fa80f457cd066dc74a360fbe4e2816f4f3fa01487a918fdc",
         "crates/sp1/src/main.rs": "9ad5904b37d9e5a477e05189cf48089a0390aeeed2f883f48d71a803614f172f",
@@ -70,7 +70,7 @@
         "src/ethereum.rs": "034462d292e7678b0a30de31f512a468171f4df093e9828e7cac8c8debfa5ce5",
         "src/runner.rs": "23c11b88ebdc8356e28691eb74eb5c283ce2812d619d977e085fac796a54cb7c",
         "src/monero.rs": "abfb9427719b3ea577da56dd824f651cdd351c66fcd02f7ec924a5b84527c909",
-        "docs/OPERATIONS.md": "b4f3cee0b88525be83d48309705dd9a0f7566486ece51ad87cfa0e9517ea651c",
+        "docs/OPERATIONS.md": "72e84a3c9be21255b30ac91fd10a34e8da21bd4991f85f152601fe3298cfef37",
         "docs/BID_PIPELINING.md": "e8fabf548204620ae814e34e221a34df410f0215c17907c18a27265fd2bcc981",
         "src/admission.rs": "9b1f10d0d4bf167e34ad41f5804670e3e8c7668f1294779a1aae1d9bce1daf1d",
         "src/workflow.rs": "819d6f3d01a6b7a5955473c2c63a2e4bff0946b50b4661dff62bfa087f142a2f",
@@ -80,7 +80,7 @@
         "crates/sp1/src/proof_network.rs": "93bb7eaa607e00548e98360ed5ef1d4e62e3393e47c8344aac4ec2babcb8eb64",
         "src/proof.rs": "284e0600b98a254e842f754984cdeecc0636fb4f306a7b0166b9ff3a4b9338b1",
         "src/proof_wire.rs": "94c570a49e783602de4f7dcf2f0fe169228d3000970c5764e577681cf742b5a8",
-        "docs/VALIDATION.md": "3bf615cc735c4ecc9c863e6c608d779953aa09fbc0729bf32255591bca346b8e",
+        "docs/VALIDATION.md": "c536ea9cc113310c4b0932f17c905dc4b6294571f3860cfb4c673b066ab7a905",
         "docs/DEPLOYMENT_CHECKLIST.md": "afc819e10206b717ba8b9a3a2c43d85b496e677b136cdadce9afe5e3bb2fa989",
         "docs/DEPENDENCY_REVIEW_2026-11-12.md": "038d0fcac7788f87bda35ec6236d94d61990bdc2005d67c6d15039e73504065e",
         "src/monero_rpc.rs": "ac66689ffdc0c2d230906edd0e7a0967d6da96b4a5f7cea8a2e902dbfc16cd76"
@@ -94,9 +94,9 @@
       }
     },
     "chainjump-deployment-test": {
-      "revision": "0a08a0067051b641767749fa3e7c9292eb7eaaeb",
+      "revision": "3d2d66d6c080c5b8e82bc130448c36120fe42b0a",
       "files": {
-        "revisions.toml": "c5e6a7240e26ca83b8dd7ffae7d620dd6543d6853072089783020cc0c2bad389",
+        "revisions.toml": "3a57f45307c6a41e42b1e3b4fbb2c2714d531915e61b38eabd15f59b3938a0b1",
         "README.md": "0593957bc16757f24a69fa1d70a7e19c5ab3a6a3edac2c65f8489b8f024e9987",
         "docs/RUNBOOK.md": "08f699cc62825e61c93acc5a580339f9c32d6c25f00ceef4a9acdfef8e132dca",
         "docs/PROVIDER-QUALIFICATION-2026-11-12.md": "74fbd05cd58b909be47b16abffc620630625801f427a8120b298bf8a8c06e035"

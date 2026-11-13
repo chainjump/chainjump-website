@@ -57,9 +57,9 @@ Payment reservation, nonce allocation, signing, persistence, and initial broadca
 
 ## Sources
 
-- [chainjump-solver · src/pricing.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/pricing.rs)
-- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/preflight.rs)
-- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/config.rs)
-- [chainjump-solver · src/admission.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/admission.rs)
-- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/runner.rs)
-- [chainjump-solver · docs/BID_PIPELINING.md](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/docs/BID_PIPELINING.md)
+- [chainjump-solver · src/pricing.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/pricing.rs)
+- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/preflight.rs)
+- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/config.rs)
+- [chainjump-solver · src/admission.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/admission.rs)
+- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/runner.rs)
+- [chainjump-solver · docs/BID_PIPELINING.md](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/docs/BID_PIPELINING.md)

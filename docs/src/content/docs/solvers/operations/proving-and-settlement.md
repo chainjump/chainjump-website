@@ -39,9 +39,9 @@ Settlement pays the stored winner and must precede the deadline. Afterwards, con
 
 ## Sources
 
-- [chainjump-solver · crates/sp1/src/prover.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/crates/sp1/src/prover.rs)
-- [chainjump-solver · crates/sp1/src/proof_network.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/crates/sp1/src/proof_network.rs)
-- [chainjump-solver · src/proof.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/proof.rs)
-- [chainjump-solver · src/proof_wire.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/proof_wire.rs)
-- [chainjump-solver · src/workflow.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/workflow.rs)
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/config/example.toml)
+- [chainjump-solver · crates/sp1/src/prover.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/crates/sp1/src/prover.rs)
+- [chainjump-solver · crates/sp1/src/proof_network.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/crates/sp1/src/proof_network.rs)
+- [chainjump-solver · src/proof.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/proof.rs)
+- [chainjump-solver · src/proof_wire.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/proof_wire.rs)
+- [chainjump-solver · src/workflow.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/workflow.rs)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/config/example.toml)

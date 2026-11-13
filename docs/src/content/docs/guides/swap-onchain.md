@@ -34,8 +34,8 @@ You can submit the signed transaction through Etherscan's [Broadcast Transaction
 ## Sources
 
 - [Contract implementation](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/contracts/src/EthXmrIntentSwap.sol)
-- [Mainnet deployment](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/src/lib/fixtures/mainnet-deployment.json)
-- [Monero address format](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/src/lib/monero.ts)
-- [Height and difficulty selection](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/src/lib/monero-network.ts)
+- [Mainnet deployment](https://github.com/chainjump/chainjump-website/blob/8f45c294038749ae88a79f420c1c22717c34d58d/src/lib/fixtures/mainnet-deployment.json)
+- [Monero address format](https://github.com/chainjump/chainjump-website/blob/8f45c294038749ae88a79f420c1c22717c34d58d/src/lib/monero.ts)
+- [Height and difficulty selection](https://github.com/chainjump/chainjump-website/blob/8f45c294038749ae88a79f420c1c22717c34d58d/src/lib/monero-network.ts)
 
-- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/README.md)
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/8f45c294038749ae88a79f420c1c22717c34d58d/README.md)

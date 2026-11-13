@@ -1,0 +1,27 @@
+{
+  "checked_at": "2026-11-13T06:54:18.092569+00:00",
+  "urls": {
+    "configuration": "https://docs.chainjump.org/solvers/setup/configuration/",
+    "rpc": "https://docs.chainjump.org/solvers/setup/rpc-requirements/",
+    "current": "https://chainjump.org/api/health",
+    "september": "https://chainjump.org/september/api/health"
+  },
+  "published_discovery_poll_seconds": 2,
+  "published_price_refresh_seconds": 5,
+  "verified_fingerprint_documentation": true,
+  "installed_documentation_matches_validated_build": true,
+  "api_health": {
+    "current": {
+      "healthy": true,
+      "indexedBlock": 26404379,
+      "swapsEnabled": false
+    },
+    "september": {
+      "healthy": true,
+      "indexedBlock": 26404379,
+      "swapsEnabled": false
+    }
+  },
+  "application_unchanged": true,
+  "external_notifications": false
+}

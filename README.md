@@ -2,7 +2,10 @@
 
 The [2026-11-12 release status](docs/RELEASE_STATUS_2026-11-12.md) records the
 verified SP1 6.10 proof, frozen sources and binaries, paused website publication,
-and provider requirements still blocking the replacement deployment and live suite.
+and the remaining live-suite and service handoff work. The current full suite has
+not passed: the earlier concurrent run settled all four swaps but failed its
+Monero failover check. The wallet TLS fix passed an actual connection test against
+all three configured HTTPS daemons. A fresh full run awaits its proof-account reserve.
 
 This private repository is the source of truth for the application at
 [`chainjump.org`](https://chainjump.org) and the Astro Starlight documentation

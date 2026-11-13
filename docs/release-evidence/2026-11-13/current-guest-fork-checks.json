@@ -1,0 +1,40 @@
+{
+  "artifact": {
+    "sha256": "32c40b4af7818afbe7d4be7c95b4814ee86b816bf065179c8eb53c12c08f2ec2",
+    "size": 265464,
+    "vkey": "0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796"
+  },
+  "created_at": "2026-11-13T06:52:08Z",
+  "results": [
+    {
+      "categories": [
+        "release-provenance",
+        "contract-accounting",
+        "sp1-request-recovery",
+        "end-to-end"
+      ],
+      "duration_seconds": 13.678,
+      "id": "gateway-fork-provider-1",
+      "status": "passed"
+    },
+    {
+      "categories": [
+        "release-provenance",
+        "contract-accounting",
+        "evm-provider-failure",
+        "end-to-end"
+      ],
+      "duration_seconds": 19.614,
+      "id": "gateway-fork-provider-2",
+      "status": "passed"
+    }
+  ],
+  "revisions": {
+    "chainjump": "f15a5a5b7409d968e8c10b6382ae7f2ced364870",
+    "chainjump_deployment_test": "3d2d66d6c080c5b8e82bc130448c36120fe42b0a",
+    "chainjump_solver": "0bb34f0d3fd418c36b91765dd83fd08fb7a461bc",
+    "randomx_sp1": "af41b2c51b19d7a540ecbae781ad24ed569900d8"
+  },
+  "schema_version": 1,
+  "suite": "fork"
+}

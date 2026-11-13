@@ -1,0 +1,107 @@
+{
+  "recorded_at": "2026-11-13T06:55:11Z",
+  "full_deployment_suite_passed": false,
+  "solver_revision": "0bb34f0d3fd418c36b91765dd83fd08fb7a461bc",
+  "harness_revision": "3d2d66d6c080c5b8e82bc130448c36120fe42b0a",
+  "solver_workspace_tests": {
+    "passed": 366,
+    "failed": 0,
+    "filtered": 0,
+    "ignored": 1,
+    "includes_guest_key_derivation": true
+  },
+  "separate_unfunded_online_tls_test": {
+    "empty_ca_bundle_rejected": true,
+    "passed": true,
+    "providers": [
+      "xmr-node.cakewallet.com:18081",
+      "node.monerodevs.org:18089",
+      "node.monerosafe.com:443"
+    ],
+    "unfunded_isolated_wallet": true,
+    "wrong_fingerprint_rejected": true
+  },
+  "harness_tests": {
+    "passed": 156,
+    "failed": 0
+  },
+  "release_binaries": {
+    "source_revision": "0bb34f0d3fd418c36b91765dd83fd08fb7a461bc",
+    "files": {
+      "chainjump-solver": {
+        "sha256": "7076e681d3dbd5fdfd0ce5183504ad80171d86e1dda77f817b6df6029468f5af"
+      },
+      "chainjump-prover": {
+        "sha256": "c10429dced85dfdc1ce3443dd8e89a35e074790c22dea7bc9e7906d78198ffeb"
+      },
+      "chainjump-program": {
+        "sha256": "32c40b4af7818afbe7d4be7c95b4814ee86b816bf065179c8eb53c12c08f2ec2"
+      }
+    },
+    "service_started": false,
+    "state_handoff_completed": false
+  },
+  "previous_deployment_terminal_verification": {
+    "all_17_deleted": true,
+    "checked_at": "2026-11-13T06:35:45Z",
+    "contract": "0x552252a43f38fa6929cd299ec88ab12778ae1b57",
+    "contract_balance_wei": 0,
+    "created_intents": [
+      "0xfadd6152afc14980f12dacb6558df3092da9e077abb1b8e4a035676d30f2fe02",
+      "0xdab66a49ae5e235890c9fcc244280713e67c04556a7e03ede8e85544e1088231",
+      "0xa2cefa97b90ae16463f7fbec952ceb901f2bdce6fcc0bd6c67512bf41d222786",
+      "0xc7100543d73e82af05c4991df79b49358dcc7b49d428983e51625f9b64fe049a",
+      "0xe095dc62c2014c674ba6dd29c6c2bcc32304c46c80f52b1faa54a70fb5674d0a",
+      "0xbb16ea26d1450ff17d76a664dab7dde9fba1c462d7d87645d2d59357359a0172",
+      "0x79bc1ceb192ffacb426abdfceccbaaa1345636935ffc3b43ca749c38b33115e8",
+      "0xba17c05c0d1d66a8e526b158f88d3df62ed563b4238993d103f40fc7d0d6740f",
+      "0xd0996d9db3771a4fbb262340b6bdd560cfe12d92891bba030c37d6aceadb08a6",
+      "0x55298957838947051f4fcfc637ac38fd3e296c9a84d9ec934a1379a26398bdff",
+      "0xe8a06eae6a1327d42a9b9db44383098ec25504e68eb30a61077e0d2a7f2720c2",
+      "0xbcea2ad28e3ccbebbd6e00aff7ad86ad02c384842cdc5bb349b11f66dcd49a7e",
+      "0x2224d5f82112a5553b02cfbf3dfe9addc2413d3df3e90e31223b4db27e675d00",
+      "0xda1e390a9917c8a3e350f3316d08190d228d5e76c8cfbb0910a1d4c11cfcbafb",
+      "0x8d58d0b611c912a45a03e59874860bed7bec2bb48362483f12ac2150945201a6",
+      "0xc605fac1cc738982462ae623bfd5ae0089c4d5b69053a7c7a5c445dfb746113e",
+      "0xa3188ebebd40a9dda526749d6cce7bb3e89b28ef49b9fba144663be06b558437"
+    ],
+    "deployment_block": 26402311,
+    "existing_failure_status_preserved": "failed",
+    "providers": 2,
+    "runtime_keccak": "0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2",
+    "verified_through_block": 26404284
+  },
+  "backup_restore": {
+    "checked_at": "2026-11-13T06:37:24Z",
+    "files_verified": 13,
+    "no_live_swaps": true,
+    "onion_identity_included": false,
+    "primary_address_matches": true,
+    "restored_bytes_match": true,
+    "restored_wallet_opened_offline": true,
+    "solver_next_nonce": 72,
+    "storage": "local encrypted backup; no off-host recovery claimed",
+    "temporary_restore_removed": true
+  },
+  "remaining": {
+    "full_release_guest_execution": "passed; 6504527758 cycles and 7877040142 PGU; both Ethereum gateway checks passed",
+    "paid_full_suite": "not started; 168.007026588507063848 PROVE observed against 192 PROVE reserve",
+    "wallet_self_transfer": "relayed; waiting for maturity before unchanged output-conditioning gate",
+    "persistent_service_handoff_and_restart": "after passing full suite",
+    "outside_independent_review": "excluded by operator",
+    "fully_funded_production_solver": "excluded by operator",
+    "full_release_preparation": "27 of 28 stages passed; blocked at 192 PROVE reserve"
+  },
+  "website_checks": {
+    "source_files": 75,
+    "configuration_fields": 65,
+    "documentation_pages": 32,
+    "browser_tests_passed": 13,
+    "build": "passed"
+  },
+  "external_notifications": false,
+  "website_swaps_paused": true,
+  "website_cap_xmr": "2",
+  "current_guest_settlement_forks": "passed through both Ethereum providers at 2026-11-13T06:52:08Z",
+  "public_documentation_verification": "passed at 2026-11-13T06:54:18Z"
+}

@@ -53,7 +53,7 @@ Validate with `check-config`, and separately qualify [RPC behavior](/solvers/set
 | `wallet_rpc_url` | `Placeholder endpoint; replace` | Dedicated authenticated loopback wallet RPC; account 0. |
 | `wallet_rpc_username` | `"chainjump"` | Wallet RPC authentication username. |
 | `wallet_rpc_password_file` | `"state/wallet-rpc.password"` | Optional private regular file containing the wallet RPC password. |
-| `wallet_daemon_ca_file` | `"/etc/ssl/certs/ca-certificates.crt"` | Readable public CA bundle used when the wallet selects a remote HTTPS daemon. |
+| `wallet_daemon_ca_file` | `"/etc/ssl/certs/ca-certificates.crt"` | Public CA bundle the solver uses to verify the HTTPS daemon before pinning its certificate in the wallet. |
 | `transfer_priority` | `2` | Wallet transfer priority passed to Monero RPC. |
 | `fee_reserve_xmr` | `"0.001"` | Additional nominal XMR reserved for payment fees. |
 | `output_target_count` | `100` | Confirmed unspent output target, 1–120; maintenance splits produce 16 outputs. |
@@ -63,7 +63,8 @@ Validate with `check-config`, and separately qualify [RPC behavior](/solvers/set
 
 | Field | Checked-in example | Meaning |
 | --- | --- | --- |
-| `poll_seconds` | `5` | Healthy market refresh and candidate polling cadence. |
+| `poll_seconds` | `2` | Candidate discovery and retry polling cadence. |
+| `refresh_seconds` | `5` | Separate refresh interval for successfully cached market prices. |
 | `request_timeout_seconds` | `10` | Market HTTP request timeout. |
 | `bid_price_multiplier` | `"0.99"` | Exact multiplier applied to the weighted ETH/XMR ratio. |
 | `bid_fixed_subtraction_xmr` | `"0.003"` | Nominal XMR deduction after the final piconero floor; not a protocol fee. |
@@ -120,6 +121,6 @@ Stop the runner before edits; signed transactions and proof requests keep their 
 
 ## Sources
 
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/config/example.toml)
-- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/config.rs)
-- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/preflight.rs)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/config/example.toml)
+- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/config.rs)
+- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/preflight.rs)

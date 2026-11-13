@@ -1,0 +1,204 @@
+{
+  "recorded_at": "2026-11-13T06:55:11Z",
+  "status": "blocked",
+  "full_prepare_passed": false,
+  "completed_release_validation_stages": 27,
+  "required_release_validation_stages": 28,
+  "failed_gate": "production Succinct requester capacity before deployment",
+  "balance_prove": "168.007026588507063848",
+  "required_prove": "192",
+  "additional_prove_needed": "23.992973411492936152",
+  "whole_token_top_up_requested": "24",
+  "source_revisions": {
+    "chainjump": "f15a5a5b7409d968e8c10b6382ae7f2ced364870",
+    "chainjump_deployment_test": "3d2d66d6c080c5b8e82bc130448c36120fe42b0a",
+    "chainjump_solver": "0bb34f0d3fd418c36b91765dd83fd08fb7a461bc",
+    "randomx_sp1": "af41b2c51b19d7a540ecbae781ad24ed569900d8"
+  },
+  "release_binaries": {
+    "chainjump_network_prover": {
+      "sha256": "1c9a3273368324ebca03889f78c3967864d5e8b1128324dc0b0b367e6096040c",
+      "size": 24323032
+    },
+    "chainjump_prover": {
+      "sha256": "c10429dced85dfdc1ce3443dd8e89a35e074790c22dea7bc9e7906d78198ffeb",
+      "size": 24820264
+    },
+    "chainjump_solver": {
+      "sha256": "7076e681d3dbd5fdfd0ce5183504ad80171d86e1dda77f817b6df6029468f5af",
+      "size": 29522192
+    }
+  },
+  "guest": {
+    "sha256": "32c40b4af7818afbe7d4be7c95b4814ee86b816bf065179c8eb53c12c08f2ec2",
+    "size": 265464,
+    "vkey": "0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796"
+  },
+  "completed_stages": [
+    {
+      "elapsed_seconds": 0.138,
+      "label": "deployment helper forge format",
+      "started_at": "2026-11-13T06:33:02Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 0.124,
+      "label": "deployment helper forge lint",
+      "started_at": "2026-11-13T06:33:02Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 3.592,
+      "label": "deployment helper forge tests",
+      "started_at": "2026-11-13T06:33:02Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 0.556,
+      "label": "randomx fmt",
+      "started_at": "2026-11-13T06:33:06Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 93.165,
+      "label": "randomx tests",
+      "started_at": "2026-11-13T06:33:07Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 1.559,
+      "label": "randomx clippy",
+      "started_at": "2026-11-13T06:34:40Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 0.697,
+      "label": "chainjump fmt",
+      "started_at": "2026-11-13T06:34:41Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 1.372,
+      "label": "chainjump tests",
+      "started_at": "2026-11-13T06:34:42Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 0.526,
+      "label": "chainjump clippy",
+      "started_at": "2026-11-13T06:34:43Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 0.081,
+      "label": "chainjump forge format",
+      "started_at": "2026-11-13T06:34:44Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 2.558,
+      "label": "chainjump forge lint",
+      "started_at": "2026-11-13T06:34:44Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 126.162,
+      "label": "chainjump forge tests",
+      "started_at": "2026-11-13T06:34:47Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 2.617,
+      "label": "Chainjump release requester",
+      "started_at": "2026-11-13T06:36:53Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 2.244,
+      "label": "solver fmt",
+      "started_at": "2026-11-13T06:36:55Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 165.422,
+      "label": "solver tests",
+      "started_at": "2026-11-13T06:36:58Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 61.058,
+      "label": "solver program key reproduction",
+      "started_at": "2026-11-13T06:39:43Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 2.197,
+      "label": "solver clippy",
+      "started_at": "2026-11-13T06:40:44Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 0.078,
+      "label": "solver forge format",
+      "started_at": "2026-11-13T06:40:46Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 0.3,
+      "label": "solver forge lint",
+      "started_at": "2026-11-13T06:40:47Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 12.578,
+      "label": "solver forge tests",
+      "started_at": "2026-11-13T06:40:47Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 1.949,
+      "label": "solver release binaries",
+      "started_at": "2026-11-13T06:40:59Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 0.011,
+      "label": "checking Chainjump artifact manifest",
+      "started_at": "2026-11-13T06:41:01Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 0.011,
+      "label": "checking current proof evidence",
+      "started_at": "2026-11-13T06:41:01Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 0.017,
+      "label": "validating fixed Chainjump guest",
+      "started_at": "2026-11-13T06:41:01Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 586.872,
+      "label": "executing complete fixed Chainjump guest",
+      "started_at": "2026-11-13T06:41:01Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 0.116,
+      "label": "read-only gateway proof verification 1",
+      "started_at": "2026-11-13T06:50:48Z",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 0.061,
+      "label": "read-only gateway proof verification 2",
+      "started_at": "2026-11-13T06:50:48Z",
+      "status": "passed"
+    }
+  ],
+  "new_contract_deployed": false,
+  "new_paid_proofs_requested": 0,
+  "candidate_binding_prepare_full_flag": false
+}

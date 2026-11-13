@@ -39,18 +39,18 @@ Use one trusted, synchronized, non-bootstrap mainnet daemon. Restricted public R
 
 When a daemon omits `pow_hash`, the solver computes it locally with the pinned RandomX implementation and checks the block difficulty. Computation runs on a blocking worker, serialized to bound memory, and successful results are cached by block and seed hashes. Repeated reads still fetch block and seed data from the selected provider. A malformed nonempty hash is rejected. The measured uncached local computation is approximately three seconds per block on the rehearsal host; it does not require an unrestricted node.
 
-The example admits a tip skew of at most **three blocks**. Wallet RPC must be authenticated and loopback-only. The solver selects the qualified daemon through `set_daemon` and supplies the configured public CA bundle for remote TLS verification; it reapplies that selection after wallet restart.
+The example admits a tip skew of at most **three blocks**. Wallet RPC must be authenticated and loopback-only. Before selecting a remote HTTPS daemon, the solver verifies its certificate chain, validity and hostname against the configured public CA bundle. It then sends the verified leaf certificate's SHA-256 fingerprint through `set_daemon`, with arbitrary-certificate acceptance disabled. Each selection performs a fresh verification, including after wallet restart or certificate rotation.
 
 Primary failure creates a durable bidding halt that survives process restart. Qualified relays can finish existing payments and witnesses. Repair the primary, inspect the incident and explicitly acknowledge it before new bids resume. A failed local PoW calculation or incomplete witness data prevents fresh admission; propagation acceptance alone never proves payment inclusion.
 
 ## Sources
 
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/config/example.toml)
-- [chainjump-solver · src/ethereum.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/ethereum.rs)
-- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/runner.rs)
-- [chainjump-solver · src/monero.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/monero.rs)
-- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/docs/OPERATIONS.md)
-- [chainjump-solver · docs/BID_PIPELINING.md](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/docs/BID_PIPELINING.md)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/config/example.toml)
+- [chainjump-solver · src/ethereum.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/ethereum.rs)
+- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/runner.rs)
+- [chainjump-solver · src/monero.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/monero.rs)
+- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/docs/OPERATIONS.md)
+- [chainjump-solver · docs/BID_PIPELINING.md](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/docs/BID_PIPELINING.md)
 
-- [chainjump-solver · src/monero_rpc.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/monero_rpc.rs)
-- [chainjump-deployment-test · docs/PROVIDER-QUALIFICATION-2026-11-12.md](https://github.com/chainjump/chainjump-deployment-test/blob/0a08a0067051b641767749fa3e7c9292eb7eaaeb/docs/PROVIDER-QUALIFICATION-2026-11-12.md)
+- [chainjump-solver · src/monero_rpc.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/monero_rpc.rs)
+- [chainjump-deployment-test · docs/PROVIDER-QUALIFICATION-2026-11-12.md](https://github.com/chainjump/chainjump-deployment-test/blob/3d2d66d6c080c5b8e82bc130448c36120fe42b0a/docs/PROVIDER-QUALIFICATION-2026-11-12.md)
