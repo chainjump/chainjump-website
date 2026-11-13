@@ -22,6 +22,10 @@ These signals come from logs and state; no separate metrics endpoint is provided
 
 Route actionable events to an operator who can respond before settlement deadlines. Automatic process restart and retained journals do not deliver alerts. A primary Monero failure durably stops new bids across restarts while existing commitments recover through qualified relays; repair and explicitly acknowledge that incident before resuming admission.
 
+The current deployment uses local logs and status inspection by operator choice.
+It sends no email, chat, webhook or other external notification. An operator must
+inspect these signals directly; a logged warning does not imply a message was delivered.
+
 ## Logging
 
 The example writes `debug` JSON to synchronous stderr and a private append-only file. Remote errors can expose sensitive material; diagnostic bodies may reach 32 MiB. Treat logs as private evidence.
@@ -40,8 +44,8 @@ Stop the runner before manual inspection or configuration changes. Protect backu
 
 ## Sources
 
-- [chainjump-solver · src/logging.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/logging.rs)
-- [chainjump-solver · src/state.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/state.rs)
-- [chainjump-solver · src/artifacts.rs](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/src/artifacts.rs)
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/config/example.toml)
-- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/225aed87776c2412203645efbcc971ef72e92caf/docs/OPERATIONS.md)
+- [chainjump-solver · src/logging.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/logging.rs)
+- [chainjump-solver · src/state.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/state.rs)
+- [chainjump-solver · src/artifacts.rs](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/src/artifacts.rs)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/config/example.toml)
+- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/a7b494613166dbca2b5bc91010bc4b9c7f7fcc48/docs/OPERATIONS.md)

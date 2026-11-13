@@ -1,0 +1,34 @@
+{
+  "block_hash": "0xcc0d444a5279a1ea234aa330e4853003915d0a385a4d64b61775763aabc85279",
+  "block_number": 26402311,
+  "constructor": {
+    "auction_seconds": 61,
+    "bond_bps": 500,
+    "maximum_settlement_window_seconds": 86400,
+    "minimum_settlement_window_seconds": 3600,
+    "program_vkey": "0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796"
+  },
+  "contract": {
+    "address": "0x552252a43f38fa6929cd299ec88ab12778ae1b57",
+    "getters": {
+      "auction_seconds": 61,
+      "bond_bps": 500,
+      "intent_counter": 0,
+      "maximum_settlement_window_seconds": 86400,
+      "minimum_settlement_window_seconds": 3600,
+      "program_vkey": "0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796",
+      "sp1_route": "0x4388a21c",
+      "sp1_verifier": "0x397a5f7f3dbd538f23de225b51f532c34448da9b"
+    },
+    "provider_count": 2,
+    "runtime_keccak": "0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2"
+  },
+  "created_at": "2026-11-13T00:01:29Z",
+  "creation_input_sha256": "7914f6042e295bef686bf4acfed2c435e079bff23420bfb5b16cbfbd088d0609",
+  "deployer": "0x494c9f141b52d6bae20f40021cc96ed9f44b4b08",
+  "deployment_nonce": 48,
+  "gas_budget_ceiling": null,
+  "schema_version": 1,
+  "solver_config_sha256": "65d3551319f29042976be41dbefbbefbebf2c14e20fa26979c9f8c7520bf4d75",
+  "transaction_hash": "0x80b24fe907f9bba118897e09ca45f2f89a68238a8042f54e361aeaf2cb09cb99"
+}

@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-New swaps are paused while the production solver is unavailable. The [September Ethereum mainnet contract](https://etherscan.io/address/0x06e5bea7e937e3b437a1d3009e338191a60c5285) remains available for history and refunds; directly creating an intent there does not supply a solver. The method below documents the on-chain interface for a matching active deployment.
+New swaps are paused while matching funded solver capacity is unavailable. The [current Ethereum mainnet contract](https://etherscan.io/address/0x552252a43f38fa6929cd299ec88ab12778ae1b57) binds the SP1 6.10.0 guest. Directly creating an intent does not supply a solver. [September history and refunds](https://chainjump.org/september/#history) remain available on the previous contract.
 
 To create an intent, call `createIntent`. Set the transaction's **ETH value** to the amount you want to swap, with additional ETH in your wallet for gas.
 
@@ -29,13 +29,13 @@ function createIntent(
 
 The latest mined block height and current network difficulty are visible on Monero explorers such as [xmrchain.net](https://xmrchain.net/). Use fresh values. The ETH value, minimum XMR amount, payment height, and difficulty must all be positive.
 
-You can submit the signed transaction through Etherscan's [Broadcast Transaction](https://etherscan.io/pushTx) tool. Its [Write Contract](https://info.etherscan.com/how-to-use-read-or-write-contract-features-on-etherscan/) form lets you enter the parameters and confirm through a connected wallet once the contract source is verified; this deployment is currently unverified on Etherscan.
+You can submit the signed transaction through Etherscan's [Broadcast Transaction](https://etherscan.io/pushTx) tool. Its [Write Contract](https://info.etherscan.com/how-to-use-read-or-write-contract-features-on-etherscan/) form lets you enter the parameters and confirm through a connected wallet when verified source and that form are available for the exact address.
 
 ## Sources
 
 - [Contract implementation](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/contracts/src/EthXmrIntentSwap.sol)
-- [Mainnet deployment](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/src/lib/fixtures/v05-mainnet-deployment.json)
-- [Monero address format](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/src/lib/monero.ts)
-- [Height and difficulty selection](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/src/lib/monero-network.ts)
+- [Mainnet deployment](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/src/lib/fixtures/mainnet-deployment.json)
+- [Monero address format](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/src/lib/monero.ts)
+- [Height and difficulty selection](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/src/lib/monero-network.ts)
 
-- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/README.md)
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/README.md)

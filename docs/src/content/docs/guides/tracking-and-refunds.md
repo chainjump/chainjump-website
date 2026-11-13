@@ -7,6 +7,12 @@ sidebar:
 
 Open **History** with the Ethereum account that created the swap. Save the transaction hash or swap ID so you can also inspect it through an explorer.
 
+History is scoped to one contract. For swaps created on the September deployment,
+follow **View September history and refunds** from History, or open
+[September history](https://chainjump.org/september/#history). That view keeps
+refunds and pending transaction tracking bound to the original contract. Swaps
+and replay markers do not move to a replacement deployment.
+
 ## Read the lifecycle
 
 | Status | What happens next |
@@ -39,8 +45,8 @@ If another transaction settles or expires the swap first, your expiry can revert
 
 ## Sources
 
-- [chainjump-website · src/lib/history.ts](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/src/lib/history.ts)
-- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/src/lib/transaction-tracker.ts)
-- [chainjump-website · src/lib/receipts.ts](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/src/lib/receipts.ts)
-- [chainjump-website · server/event-index.mjs](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/server/event-index.mjs)
+- [chainjump-website · src/lib/history.ts](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/src/lib/history.ts)
+- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/src/lib/transaction-tracker.ts)
+- [chainjump-website · src/lib/receipts.ts](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/src/lib/receipts.ts)
+- [chainjump-website · server/event-index.mjs](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/server/event-index.mjs)
 - [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/contracts/src/EthXmrIntentSwap.sol)

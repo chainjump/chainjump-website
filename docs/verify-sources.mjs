@@ -94,7 +94,7 @@ for (const line of configExample.split("\n")) {
   fields++;
 }
 
-const fixture = JSON.parse(sources.get("chainjump-website:src/lib/fixtures/v05-mainnet-deployment.json"));
+const fixture = JSON.parse(sources.get("chainjump-website:src/lib/fixtures/mainnet-deployment.json"));
 const release = JSON.parse(sources.get("chainjump:artifacts/MANIFEST.json"));
 const deployment = documents.get("reference/deployment");
 for (const value of [fixture.address, fixture.deploymentBlock, fixture.deploymentBlockHash,

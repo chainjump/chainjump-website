@@ -1,0 +1,45 @@
+{
+  "checkedAt": "2026-11-13T00:01:56Z",
+  "address": "0x552252a43f38fa6929cd299ec88ab12778ae1b57",
+  "anchorBlock": 26402318,
+  "anchorHash": "0xeef0517313276d2a69c00030f6bd4c7ca29b33ef0b4a0e6256cfe5528ccd5c1d",
+  "deploymentBlock": 26402311,
+  "deploymentBlockHash": "0xcc0d444a5279a1ea234aa330e4853003915d0a385a4d64b61775763aabc85279",
+  "deploymentTransaction": "0x80b24fe907f9bba118897e09ca45f2f89a68238a8042f54e361aeaf2cb09cb99",
+  "creationInputSha256": "7914f6042e295bef686bf4acfed2c435e079bff23420bfb5b16cbfbd088d0609",
+  "matchesSimulatedRuntime": true,
+  "observations": [
+    {
+      "endpoint": 1,
+      "provider": "ethereum-mainnet.core.chainstack.com",
+      "runtimeCodeHash": "0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2",
+      "parameters": {
+        "SP1_VERIFIER": "0x397a5f7f3dbd538f23de225b51f532c34448da9b",
+        "PROGRAM_VKEY": "0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796",
+        "SP1_VERIFIER_SELECTOR": "0x4388a21c",
+        "BOND_BPS": 500,
+        "AUCTION_SECONDS": 61,
+        "MIN_SETTLEMENT_WINDOW_SECONDS": 3600,
+        "MAX_SETTLEMENT_WINDOW_SECONDS": 86400
+      },
+      "gasUsed": 1425070,
+      "effectiveGasPriceWei": 150427551
+    },
+    {
+      "endpoint": 2,
+      "provider": "ethereum-mainnet.core.chainstack.com",
+      "runtimeCodeHash": "0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2",
+      "parameters": {
+        "SP1_VERIFIER": "0x397a5f7f3dbd538f23de225b51f532c34448da9b",
+        "PROGRAM_VKEY": "0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796",
+        "SP1_VERIFIER_SELECTOR": "0x4388a21c",
+        "BOND_BPS": 500,
+        "AUCTION_SECONDS": 61,
+        "MIN_SETTLEMENT_WINDOW_SECONDS": 3600,
+        "MAX_SETTLEMENT_WINDOW_SECONDS": 86400
+      },
+      "gasUsed": 1425070,
+      "effectiveGasPriceWei": 150427551
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "created_at": "2026-11-12T02:33:12Z",
+  "created_at": "2026-11-12T23:59:24Z",
   "revisions": {
     "chainjump": "f15a5a5b7409d968e8c10b6382ae7f2ced364870",
-    "chainjump_deployment_test": "b77ba057eec9e21c36ff3236dbcf50006d4cd4f1",
-    "chainjump_solver": "225aed87776c2412203645efbcc971ef72e92caf",
+    "chainjump_deployment_test": "0a08a0067051b641767749fa3e7c9292eb7eaaeb",
+    "chainjump_solver": "a7b494613166dbca2b5bc91010bc4b9c7f7fcc48",
     "randomx_sp1": "af41b2c51b19d7a540ecbae781ad24ed569900d8"
   },
   "artifact": {
@@ -63,12 +63,12 @@
         "size": 24323032
       },
       "chainjump_prover": {
-        "sha256": "4816cd80b299ca225f790bd37a26b92355da6ad2079f5886bdd22b8b6932bc6e",
-        "size": 24812088
+        "sha256": "eff2a946631976ac10d9b780f937244331a6496e1bd2098332161ff1bb9bb61f",
+        "size": 24836744
       },
       "chainjump_solver": {
-        "sha256": "66b3c19e26b681762af59982adf03cd3b3716b18370eb6bdffd44145d6fddbb0",
-        "size": 29277056
+        "sha256": "e885767b55bc9718c599491134f7bf95fdd2ceb8990c467830649dea3c366e74",
+        "size": 29497072
       }
     },
     "test_helper": {
@@ -80,7 +80,6 @@
       "source_sha256": "529f78c498964afcb8f9e37d4f49d57ee154d7f0e3226d620b9fa129ccfa9292"
     }
   },
-  "scope": "Read-only preparation; no contract broadcast and no live deployment suite.",
   "configuration": {
     "chain_id": 1,
     "deployment": {
@@ -93,6 +92,7 @@
     "ethereum_provider_count": 2,
     "ethereum_submission_provider_count": 2,
     "faults": {
+      "monero_failover_enabled": true,
       "output_rebalance_restart_event": "monero_output_rebalance_relayed",
       "restart_after_events": [
         "bid_transaction_persisted",
@@ -137,5 +137,6 @@
       "requester_balance_cushion_prove": "12",
       "settle_gas_limit": 500000
     }
-  }
+  },
+  "scope": "Final release validation and binary attestation; no additional paid fixture proof requested."
 }

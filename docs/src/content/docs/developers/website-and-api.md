@@ -30,18 +30,26 @@ The index attests chain ID, runtime, and deployment block, backfills, and polls 
 
 Each immutable deployment requires its own database path. The index rejects a
 database bound to a different address, runtime or first block. Preserve the prior
-database and use a fresh `CHAINJUMP_INDEX_PATH` when switching releases.
+database and use a fresh `CHAINJUMP_INDEX_PATH` when switching releases. The
+September deployment retains its original database and a separately bound API
+on loopback port 8788. `/september/#history` exposes its history and refunds;
+`/september/api/` routes to that API. It rejects new-intent simulations even if
+the current deployment is enabled. Each view validates its own contract,
+deployment block, runtime and receipts. September's existing browser pending
+records retain their original storage key; current records use a contract-specific key.
 
 ## Capacity limits
 
 | Default limit | Value |
 | --- | --- |
 | Concurrent RPC requests | 4/client, 16 globally |
-| Weighted minute budget | 120/client, 1,200 globally |
+| Requests per minute | 120/client, 1,200 globally |
 | Nginx request rate | 10/second, burst 20 |
 | Daily upstream budget | 500,000 live reads; 100,000 index reads |
 
-Failed attempts and failover consume budget. Private endpoint URLs remain in the server environment.
+Failed attempts and failover consume budget. Each deployment API maintains its
+own counters; Nginx's outer rate limit is shared. Private endpoint URLs remain
+in the server environment.
 
 ## Documentation architecture
 
@@ -49,13 +57,13 @@ Starlight provides Markdown pages, sidebar hierarchy, and local Pagefind search.
 
 ## Sources
 
-- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/README.md)
-- [chainjump-website · server/api.mjs](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/server/api.mjs)
-- [chainjump-website · server/rpc.mjs](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/server/rpc.mjs)
-- [chainjump-website · server/event-index.mjs](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/server/event-index.mjs)
-- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/src/lib/transaction-tracker.ts)
-- [chainjump-website · deploy/nginx/chainjump.conf](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/deploy/nginx/chainjump.conf)
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/README.md)
+- [chainjump-website · server/api.mjs](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/server/api.mjs)
+- [chainjump-website · server/rpc.mjs](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/server/rpc.mjs)
+- [chainjump-website · server/event-index.mjs](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/server/event-index.mjs)
+- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/src/lib/transaction-tracker.ts)
+- [chainjump-website · deploy/nginx/chainjump.conf](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/deploy/nginx/chainjump.conf)
 
-- [chainjump-website · src/lib/availability.ts](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/src/lib/availability.ts)
+- [chainjump-website · src/lib/availability.ts](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/src/lib/availability.ts)
 
-- [chainjump-website · src/App.tsx](https://github.com/chainjump/chainjump-website/blob/d88313a9d9fd167428da7a026b945b70b4152520/src/App.tsx)
+- [chainjump-website · src/App.tsx](https://github.com/chainjump/chainjump-website/blob/3d78541a5117f2cc1cf0e5c56c5e5ccca16fa294/src/App.tsx)
