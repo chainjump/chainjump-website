@@ -3,7 +3,7 @@
   "reviewedAt": "2026-11-13",
   "repositories": {
     "chainjump-website": {
-      "revision": "8f45c294038749ae88a79f420c1c22717c34d58d",
+      "revision": "c900604f41b41b9bd88e0f6feb266fdef195cd9a",
       "files": {
         "src/components/IntentForm.tsx": "16de8a4491cc770154b83ba8679a76909b7e5a78489cd97911da554d994ac69c",
         "src/lib/monero.ts": "c37057dd118bb7f3a67f1e65f9b3f6193efe7aea7e274440ede8bbee89b8e504",
@@ -14,19 +14,19 @@
         "src/lib/history.ts": "95ba48b6b6d18916de3331f5c8e58a3c592348775060fa51fd88b6ed0c1fc68c",
         "src/lib/receipts.ts": "1bb1425013a9813f52a7ad0e1f92e37b9ae9b28dfcc3ded727d44149d9a8c851",
         "server/event-index.mjs": "e633e7f8d926fbd58cd0f60833a6d093558cbcc259a3592415c80a346d0a9bb6",
-        "README.md": "07f2706b9b9a8cb174f3ef67fda5dd576bd4346f548b524989c99ef2011a6dcf",
+        "README.md": "f9be41cb4e8961b755ecb4907a5e2ed15670913a8b1c0d84604e9261d65fb145",
         "src/lib/pending-transactions.ts": "a5542fdaae33bfb5db107cab240e156bfb2e6d7a1a9134d871d8a8f692256981",
         "src/lib/amounts.ts": "49611871e014b9c267c19f7092c2a08841ec420960c615d8954129d2dd659a50",
         "package.json": "c6ee64d07484eae10299facd441d56a9c3defb93466ff5722cca8432f033250b",
         "deploy/deploy.sh": "e3f2756d4ed47ee85d9211a736feea2ba9449e64c630425b531b4ba10f1001a9",
-        "server/api.mjs": "34ef05127593c36773157fc2e2fd230c49ddcd793a9d89a3b9761023ecbeb4bc",
+        "server/api.mjs": "921e1fedb8a52f97cdecee6df6fad196389d0ee26899c31b55be8ce1d3e9afe4",
         "server/rpc.mjs": "54209102bcf16d25e7ff05b4aa2a96836d93024bbc36e9074dcb55a0faeacb0c",
         "deploy/nginx/chainjump.conf": "ff9f988f3446f2ad63302fa96748527a0f9d90dde6eb0dc39b4651649251672f",
         "src/lib/fixtures/v05-mainnet-deployment.json": "a5661c2be16ce3f899b214943fcc8206494d6ec60e1da5a1d352d02fddeae8a8",
         "src/lib/availability.ts": "35c6c86717d5f1736ede0084c49037a6d3216b6ba7b054ed839333a4ce0387f4",
         "src/components/TestingNotice.tsx": "5760b41e64a72892fdb6e18b6d841553bc8345eb5112057c79bbb8b2c470b43f",
         "src/App.tsx": "3f13f649a59d6ff5ca4c0e48c0f2225e2ac96a58a491ef69d404eb564fc4ddcb",
-        "src/lib/fixtures/mainnet-deployment.json": "0a8ef71c748221cbed1f55bb793932d3a360035737586ee82a7efd441566fe1d"
+        "src/lib/fixtures/mainnet-deployment.json": "9634476c8d6d44f518cfadec0cd002fc09b6fe57e05619428280cad30e31b77a"
       }
     },
     "chainjump": {
@@ -409,13 +409,13 @@
     }
   },
   "deploymentObservation": {
-    "checkedAt": "2026-11-13T00:01:56Z",
-    "address": "0x552252a43f38fa6929cd299ec88ab12778ae1b57",
-    "anchorBlock": 26402318,
-    "anchorHash": "0xeef0517313276d2a69c00030f6bd4c7ca29b33ef0b4a0e6256cfe5528ccd5c1d",
-    "deploymentBlock": 26402311,
-    "deploymentBlockHash": "0xcc0d444a5279a1ea234aa330e4853003915d0a385a4d64b61775763aabc85279",
-    "deploymentTransaction": "0x80b24fe907f9bba118897e09ca45f2f89a68238a8042f54e361aeaf2cb09cb99",
+    "checkedAt": "2026-11-13T17:27:29Z",
+    "address": "0x7ea16b68e3eb699cf12c5485e58d396fce578254",
+    "anchorBlock": 26407533,
+    "anchorHash": "0x5516c237e312c92f7ae65580c9a47b3ecce7a7c7a1ab1dca939b6d2373fb4452",
+    "deploymentBlock": 26407528,
+    "deploymentBlockHash": "0xefb0deb34a4e2fe7ac0f404a5c714746b8da4d42eb355e1960245914bc1def9c",
+    "deploymentTransaction": "0xdb90a27c60f2c1409a9cd5cbb1a454e17c48c1dc5de9754ecf67b379e5f3b4f2",
     "creationInputSha256": "7914f6042e295bef686bf4acfed2c435e079bff23420bfb5b16cbfbd088d0609",
     "matchesSimulatedRuntime": true,
     "observations": [
@@ -433,7 +433,7 @@
           "MAX_SETTLEMENT_WINDOW_SECONDS": 86400
         },
         "gasUsed": 1425070,
-        "effectiveGasPriceWei": 150427551
+        "effectiveGasPriceWei": 306311155
       },
       {
         "endpoint": 2,
@@ -449,7 +449,7 @@
           "MAX_SETTLEMENT_WINDOW_SECONDS": 86400
         },
         "gasUsed": 1425070,
-        "effectiveGasPriceWei": 150427551
+        "effectiveGasPriceWei": 306311155
       }
     ]
   }

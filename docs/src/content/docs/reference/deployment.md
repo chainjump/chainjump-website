@@ -14,10 +14,10 @@ The website keeps the 2 XMR testing limit. The bounded deployment rehearsal has 
 | Field | Value |
 | --- | --- |
 | Network | Ethereum mainnet, chain ID `1` |
-| Contract | `0x552252a43f38fa6929cd299ec88ab12778ae1b57` |
-| Deployment block | `26402311` |
-| Deployment block hash | `0xcc0d444a5279a1ea234aa330e4853003915d0a385a4d64b61775763aabc85279` |
-| Deployment transaction | `0x80b24fe907f9bba118897e09ca45f2f89a68238a8042f54e361aeaf2cb09cb99` |
+| Contract | `0x7ea16b68e3eb699cf12c5485e58d396fce578254` |
+| Deployment block | `26407528` |
+| Deployment block hash | `0xefb0deb34a4e2fe7ac0f404a5c714746b8da4d42eb355e1960245914bc1def9c` |
+| Deployment transaction | `0xdb90a27c60f2c1409a9cd5cbb1a454e17c48c1dc5de9754ecf67b379e5f3b4f2` |
 | Deployed runtime Keccak-256 | `0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2` |
 
 The runtime hash includes constructor immutables and differs from the unlinked compiler artifact.
@@ -38,7 +38,7 @@ The website offers 2–24 hour windows and defaults to 24 hours. The contract ac
 
 ## Verification observation
 
-On **2026-11-13T00:01:56Z**, a separate readback through both configured endpoints matched chain ID, canonical deployment receipt and creation input, runtime, and all seven immutable getters. Runtime bytes matched the non-broadcast constructor simulation exactly. Reads were anchored at block **26402318**, hash `0xeef0517313276d2a69c00030f6bd4c7ca29b33ef0b4a0e6256cfe5528ccd5c1d`, rechecked afterwards. Both endpoints use Chainstack; this is not evidence from independent infrastructure or an outside audit.
+On **2026-11-13T17:27:29Z**, a separate readback through both configured endpoints matched chain ID, canonical deployment receipt and creation input, runtime, and all seven immutable getters. Runtime bytes matched the non-broadcast constructor simulation exactly. Reads were anchored at block **26407533**, hash `0x5516c237e312c92f7ae65580c9a47b3ecce7a7c7a1ab1dca939b6d2373fb4452`, rechecked afterwards. Both endpoints use Chainstack; this is not evidence from independent infrastructure or an outside audit.
 
 ## September history and refunds
 
@@ -54,11 +54,11 @@ Use the pinned deployment guide below for release construction. Solver operators
 
 ## Sources
 
-- [chainjump-website · src/lib/fixtures/v05-mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/8f45c294038749ae88a79f420c1c22717c34d58d/src/lib/fixtures/v05-mainnet-deployment.json)
+- [chainjump-website · src/lib/fixtures/v05-mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/c900604f41b41b9bd88e0f6feb266fdef195cd9a/src/lib/fixtures/v05-mainnet-deployment.json)
 - [chainjump · artifacts/MANIFEST.json](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/artifacts/MANIFEST.json)
 - [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/contracts/src/EthXmrIntentSwap.sol)
 - [chainjump · docs/DEPLOYMENT.md](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/DEPLOYMENT.md)
 
-- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/8f45c294038749ae88a79f420c1c22717c34d58d/README.md)
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/c900604f41b41b9bd88e0f6feb266fdef195cd9a/README.md)
 
-- [chainjump-website · src/lib/fixtures/mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/8f45c294038749ae88a79f420c1c22717c34d58d/src/lib/fixtures/mainnet-deployment.json)
+- [chainjump-website · src/lib/fixtures/mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/c900604f41b41b9bd88e0f6feb266fdef195cd9a/src/lib/fixtures/mainnet-deployment.json)
