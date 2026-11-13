@@ -3,6 +3,8 @@ import { decodeFunctionData, encodeEventTopics, toHex, type Hex } from "viem";
 import { CONTRACT_ADDRESS, CONTRACT_DEPLOYMENT_BLOCK, CHAINJUMP_ABI } from "../src/lib/contract";
 import { MONERO_NODES } from "../src/lib/monero-network";
 import site from "../site.json" with { type: "json" };
+import { PENDING_STORAGE_KEY } from "../src/lib/pending-transactions";
+import september from "../src/lib/fixtures/v05-mainnet-deployment.json" with { type: "json" };
 
 const TEST_ACCOUNT = "0x1111111111111111111111111111111111111111";
 const TOR_ORIGIN = `http://${site.onionHostname}`;
@@ -22,6 +24,52 @@ test("paused service blocks new intents and leaves history accessible", async ({
   await expect(page.getByText("New swaps are paused until the solver service is available.", { exact: false })).toBeVisible();
   await page.getByRole("navigation").getByRole("button", { name: "History" }).click();
   await expect(page.getByRole("heading", { name: "History", exact: true })).toBeVisible();
+});
+
+test("September history keeps refunds bound to the old contract and survives switching releases", async ({ page }) => {
+  await blockExternalRequests(page);
+  await installMetaMaskStub(page);
+  const swapId = toHex(903n, { size: 32 });
+  const head = BigInt(september.deploymentBlock) + 500n;
+  const simulations: string[] = [];
+  await page.route("**/september/api/history?*", async (route) => {
+    const now = Math.floor(Date.now() / 1000);
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({
+      chainId: 1, contract: september.address, deploymentBlock: String(september.deploymentBlock),
+      user: TEST_ACCOUNT, blockNumber: String(head), blockHash: toHex(head, { size: 32 }),
+      blockTimestamp: now, indexedAt: Date.now(), stale: false, nextCursor: null,
+      swaps: [{ swapId, user: TEST_ACCOUNT, recipientAddress: "4".repeat(95), ethPrincipal: "100000000000000",
+        minimumXmrAmount: "1", minimumPaymentHeight: "1", randomxDifficulty: "1",
+        auctionEndTimestamp: now - 60, deadlineTimestamp: now + 3540,
+        events: [{ kind: "created", transactionHash: toHex(904n, { size: 32 }),
+          blockNumber: String(september.deploymentBlock), logIndex: 0, timestamp: now - 121 }] }],
+    }) });
+  });
+  await page.route("**/september/api/rpc", async (route) => {
+    const body = route.request().postDataJSON();
+    if (body.method === "eth_call") simulations.push(body.params[0].to);
+    const result = body.method === "eth_blockNumber" ? toHex(head) : body.method === "eth_chainId" ? "0x1" : "0x";
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ jsonrpc: "2.0", id: body.id, result }) });
+  });
+  await page.goto("/september/#history");
+  await expect(page.getByText("September deployment: history and refunds only.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("button", { name: "Claim refund" }).click();
+  await expect(page.getByText("Refund not completed", { exact: true })).toBeVisible();
+  expect(simulations).toEqual([september.address]);
+  const submitted = await page.evaluate(() => (window as unknown as { walletTransactions: { to: string; data: Hex }[] }).walletTransactions);
+  expect(submitted[0]?.to.toLowerCase()).toBe(september.address);
+  expect(decodeFunctionData({ abi: CHAINJUMP_ABI, data: submitted[0]!.data })).toMatchObject({ functionName: "expire", args: [swapId] });
+  const oldRecords = JSON.stringify({ version: 1, chainId: 1, contract: september.address, transactions: [] });
+  await page.evaluate((records) => localStorage.setItem("chainjump.pending.v1", records), oldRecords);
+  await page.getByRole("link", { name: "View current history" }).click();
+  await expect(page.getByRole("link", { name: "View September history and refunds" })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("chainjump.pending.v1"))).toBe(oldRecords);
+  await page.getByRole("link", { name: "View September history and refunds" }).click();
+  await page.getByRole("navigation").getByRole("button", { name: "Swap", exact: true }).click();
+  await expect(page).toHaveURL(/\/#swap$/);
+  await expect(page.getByRole("dialog", { name: "Mainnet testing" })).toBeVisible();
 });
 
 async function continueThroughTestingNotice(page: Page) {
@@ -340,7 +388,7 @@ for (const scenario of [
     await expect(page.getByRole("button", { name: "Check again" })).toBeDisabled();
   }
   // The nonce must be persisted while gateway reads are still blocked.
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("chainjump.pending.v1") ?? "{}").transactions?.[0]?.nonce)).toBe(7);
+  await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}").transactions?.[0]?.nonce, PENDING_STORAGE_KEY)).toBe(7);
   await expect.poll(() => page.evaluate(() => (window as unknown as { signatureRequests: number }).signatureRequests)).toBe(1);
   if (replaced) mined = true; // The original disappears before the quota reset/reload.
   const before = receiptReads;
@@ -357,7 +405,7 @@ for (const scenario of [
   await expect(page.locator(".toast").getByText(scenario.reverted || cancelled ? "Refund not completed" : "Escrow refunded", { exact: true })).toBeVisible();
   await expect.poll(() => balanceReads).toBe(scenario.reconnect ? 1 : 0);
   expect(await page.evaluate(() => (window as unknown as { signatureRequests: number }).signatureRequests)).toBe(0);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("chainjump.pending.v1") ?? "{}").transactions)).toEqual([]);
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}").transactions, PENDING_STORAGE_KEY)).toEqual([]);
   if (cancelled) await expect(page.getByRole("button", { name: "Claim refund" })).toBeEnabled();
 });
 
@@ -370,10 +418,10 @@ for (const limited of [false, true]) test(`old pending records retain slow polli
   const submittedAt = clockStart.getTime() - 7_200_000;
   const record = { hash: toHex(401n, { size: 32 }), account: TEST_ACCOUNT, fromBlock: String(CONTRACT_DEPLOYMENT_BLOCK),
     nonce: 7, submittedAt, action: { kind: "refund", swapId: toHex(402n, { size: 32 }) } };
-  await page.addInitScript(({ record, contract }) => {
-    if (!localStorage.getItem("chainjump.pending.v1")) localStorage.setItem("chainjump.pending.v1",
+  await page.addInitScript(({ record, contract, key }) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key,
       JSON.stringify({ version: 1, chainId: 1, contract, transactions: [record] }));
-  }, { record, contract: CONTRACT_ADDRESS });
+  }, { record, contract: CONTRACT_ADDRESS, key: PENDING_STORAGE_KEY });
   let calls = 0;
   let receiptReads = 0;
   let blocked = limited;
@@ -416,7 +464,7 @@ for (const limited of [false, true]) test(`old pending records retain slow polli
   await page.reload();
   await expect.poll(() => receiptReads).toBe(beforeReload + 1);
   await expect(page.getByRole("button", { name: "Check again" })).toBeEnabled();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("chainjump.pending.v1")!).transactions[0].submittedAt)).toBe(submittedAt);
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).transactions[0].submittedAt, PENDING_STORAGE_KEY)).toBe(submittedAt);
   // Wait for the complete immediate poll before advancing the paused clock.
   await expect.poll(() => calls).toBe(limited ? 7 : 9);
   await page.clock.runFor(59_999);

@@ -8,9 +8,9 @@ import {
   EXPECTED_DEPLOYMENT,
   EXPECTED_RUNTIME_CODE_HASH,
 } from "./contract";
-import deployment from "./fixtures/v05-mainnet-deployment.json";
+import deployment from "./fixtures/mainnet-deployment.json";
 
-describe("reviewed v0.5 mainnet deployment bindings", () => {
+describe("current mainnet deployment bindings", () => {
   it("exposes only the two user actions and four history events", () => {
     expect(CHAINJUMP_ABI.filter((item) => item.type === "function").map((item) => item.name))
       .toEqual(["createIntent", "expire"]);

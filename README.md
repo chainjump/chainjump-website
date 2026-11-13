@@ -10,7 +10,9 @@ at [`docs.chainjump.org`](https://docs.chainjump.org).
 
 The application creates ETH-to-XMR intents against the immutable Ethereum
 mainnet contract at
-[`0x06e5bea7e937e3b437a1d3009e338191a60c5285`](https://etherscan.io/address/0x06e5bea7e937e3b437a1d3009e338191a60c5285).
+[`0x552252a43f38fa6929cd299ec88ab12778ae1b57`](https://etherscan.io/address/0x552252a43f38fa6929cd299ec88ab12778ae1b57),
+which binds the SP1 6.10.0 guest. September history and refunds remain available
+at [`/september/#history`](https://chainjump.org/september/#history).
 It has no hosted wallet or user-account service. A small backend indexes all
 events from this deployment into persistent SQLite storage and exposes a
 restricted, mainnet-only Ethereum read gateway. The browser uses same-origin
@@ -140,7 +142,7 @@ chain membership. The interface states this boundary before a user can sign.
 ### Recipient-bound nullifier compatibility
 
 The browser interface is compatible with protocol revision
-`f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f` (v0.5). The recipient-bound nullifier update
+`f15a5a5b7409d968e8c10b6382ae7f2ced364870` (v0.5, SP1 6.10.0). The recipient-bound nullifier update
 preserves `createIntent`, `expire`, and all four history events used here. The
 browser ABI and gateway call allowlist contain only these two user actions;
 unused contract getters are not exposed through the gateway. Only the contract
@@ -150,21 +152,22 @@ and solver consume settlement nullifiers:
 The website neither submits settlements nor queries that mapping, so no browser
 nullifier calculation or event-decoding changes are needed.
 
-The bindings in `src/lib/contract.ts` identify the deployment independently
-verified on 2026-09-07 after the full mainnet deployment test:
+The current bindings in `src/lib/contract.ts` identify the deployment read back
+through both configured Ethereum endpoints on 2026-11-13:
 
-- Deployment block: `25,922,159`.
+- Deployment block: `26,402,311`.
 - Deployment transaction:
-  [`0xf5edb383a8696f2677ba20f60f68db46b2eed7ff9874130ea9ab0e8868c2c7a6`](https://etherscan.io/tx/0xf5edb383a8696f2677ba20f60f68db46b2eed7ff9874130ea9ab0e8868c2c7a6).
+  [`0x80b24fe907f9bba118897e09ca45f2f89a68238a8042f54e361aeaf2cb09cb99`](https://etherscan.io/tx/0x80b24fe907f9bba118897e09ca45f2f89a68238a8042f54e361aeaf2cb09cb99).
 - Runtime Keccak-256:
-  `0x4988a9a5a7781bea1a261457cf16ee0c35c4f9bea19eee67aefb3e5dc16f4d4b`.
+  `0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2`.
 
 The public deployment record and runtime bytecode are retained in
-`src/lib/fixtures/v05-mainnet-deployment.json` for offline regression tests.
-The source evidence is the deployment-test repository's
-`reports/v05-20260906/deployment.json` and
-`reports/v05-20260906/verification.json`; private run journals and RPC credentials
-are not copied into this repository. Address, history start block, and runtime
+`src/lib/fixtures/mainnet-deployment.json` for offline regression tests. The
+separate readback matched the canonical creation transaction and all seven
+immutable getters, and reproduced the previously simulated runtime byte for byte.
+The source deployment record is the harness's
+`reports/sp1-6.10.0-20261112/deployment.json`; private run journals and RPC
+credentials are not copied into this repository. Address, history start block, and runtime
 hash must be updated together. The backend checks the reviewed deployment before
 opening its loopback listener; its exact runtime hash also pins the immutable
 contract parameters. The frontend relies on that backend verification rather
@@ -172,10 +175,17 @@ than querying independent public Ethereum providers.
 
 ### Live cutover and previous intents
 
-The site owner approved publishing this build without legacy frontend access
-on 2026-09-07. History and refunds are scoped to the new deployment; existing
-intents on the previous contract are not migrated or shown by this frontend.
-A read-only check on 2026-09-07 at Ethereum block `25,926,036` found one
+The current index uses `/var/lib/chainjump-api/history-sp1-6.10.0.sqlite`.
+`chainjump-september-api.service` retains the original `history.sqlite` and
+serves `/september/api/` through loopback port 8788. The September view uses
+`v05-mainnet-deployment.json` for every history, receipt and refund check and
+rejects new-intent simulations. Its existing `chainjump.pending.v1` browser
+records remain intact; current-deployment records use a contract-specific key.
+New swaps remain paused, with the existing 2 XMR website limit unchanged.
+
+The earlier v0.4-to-September migration was approved without v0.4 frontend
+access on 2026-09-07. That historical choice does not apply to the current
+September history/refund view. A read-only check at Ethereum block `25,926,036` found one
 unbid, already-refundable intent on
 [`0xf4990379eb483325373b8fa21c9c82f3aaafa56e`](https://etherscan.io/address/0xf4990379eb483325373b8fa21c9c82f3aaafa56e):
 `0x19249909bbfa14e50eb708ac97227ea864a8d723b83328ed0845cb556de0bc87`,
@@ -345,7 +355,7 @@ The deployment observation is dated and used one provider.
 
 #### Protocol release references
 
-Follow the protocol's pinned [deployment guide](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/DEPLOYMENT.md)
+Follow the protocol's pinned [deployment guide](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/DEPLOYMENT.md)
 and the harness [runbook](https://github.com/chainjump/chainjump-deployment-test/blob/2787e04b9768c410c24fc5c7f6d0601c8c961af4/docs/RUNBOOK.md).
 Bind source, compiler settings, parent ELF/key, verifier route, and constructor
 arguments before deployment. Record the deployed runtime hash including
@@ -464,6 +474,7 @@ recording wallet-query associations, and upstream error messages are sanitized.
 
 Persistent UTC-day request caps default to **10,000 live requests per IP**,
 **500,000 live requests globally**, and **100,000 background-index requests**.
+Each deployment API maintains its own counters; the Nginx outer limit is shared.
 Every upstream attempt—including failover and failure—is counted before it is
 sent. Client and global counters advance atomically; rejected calls consume
 neither daily budget. Invalid requests still consume the short-term allowance.

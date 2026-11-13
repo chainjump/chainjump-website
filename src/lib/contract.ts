@@ -1,10 +1,15 @@
 import { parseAbi } from "viem";
+import currentDeployment from "./fixtures/mainnet-deployment.json" with { type: "json" };
+import septemberDeployment from "./fixtures/v05-mainnet-deployment.json" with { type: "json" };
 
-// Keep these bindings together; see fixtures/v05-mainnet-deployment.json.
-export const CONTRACT_ADDRESS = "0x06e5bea7e937e3b437a1d3009e338191a60c5285" as const;
-export const CONTRACT_DEPLOYMENT_BLOCK = 25_922_159n;
-export const EXPECTED_RUNTIME_CODE_HASH =
-  "0x4988a9a5a7781bea1a261457cf16ee0c35c4f9bea19eee67aefb3e5dc16f4d4b" as const;
+// A full navigation selects one immutable deployment for every module, including
+// receipt validation, pending transaction storage, history and refund signing.
+export const IS_SEPTEMBER_DEPLOYMENT = typeof window !== "undefined" && /^\/september(?:\/|$)/.test(window.location.pathname);
+export const API_PREFIX = IS_SEPTEMBER_DEPLOYMENT ? "/september/api" : "/api";
+const deployment = IS_SEPTEMBER_DEPLOYMENT ? septemberDeployment : currentDeployment;
+export const CONTRACT_ADDRESS = deployment.address as `0x${string}`;
+export const CONTRACT_DEPLOYMENT_BLOCK = BigInt(deployment.deploymentBlock);
+export const EXPECTED_RUNTIME_CODE_HASH = deployment.runtimeCodeHash as `0x${string}`;
 
 export const EXPECTED_DEPLOYMENT = {
   chainId: 1,

@@ -1,5 +1,5 @@
 import { getAddress, type Address, type Hash, type Hex } from "viem";
-import { CONTRACT_ADDRESS, CONTRACT_DEPLOYMENT_BLOCK } from "./contract";
+import { API_PREFIX, CONTRACT_ADDRESS, CONTRACT_DEPLOYMENT_BLOCK } from "./contract";
 
 export type SwapStatus = "auction" | "settlement" | "refundable" | "settled" | "refunded";
 export interface HistoryEvent {
@@ -107,7 +107,7 @@ export async function loadSwapHistory(user: Address): Promise<SwapHistorySnapsho
     let restart = false;
     do {
       const query = new URLSearchParams({ user, limit: "100", ...(cursor ? { cursor } : {}) });
-      const response = await fetch(`/api/history?${query}`, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
+      const response = await fetch(`${API_PREFIX}/history?${query}`, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
       if (response.status === 409) { restart = true; break; }
       if (!response.ok) throw new Error(response.status === 503 ? "History index is synchronizing. Please retry shortly." : "History service is unavailable. Please retry shortly.");
       const page = parseHistoryPage(await response.json(), user);

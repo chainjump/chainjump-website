@@ -1,5 +1,5 @@
 import type { Address, Hash, Hex } from "viem";
-import { CONTRACT_ADDRESS, CONTRACT_DEPLOYMENT_BLOCK } from "./contract";
+import { CONTRACT_ADDRESS, CONTRACT_DEPLOYMENT_BLOCK, IS_SEPTEMBER_DEPLOYMENT } from "./contract";
 import type { IntentTerms } from "./receipts";
 
 export interface PendingTransaction {
@@ -13,7 +13,9 @@ export interface PendingTransaction {
 
 export type PendingTransactionSubmission = Omit<PendingTransaction, "submittedAt"> & { submittedAt?: number };
 
-const KEY = "chainjump.pending.v1";
+// Keep September's existing browser records intact when opening the new release.
+export const PENDING_STORAGE_KEY = IS_SEPTEMBER_DEPLOYMENT ? "chainjump.pending.v1" : `chainjump.pending.v1.${CONTRACT_ADDRESS}`;
+const KEY = PENDING_STORAGE_KEY;
 const address = (value: unknown): value is Address => typeof value === "string" && /^0x[\da-f]{40}$/i.test(value);
 const hash = (value: unknown): value is Hash => typeof value === "string" && /^0x[\da-f]{64}$/i.test(value);
 const uint = (value: unknown) => {

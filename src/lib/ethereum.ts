@@ -12,7 +12,7 @@ import {
 } from "viem";
 import { mainnet } from "viem/chains";
 
-import { CHAINJUMP_ABI, CONTRACT_ADDRESS } from "./contract";
+import { API_PREFIX, CHAINJUMP_ABI, CONTRACT_ADDRESS } from "./contract";
 import { RpcRateLimitError, rpcRetryAt } from "./rpc-rate-limit";
 
 const GAS_ESTIMATE_RECIPIENT = "4".padEnd(95, "1");
@@ -24,7 +24,7 @@ export const liveRpcTransport: Transport = (options) => {
   let active = 0;
   const waiting: Array<() => void> = [];
   const origin = typeof window === "undefined" ? "http://localhost" : window.location.origin;
-  const transport = http(new URL("/api/rpc", origin).href, {
+  const transport = http(new URL(`${API_PREFIX}/rpc`, origin).href, {
     batch: false,
     retryCount: 0,
     timeout: 30_000,

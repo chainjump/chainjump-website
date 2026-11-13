@@ -1,5 +1,5 @@
 import { decodeFunctionData, encodeFunctionData, hexToString } from "viem";
-import { ABI, CONTRACT, FIRST_BLOCK, isAddress, isHash } from "./protocol.mjs";
+import { ABI, CONTRACT, FIRST_BLOCK, IS_SEPTEMBER_DEPLOYMENT, isAddress, isHash } from "./protocol.mjs";
 
 export class ApiError extends Error {
   constructor(message, status = 400, code = -32602, data) {
@@ -66,6 +66,7 @@ export function validateRpc(body) {
         const canonical = encodeFunctionData({ abi: ABI, functionName: decoded.functionName, args: decoded.args });
         if (canonical.toLowerCase() !== call.data.toLowerCase()) throw new Error();
         if (decoded.functionName === "createIntent") {
+          if (IS_SEPTEMBER_DEPLOYMENT) throw new Error();
           const [recipient, amount, height, difficulty, window] = decoded.args;
           if (!/^[123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz]{95}$/.test(hexToString(recipient)) ||
               amount <= 0n || height <= 0n || difficulty <= 0n || window < 3600 || window > 86400 ||

@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { isIP } from "node:net";
 import { EventIndex, syncIndex, verifyDeployment } from "./event-index.mjs";
 import { Admission, ApiError, UpstreamRpc, validateRpc } from "./rpc.mjs";
-import { isAddress, json } from "./protocol.mjs";
+import { IS_SEPTEMBER_DEPLOYMENT, isAddress, json } from "./protocol.mjs";
 import site from "../site.json" with { type: "json" };
 
 const MAX_BODY = 16384;
@@ -85,7 +85,9 @@ function positiveInteger(name, fallback) {
 }
 
 async function run() {
-  const filename = process.env.CHAINJUMP_INDEX_PATH || "/var/lib/chainjump-api/history.sqlite";
+  const filename = IS_SEPTEMBER_DEPLOYMENT
+    ? process.env.CHAINJUMP_SEPTEMBER_INDEX_PATH || "/var/lib/chainjump-api/history.sqlite"
+    : process.env.CHAINJUMP_INDEX_PATH || "/var/lib/chainjump-api/history-sp1-6.10.0.sqlite";
   await mkdir(path.dirname(filename), { recursive: true, mode: 0o700 });
   const index = new EventIndex(filename);
   const urls = [process.env.CHAINJUMP_WEB_RPC_PRIMARY, process.env.CHAINJUMP_WEB_RPC_SECONDARY].filter(Boolean);
@@ -101,9 +103,9 @@ async function run() {
     perMinute: positiveInteger("CHAINJUMP_WEB_RPC_CLIENT_REQUESTS_PER_MINUTE", 120),
     globalPerMinute: positiveInteger("CHAINJUMP_WEB_RPC_GLOBAL_REQUESTS_PER_MINUTE", 1200),
   });
-  const server = createApi({ index, rpc, admission, swapsEnabled: process.env.CHAINJUMP_SWAPS_ENABLED === "true",
+  const server = createApi({ index, rpc, admission, swapsEnabled: !IS_SEPTEMBER_DEPLOYMENT && process.env.CHAINJUMP_SWAPS_ENABLED === "true",
     origins: [...(process.env.CHAINJUMP_WEB_ORIGINS || "https://chainjump.org").split(","), ONION_ORIGIN] });
-  const port = positiveInteger("CHAINJUMP_API_PORT", 8787);
+  const port = IS_SEPTEMBER_DEPLOYMENT ? positiveInteger("CHAINJUMP_SEPTEMBER_API_PORT", 8788) : positiveInteger("CHAINJUMP_API_PORT", 8787);
   server.listen(port, "127.0.0.1");
   let stopped = false;
   const stop = () => { stopped = true; server.close(); };
