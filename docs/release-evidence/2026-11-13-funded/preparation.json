@@ -1,0 +1,76 @@
+{
+  "created_at": "2026-11-13T17:25:25Z",
+  "revisions": {
+    "chainjump": "f15a5a5b7409d968e8c10b6382ae7f2ced364870",
+    "chainjump_deployment_test": "3d2d66d6c080c5b8e82bc130448c36120fe42b0a",
+    "chainjump_solver": "0bb34f0d3fd418c36b91765dd83fd08fb7a461bc",
+    "randomx_sp1": "af41b2c51b19d7a540ecbae781ad24ed569900d8"
+  },
+  "artifact": {
+    "sha256": "32c40b4af7818afbe7d4be7c95b4814ee86b816bf065179c8eb53c12c08f2ec2",
+    "size": 265464,
+    "vkey": "0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796"
+  },
+  "validation": {
+    "commands": [
+      "deployment helper forge format",
+      "deployment helper forge lint",
+      "deployment helper forge tests",
+      "randomx fmt",
+      "randomx tests",
+      "randomx clippy",
+      "chainjump fmt",
+      "chainjump tests",
+      "chainjump clippy",
+      "chainjump forge format",
+      "chainjump forge lint",
+      "chainjump forge tests",
+      "Chainjump release requester",
+      "solver fmt",
+      "solver tests",
+      "solver program key reproduction",
+      "solver clippy",
+      "solver forge format",
+      "solver forge lint",
+      "solver forge tests",
+      "solver release binaries",
+      "Chainjump artifact checksums",
+      "current proof evidence checksums",
+      "fixed guest validation",
+      "complete fixed guest execution",
+      "read-only gateway proof verification 1",
+      "read-only gateway proof verification 2",
+      "production Succinct requester capacity before deployment"
+    ],
+    "current_proof": {
+      "directory": "evidence/sp1-6.10.0-network-proof",
+      "network_vk_hash": "0x34a2db1155acd42d2d3940e75d722f3943e04fbd280842b35717eb24458d0796",
+      "program_vkey": "0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796",
+      "proof_sha256": "bac2f6bdff3df83545f55e27de3a2f419304f00b3fd7b67c156dc3e8b1ebd386",
+      "request_id": "0x3788794b0bb312dc85115aa46cb74f5f9a1a65204dab1266081d0b4d9574572f"
+    },
+    "full": true,
+    "release_binaries": {
+      "chainjump_network_prover": {
+        "sha256": "1c9a3273368324ebca03889f78c3967864d5e8b1128324dc0b0b367e6096040c",
+        "size": 24323032
+      },
+      "chainjump_prover": {
+        "sha256": "c10429dced85dfdc1ce3443dd8e89a35e074790c22dea7bc9e7906d78198ffeb",
+        "size": 24820264
+      },
+      "chainjump_solver": {
+        "sha256": "7076e681d3dbd5fdfd0ce5183504ad80171d86e1dda77f817b6df6029468f5af",
+        "size": 29522192
+      }
+    },
+    "test_helper": {
+      "batcher_creation_sha256": "07fec88d06c1063331635f35f77be520e93fdd7def459a0f5b0fbe7685ffb0a2",
+      "batcher_runtime_keccak": "0x503cee723ad967fe97ca6a3355fb80be6a334b9b55602957102636b48d8edaac",
+      "default_bidder_creation_sha256": "9bb42684c93921d49e8a4c033dcbb2c0869586ecefd7dbef22f4a9ae5ddaaacb",
+      "default_bidder_runtime_keccak": "0x4849a7f4c0f69411b5e682005d420b42cb0cac5b07d0e4d9fac32b62e28bcd2c",
+      "foundry_sha256": "dcbc279022f03630038a1666d4788966d25be5db5899c9c712476a61fc8f54cf",
+      "source_sha256": "529f78c498964afcb8f9e37d4f49d57ee154d7f0e3226d620b9fa129ccfa9292"
+    }
+  }
+}

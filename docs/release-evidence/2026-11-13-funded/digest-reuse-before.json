@@ -1,0 +1,35 @@
+{
+  "solver": {
+    "elapsed_ms": 153,
+    "error": "echo RPC HTTP failure 401 Unauthorized: Authentication required",
+    "index": 0,
+    "ok": false
+  },
+  "solver_connections": [
+    {
+      "port": 44020,
+      "authenticated": false,
+      "accepted": false
+    },
+    {
+      "port": 44036,
+      "authenticated": true,
+      "accepted": false
+    }
+  ],
+  "control_result": {
+    "height": 1
+  },
+  "control_connections": [
+    {
+      "port": 44050,
+      "authenticated": false,
+      "accepted": false
+    },
+    {
+      "port": 44050,
+      "authenticated": true,
+      "accepted": true
+    }
+  ]
+}

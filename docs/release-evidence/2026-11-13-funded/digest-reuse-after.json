@@ -1,0 +1,35 @@
+{
+  "solver": {
+    "elapsed_ms": 194,
+    "error": null,
+    "index": 0,
+    "ok": true
+  },
+  "solver_connections": [
+    {
+      "port": 38576,
+      "authenticated": false,
+      "accepted": false
+    },
+    {
+      "port": 38576,
+      "authenticated": true,
+      "accepted": true
+    }
+  ],
+  "control_result": {
+    "height": 1
+  },
+  "control_connections": [
+    {
+      "port": 38582,
+      "authenticated": false,
+      "accepted": false
+    },
+    {
+      "port": 38582,
+      "authenticated": true,
+      "accepted": true
+    }
+  ]
+}

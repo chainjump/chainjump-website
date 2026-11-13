@@ -1,0 +1,106 @@
+{
+  "recorded_at": "2026-11-13T18:50:29Z",
+  "status": "failed",
+  "reason": "Second wallet transfer preparation timed out for 30 seconds; three bids missed the auction; failover trigger refused partial admission",
+  "run_revisions": {
+    "chainjump": "f15a5a5b7409d968e8c10b6382ae7f2ced364870",
+    "chainjump_deployment_test": "3d2d66d6c080c5b8e82bc130448c36120fe42b0a",
+    "chainjump_solver": "0bb34f0d3fd418c36b91765dd83fd08fb7a461bc",
+    "randomx_sp1": "af41b2c51b19d7a540ecbae781ad24ed569900d8"
+  },
+  "prepared_stages_passed": 28,
+  "contract": "0x7ea16b68e3eb699cf12c5485e58d396fce578254",
+  "output_split_restart_passed": true,
+  "concurrent_bids": 1,
+  "concurrent_required_bids": 4,
+  "swap_restart_boundaries_completed": 0,
+  "monero_failover_started": false,
+  "settlements": [
+    {
+      "scenario": "clean_success",
+      "swap_id": "0xc23ee05248735970a5583debc71f2effc034d3c7273c485993bb4c230f6c2716",
+      "transaction_hash": "0xbf9bcea02c488f4f91419097ecea74028e7f48d713982daeb81e09abaf5a7c8b",
+      "block_number": 26407693,
+      "block_hash": "0xdfe8c283a9eb1f6ac812c50201aa5fc11bb1727abf2292176801af6acb68cc57",
+      "proof_request": "0x2bff9f7446902fdefd4851287ffdfd9a5fe112c79a08adf22a238f5824ee5d23",
+      "proof_cost_prove": "2.33567516264",
+      "proof_explorer": "https://explorer.succinct.xyz/request/0x2bff9f7446902fdefd4851287ffdfd9a5fe112c79a08adf22a238f5824ee5d23",
+      "ethereum_explorer": "https://etherscan.io/tx/0xbf9bcea02c488f4f91419097ecea74028e7f48d713982daeb81e09abaf5a7c8b"
+    },
+    {
+      "scenario": "parallel_success_2",
+      "swap_id": "0x2adbb891ddff901145fa0da25cfbac61f516b2f2fb67852dfc0295894485454f",
+      "transaction_hash": "0xc5a4c02a84d7dd874ea4e0afeadcf31b73298b5f7fa0dc487ecf2197bd5aef5d",
+      "block_number": 26407772,
+      "block_hash": "0x47f83451e0033dd76e0e750e4433ee6abaf3078c86330c0dbd847bce2410de0d",
+      "proof_request": "0xf0c3d92121cae578f25b15f5591b01e171928d4c9235406e0c677788c2c26ac3",
+      "proof_cost_prove": "2.3337505616",
+      "proof_explorer": "https://explorer.succinct.xyz/request/0xf0c3d92121cae578f25b15f5591b01e171928d4c9235406e0c677788c2c26ac3",
+      "ethereum_explorer": "https://etherscan.io/tx/0xc5a4c02a84d7dd874ea4e0afeadcf31b73298b5f7fa0dc487ecf2197bd5aef5d"
+    }
+  ],
+  "paid_proof_requests": 2,
+  "proof_cost_prove": "4.66942572424",
+  "proof_account_after": {
+    "requester": "0x19861d4df321bc5962c15a3f8d7ca33df3476af4",
+    "balance_wei": "217879784771000924753",
+    "balance_prove": "217.879784771000924753"
+  },
+  "unbid_parallel_refunds": {
+    "parallel_success_1": {
+      "block_hash": "0x51588b3892e77ab938c5d7669b1dc008d2827b4d2004bd2260e93d41fb0fd41d",
+      "block_number": 26407794,
+      "transaction_hash": "0xa9a3039dcd575f3094fa11f2b9be3dfee1cbdb9ab91dca0dcca9d2519688ab15"
+    },
+    "parallel_success_3": {
+      "block_hash": "0x3ab7a37251cf8368bd92dd73bed0c124b19c75a0e01d7f07ce4e3dcb4d4827b0",
+      "block_number": 26407799,
+      "transaction_hash": "0x1e2743cffd5afa1aede3d5b38d468a7a6c3fecf24f85a8d8b5d8e001dde9e010"
+    },
+    "parallel_success_4": {
+      "block_hash": "0x8c2b13b55f233f293ebfea98a08f0f77d519b16a339196d03b716343b788c984",
+      "block_number": 26407810,
+      "transaction_hash": "0x14c5f0ba42b3bd353eaeb29471fd97ce7d68344a70a635ac1601e30999809105"
+    }
+  },
+  "no_bid_refund": {
+    "block_hash": "0x4cbb8b5bda188d422cc9f58f841ddaad2600d6a0af9c476d9b99312c7384f2ab",
+    "block_number": 26407816,
+    "transaction_hash": "0xbbb6b477b7e813e55c840c3540e2d0de4eb55fa5a31330a048ba467a8cd3bce5"
+  },
+  "winning_bid_control_refundable_at_unix": 1794600096,
+  "operator_recovery": {
+    "completed_at": "2026-11-13T18:15:45Z",
+    "expected_swaps": [
+      "0x2adbb891ddff901145fa0da25cfbac61f516b2f2fb67852dfc0295894485454f"
+    ],
+    "journal_before_sha256": "e0e3093cc331ecdf5112c2ca003dba252dce0e867363327ae8ece0a2488cc7f8",
+    "new_intent_discovery": false,
+    "next_evm_nonce": 78,
+    "pid": 522471,
+    "primary_height": 3805667,
+    "primary_restored_at": "2026-11-13T18:11:59Z",
+    "recovery_config_sha256": "03cf8e80dbcb6f380b6cf33d1b5642ac57debb525182ef87b495c05a92eae513",
+    "returncode": 0,
+    "source_revisions": {
+      "chainjump": "f15a5a5b7409d968e8c10b6382ae7f2ced364870",
+      "chainjump_deployment_test": "3d2d66d6c080c5b8e82bc130448c36120fe42b0a",
+      "chainjump_solver": "0bb34f0d3fd418c36b91765dd83fd08fb7a461bc",
+      "randomx_sp1": "af41b2c51b19d7a540ecbae781ad24ed569900d8"
+    },
+    "started_at": "2026-11-13T18:11:59Z",
+    "state_after_sha256": "68b477269fad7aebed294962f8581877138213ba52921cec18c3f3be8ec21425",
+    "state_before_sha256": "0b12f03b9ac1f3be4fa97357c2b365c8aa2e675eab7654baab2e189183dd2cb2",
+    "status": "drained",
+    "stopped_at": "2026-11-13T18:15:45Z",
+    "test_result": "failed-parallel-admission-wallet-transfer-timeout"
+  },
+  "runtime_settings": {
+    "auction_seconds": 61,
+    "poll_seconds": 2,
+    "price_refresh_seconds": 5,
+    "concurrency": 4,
+    "solver_maximum_xmr": "0.002",
+    "public_testing_cap_xmr": "2"
+  }
+}

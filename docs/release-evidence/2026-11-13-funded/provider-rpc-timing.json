@@ -1,0 +1,1121 @@
+[
+  {
+    "completed_at": "2026-11-13T18:35:42Z",
+    "elapsed_seconds": 0.12,
+    "method": "get_info",
+    "path": "/json_rpc",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 310,
+    "response_bytes": 1434,
+    "started_at": "2026-11-13T18:35:42Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:42Z",
+    "elapsed_seconds": 0.038,
+    "method": "hard_fork_info",
+    "path": "/json_rpc",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 336,
+    "response_bytes": 319,
+    "started_at": "2026-11-13T18:35:42Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:42Z",
+    "elapsed_seconds": 0.049,
+    "method": "hard_fork_info",
+    "path": "/json_rpc",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 335,
+    "response_bytes": 319,
+    "started_at": "2026-11-13T18:35:42Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:42Z",
+    "elapsed_seconds": 0.043,
+    "method": "hard_fork_info",
+    "path": "/json_rpc",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 335,
+    "response_bytes": 319,
+    "started_at": "2026-11-13T18:35:42Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:42Z",
+    "elapsed_seconds": 0.038,
+    "method": "hard_fork_info",
+    "path": "/json_rpc",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 335,
+    "response_bytes": 319,
+    "started_at": "2026-11-13T18:35:42Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:42Z",
+    "elapsed_seconds": 0.036,
+    "method": "hard_fork_info",
+    "path": "/json_rpc",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 336,
+    "response_bytes": 319,
+    "started_at": "2026-11-13T18:35:42Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:42Z",
+    "elapsed_seconds": 0.038,
+    "method": "get_fee_estimate",
+    "path": "/json_rpc",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 343,
+    "response_bytes": 239,
+    "started_at": "2026-11-13T18:35:42Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:42Z",
+    "elapsed_seconds": 0.12,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:35:42Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:46Z",
+    "elapsed_seconds": 3.167,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:35:43Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:46Z",
+    "elapsed_seconds": 0.133,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:35:46Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:46Z",
+    "elapsed_seconds": 0.072,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:35:46Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:47Z",
+    "elapsed_seconds": 0.128,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:35:47Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:47Z",
+    "elapsed_seconds": 0.063,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:35:47Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:47Z",
+    "elapsed_seconds": 0.16,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:35:47Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:48Z",
+    "elapsed_seconds": 0.056,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:35:48Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:48Z",
+    "elapsed_seconds": 0.142,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:35:48Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:49Z",
+    "elapsed_seconds": 0.048,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:35:49Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:49Z",
+    "elapsed_seconds": 0.12,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:35:49Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:49Z",
+    "elapsed_seconds": 0.047,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:35:49Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:50Z",
+    "elapsed_seconds": 0.229,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:35:50Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:35:50Z",
+    "elapsed_seconds": 0.044,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:35:50Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:10Z",
+    "elapsed_seconds": 19.479,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:35:50Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:10Z",
+    "elapsed_seconds": 0.052,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:10Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:10Z",
+    "elapsed_seconds": 0.077,
+    "path": "/getblocks.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 1088,
+    "response_bytes": 36906,
+    "started_at": "2026-11-13T18:36:10Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:11Z",
+    "elapsed_seconds": 0.123,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:10Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:11Z",
+    "elapsed_seconds": 0.048,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:11Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:11Z",
+    "elapsed_seconds": 0.122,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:11Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:11Z",
+    "elapsed_seconds": 0.053,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:11Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:12Z",
+    "elapsed_seconds": 0.172,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:12Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:12Z",
+    "elapsed_seconds": 0.065,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:12Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:12Z",
+    "elapsed_seconds": 0.118,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:12Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:13Z",
+    "elapsed_seconds": 0.067,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:13Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:13Z",
+    "elapsed_seconds": 0.127,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:13Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:14Z",
+    "elapsed_seconds": 0.051,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:13Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:14Z",
+    "elapsed_seconds": 0.155,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:14Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:14Z",
+    "elapsed_seconds": 0.07,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:14Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:15Z",
+    "elapsed_seconds": 0.141,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:15Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:15Z",
+    "elapsed_seconds": 0.063,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:15Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:15Z",
+    "elapsed_seconds": 0.204,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:15Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:15Z",
+    "elapsed_seconds": 0.069,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:15Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:16Z",
+    "elapsed_seconds": 0.129,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:16Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:16Z",
+    "elapsed_seconds": 0.051,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:16Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:18Z",
+    "elapsed_seconds": 1.576,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:16Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:18Z",
+    "elapsed_seconds": 0.067,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:18Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:19Z",
+    "elapsed_seconds": 0.251,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:19Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:19Z",
+    "elapsed_seconds": 0.05,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:19Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:20Z",
+    "elapsed_seconds": 0.17,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:19Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:20Z",
+    "elapsed_seconds": 0.052,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:20Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:21Z",
+    "elapsed_seconds": 0.111,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:20Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:22Z",
+    "elapsed_seconds": 1.126,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:21Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:22Z",
+    "elapsed_seconds": 0.125,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:22Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:22Z",
+    "elapsed_seconds": 0.082,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:22Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:24Z",
+    "elapsed_seconds": 1.366,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:23Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:25Z",
+    "elapsed_seconds": 0.067,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:24Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:25Z",
+    "elapsed_seconds": 0.297,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:25Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:25Z",
+    "elapsed_seconds": 0.065,
+    "path": "/get_outs.bin",
+    "provider": "node.monerosafe.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:25Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:26Z",
+    "elapsed_seconds": 0.553,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:26Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:27Z",
+    "elapsed_seconds": 0.419,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:26Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:29Z",
+    "elapsed_seconds": 1.853,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:27Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:32Z",
+    "elapsed_seconds": 3.302,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:29Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:32Z",
+    "elapsed_seconds": 0.096,
+    "path": "/getblocks.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 1113,
+    "response_bytes": 4562,
+    "started_at": "2026-11-13T18:36:32Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:33Z",
+    "elapsed_seconds": 0.412,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:33Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:34Z",
+    "elapsed_seconds": 0.101,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:33Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:34Z",
+    "elapsed_seconds": 0.321,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:34Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:35Z",
+    "elapsed_seconds": 1.153,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:34Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:36Z",
+    "elapsed_seconds": 0.182,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:36Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:36Z",
+    "elapsed_seconds": 0.053,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:36Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:36Z",
+    "elapsed_seconds": 0.15,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:36Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:37Z",
+    "elapsed_seconds": 0.073,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:37Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:45Z",
+    "elapsed_seconds": 7.862,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:37Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:45Z",
+    "elapsed_seconds": 0.051,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:45Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:46Z",
+    "elapsed_seconds": 0.174,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:45Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:46Z",
+    "elapsed_seconds": 0.055,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:46Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:47Z",
+    "elapsed_seconds": 0.364,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:47Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:48Z",
+    "elapsed_seconds": 0.602,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:47Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:49Z",
+    "elapsed_seconds": 1.124,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:48Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:49Z",
+    "elapsed_seconds": 0.125,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:49Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:50Z",
+    "elapsed_seconds": 0.488,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:50Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:50Z",
+    "elapsed_seconds": 0.094,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:50Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:52Z",
+    "elapsed_seconds": 1.445,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:50Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:52Z",
+    "elapsed_seconds": 0.181,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:52Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:53Z",
+    "elapsed_seconds": 0.095,
+    "path": "/getblocks.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 1113,
+    "response_bytes": 2827,
+    "started_at": "2026-11-13T18:36:53Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:55Z",
+    "elapsed_seconds": 1.659,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:53Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:55Z",
+    "elapsed_seconds": 0.111,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:36:55Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:56Z",
+    "elapsed_seconds": 0.734,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:55Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:36:56Z",
+    "elapsed_seconds": 0.156,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:36:56Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:30Z",
+    "elapsed_seconds": 33.111,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999883,
+    "started_at": "2026-11-13T18:36:57Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:30Z",
+    "elapsed_seconds": 0.029,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:37:30Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:30Z",
+    "elapsed_seconds": 0.02,
+    "method": "get_info",
+    "path": "/json_rpc",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 310,
+    "response_bytes": 1433,
+    "started_at": "2026-11-13T18:37:30Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:32Z",
+    "elapsed_seconds": 2.179,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999886,
+    "started_at": "2026-11-13T18:37:30Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:32Z",
+    "elapsed_seconds": 0.036,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:37:32Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:34Z",
+    "elapsed_seconds": 1.031,
+    "path": "/getblocks.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 1113,
+    "response_bytes": 66866,
+    "started_at": "2026-11-13T18:37:33Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:34Z",
+    "elapsed_seconds": 0.072,
+    "method": "get_fee_estimate",
+    "path": "/json_rpc",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 343,
+    "response_bytes": 239,
+    "started_at": "2026-11-13T18:37:34Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:34Z",
+    "elapsed_seconds": 0.326,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999886,
+    "started_at": "2026-11-13T18:37:34Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:34Z",
+    "elapsed_seconds": 0.022,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:37:34Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:34Z",
+    "elapsed_seconds": 0.086,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999886,
+    "started_at": "2026-11-13T18:37:34Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:35Z",
+    "elapsed_seconds": 0.039,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:37:35Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:35Z",
+    "elapsed_seconds": 0.166,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999886,
+    "started_at": "2026-11-13T18:37:35Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:36Z",
+    "elapsed_seconds": 0.058,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:37:36Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:36Z",
+    "elapsed_seconds": 0.146,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999886,
+    "started_at": "2026-11-13T18:37:36Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:36Z",
+    "elapsed_seconds": 0.062,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:37:36Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:40Z",
+    "elapsed_seconds": 3.278,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999886,
+    "started_at": "2026-11-13T18:37:37Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:40Z",
+    "elapsed_seconds": 0.065,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:37:40Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:40Z",
+    "elapsed_seconds": 0.146,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999886,
+    "started_at": "2026-11-13T18:37:40Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:41Z",
+    "elapsed_seconds": 0.066,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:37:41Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:41Z",
+    "elapsed_seconds": 0.144,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999886,
+    "started_at": "2026-11-13T18:37:41Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:42Z",
+    "elapsed_seconds": 0.216,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 2650,
+    "response_bytes": 10869,
+    "started_at": "2026-11-13T18:37:42Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:42Z",
+    "elapsed_seconds": 0.143,
+    "path": "/get_output_distribution.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 257,
+    "response_bytes": 2999886,
+    "started_at": "2026-11-13T18:37:42Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:37:42Z",
+    "elapsed_seconds": 0.118,
+    "path": "/get_outs.bin",
+    "provider": "xmr-node.cakewallet.com",
+    "request_bytes": 5050,
+    "response_bytes": 21669,
+    "started_at": "2026-11-13T18:37:42Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:38:31Z",
+    "elapsed_seconds": 48.339,
+    "path": "/get_output_distribution.bin",
+    "provider": "node.monerodevs.org",
+    "request_bytes": 257,
+    "response_bytes": 1343296,
+    "started_at": "2026-11-13T18:37:43Z",
+    "status": 200
+  },
+  {
+    "completed_at": "2026-11-13T18:38:32Z",
+    "elapsed_seconds": 0.321,
+    "path": "/getblocks.bin",
+    "provider": "node.monerodevs.org",
+    "request_bytes": 1113,
+    "response_bytes": 12251,
+    "started_at": "2026-11-13T18:38:31Z",
+    "status": 200
+  }
+]
