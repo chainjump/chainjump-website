@@ -1,0 +1,42 @@
+{
+  "checked_at": "2026-11-13T00:17:03.807467+00:00",
+  "deployments": {
+    "current": {
+      "health": {
+        "healthy": true,
+        "indexedBlock": 26402394,
+        "swapsEnabled": false
+      },
+      "contract": "0x552252a43f38fa6929cd299ec88ab12778ae1b57",
+      "deployment_block": "26402311",
+      "index_events": 0,
+      "index_binding": {
+        "chainId": 1,
+        "contract": "0x552252a43f38fa6929cd299ec88ab12778ae1b57",
+        "firstBlock": 26402311,
+        "runtimeCodeHash": "0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2",
+        "version": 1
+      },
+      "history_healthy": true
+    },
+    "september": {
+      "health": {
+        "healthy": true,
+        "indexedBlock": 26402394,
+        "swapsEnabled": false
+      },
+      "contract": "0x06e5bea7e937e3b437a1d3009e338191a60c5285",
+      "deployment_block": "25922159",
+      "index_events": 70,
+      "index_binding": {
+        "chainId": 1,
+        "contract": "0x06e5bea7e937e3b437a1d3009e338191a60c5285",
+        "firstBlock": 25922159,
+        "runtimeCodeHash": "0x4988a9a5a7781bea1a261457cf16ee0c35c4f9bea19eee67aefb3e5dc16f4d4b",
+        "version": 1
+      },
+      "history_healthy": true
+    }
+  },
+  "published_revision": "b135c84691dc81a8babb5b19e76bc6471eefb49a"
+}

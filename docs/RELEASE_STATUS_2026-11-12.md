@@ -102,8 +102,12 @@ creation policy. The rehearsal's 0.002 XMR ceiling is not the public website cap
 The online September index backup passed integrity and deployment-binding checks
 with **70 events** before cutover. The new implementation passed **93 unit tests,
 57 server tests and all 34 application browser tests**, including the old-contract
-refund path and isolation of pending records. Documentation checks and publication
-are being completed. The earlier accidental cap reduction and its correction
+refund path and isolation of pending records. All 13 documentation browser tests, documentation type checks, builds, 75 pinned
+source checks and deployment validation passed. Publication completed at
+2026-11-13T00:15Z. Both public APIs are healthy with `swapsEnabled=false`;
+public browser checks confirmed the 2 XMR notice, both history views and current
+contract documentation without browser errors. Installed app/docs bytes match
+the validated builds. The earlier accidental cap reduction and its correction
 remain recorded in the [cap restoration evidence](release-evidence/2026-11-12/website-cap-restoration.json).
 
 ## Earlier expenditure and retained evidence
@@ -119,3 +123,6 @@ separate from the new deployment gas and live-suite costs.
 - [Historical local backup and operations checks](release-evidence/2026-11-12/operations.json)
 - [Operator decisions](release-evidence/2026-11-12/operator-decisions.json)
 - [Historical cap restoration](release-evidence/2026-11-12/website-cap-restoration.json)
+
+- [Current publication and index verification](release-evidence/2026-11-12/website-current-public-verification.json)
+- [Current public browser check](release-evidence/2026-11-12/website-current-public-browser.json)
