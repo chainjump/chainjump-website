@@ -1,11 +1,11 @@
 {
   "chainId": 1,
-  "address": "0x552252a43f38fa6929cd299ec88ab12778ae1b57",
-  "deploymentBlock": 26402311,
-  "deploymentBlockHash": "0xcc0d444a5279a1ea234aa330e4853003915d0a385a4d64b61775763aabc85279",
-  "deploymentTransaction": "0x80b24fe907f9bba118897e09ca45f2f89a68238a8042f54e361aeaf2cb09cb99",
+  "address": "0x7ea16b68e3eb699cf12c5485e58d396fce578254",
+  "deploymentBlock": 26407528,
+  "deploymentBlockHash": "0xefb0deb34a4e2fe7ac0f404a5c714746b8da4d42eb355e1960245914bc1def9c",
+  "deploymentTransaction": "0xdb90a27c60f2c1409a9cd5cbb1a454e17c48c1dc5de9754ecf67b379e5f3b4f2",
   "protocolRevision": "f15a5a5b7409d968e8c10b6382ae7f2ced364870",
-  "verifiedAt": "2026-11-13T00:01:56Z",
+  "verifiedAt": "2026-11-13T17:27:29Z",
   "runtimeCodeHash": "0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2",
   "parameters": {
     "bondBps": 500,

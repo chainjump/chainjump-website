@@ -13,7 +13,7 @@ at [`docs.chainjump.org`](https://docs.chainjump.org).
 
 The application creates ETH-to-XMR intents against the immutable Ethereum
 mainnet contract at
-[`0x552252a43f38fa6929cd299ec88ab12778ae1b57`](https://etherscan.io/address/0x552252a43f38fa6929cd299ec88ab12778ae1b57),
+[`0x7ea16b68e3eb699cf12c5485e58d396fce578254`](https://etherscan.io/address/0x7ea16b68e3eb699cf12c5485e58d396fce578254),
 which binds the SP1 6.10.0 guest. September history and refunds remain available
 at [`/september/#history`](https://chainjump.org/september/#history).
 It has no hosted wallet or user-account service. A small backend indexes all
@@ -158,9 +158,9 @@ nullifier calculation or event-decoding changes are needed.
 The current bindings in `src/lib/contract.ts` identify the deployment read back
 through both configured Ethereum endpoints on 2026-11-13:
 
-- Deployment block: `26,402,311`.
+- Deployment block: `26,407,528`.
 - Deployment transaction:
-  [`0x80b24fe907f9bba118897e09ca45f2f89a68238a8042f54e361aeaf2cb09cb99`](https://etherscan.io/tx/0x80b24fe907f9bba118897e09ca45f2f89a68238a8042f54e361aeaf2cb09cb99).
+  [`0xdb90a27c60f2c1409a9cd5cbb1a454e17c48c1dc5de9754ecf67b379e5f3b4f2`](https://etherscan.io/tx/0xdb90a27c60f2c1409a9cd5cbb1a454e17c48c1dc5de9754ecf67b379e5f3b4f2).
 - Runtime Keccak-256:
   `0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2`.
 
@@ -169,7 +169,7 @@ The public deployment record and runtime bytecode are retained in
 separate readback matched the canonical creation transaction and all seven
 immutable getters, and reproduced the previously simulated runtime byte for byte.
 The source deployment record is the harness's
-`reports/sp1-6.10.0-20261112/deployment.json`; private run journals and RPC
+`reports/sp1-6.10.0-20261113-full/deployment.json`; private run journals and RPC
 credentials are not copied into this repository. Address, history start block, and runtime
 hash must be updated together. The backend checks the reviewed deployment before
 opening its loopback listener; its exact runtime hash also pins the immutable
@@ -178,7 +178,9 @@ than querying independent public Ethereum providers.
 
 ### Live cutover and previous intents
 
-The current index uses `/var/lib/chainjump-api/history-sp1-6.10.0.sqlite`.
+The current index uses `/var/lib/chainjump-api/history-sp1-6.10.0-20261113-full.sqlite`.
+The earlier November rehearsal index remains at `history-sp1-6.10.0.sqlite`;
+all 17 intents on that contract are closed, and its database is retained as historical evidence.
 `chainjump-september-api.service` retains the original `history.sqlite` and
 serves `/september/api/` through loopback port 8788. The September view uses
 `v05-mainnet-deployment.json` for every history, receipt and refund check and
@@ -339,27 +341,21 @@ are preserved independently of editorial changes to generated articles.
 
 #### Documentation source review
 
-The source snapshot pins these reviewed revisions; some repositories require
-authorized GitHub access:
-
-| Repository | Revision |
-| --- | --- |
-| chainjump | `f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f` |
-| chainjump-solver | `c8c6f1f7b0128ff00db473cd5c03ebcd52b78857` |
-| randomx-sp1 | `957851b4b16a961c350cb45dab11f5409bcda407` |
-| chainjump-deployment-test | `2787e04b9768c410c24fc5c7f6d0601c8c961af4` |
-| chainjump-website | `8131bff219560a0c937d2de388f23b12aaa8c244` |
+The [source snapshot](docs/source-snapshot.json) records the exact reviewed
+revisions and file hashes for each repository. Some repositories require
+authorized GitHub access.
 
 Keep contract rules, deployed parameters, website defaults, and example solver
 policies distinct. Update prose, citations, and source hashes together after
 reviewing behavior; changing a pin merely to pass verification is insufficient.
 Documentation validation does not rerun paid proof jobs or establish an audit.
-The deployment observation is dated and used one provider.
+The dated deployment observation uses both configured Chainstack endpoints;
+they share a provider.
 
 #### Protocol release references
 
 Follow the protocol's pinned [deployment guide](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/DEPLOYMENT.md)
-and the harness [runbook](https://github.com/chainjump/chainjump-deployment-test/blob/2787e04b9768c410c24fc5c7f6d0601c8c961af4/docs/RUNBOOK.md).
+and the harness [runbook](https://github.com/chainjump/chainjump-deployment-test/blob/3d2d66d6c080c5b8e82bc130448c36120fe42b0a/docs/RUNBOOK.md).
 Bind source, compiler settings, parent ELF/key, verifier route, and constructor
 arguments before deployment. Record the deployed runtime hash including
 immutables, transaction, canonical block/hash, chain ID, and getter values.
