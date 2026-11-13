@@ -1,0 +1,19 @@
+{
+  "actions": [
+    "expire the existing winning-bid control",
+    "withdraw its refund to the original creator wallet",
+    "verify all seven original swaps are deleted and helper/protocol balances are zero",
+    "create and restore-check an updated local encrypted backup"
+  ],
+  "checked_at": "2026-11-13T19:15:16Z",
+  "deadline": "2026-11-13T20:01:36Z",
+  "new_intents": false,
+  "new_proof_requests": false,
+  "new_run": false,
+  "notifications": "local journal only",
+  "remaining_escrow_wei": 105000000000000,
+  "scheduled_at": "2026-11-13T20:02:15Z",
+  "service": "chainjump-failed-run-cleanup-20261113.service",
+  "status": "scheduled-not-yet-executed",
+  "timer": "chainjump-failed-run-cleanup-20261113.timer"
+}

@@ -1,0 +1,19 @@
+{
+  "available_outputs": 48,
+  "balance_atomic": 22227340000,
+  "blocks_to_unlock": 0,
+  "checked_at": "2026-11-13T19:14:38Z",
+  "frozen_outputs": 0,
+  "largest_output_atomic": 3000000000,
+  "self_consolidation": {
+    "confirmations": 29,
+    "fee": 671360000,
+    "height": 3805677,
+    "txid": "b0cd54c940f1f65298d64ada8f294336752d79e557458eee0c107671d3e815fc",
+    "type": "out"
+  },
+  "temporary_proxy_stopped": true,
+  "unlocked_balance_atomic": 22227340000,
+  "wallet_height": 3805706,
+  "wallet_restarted_using_existing_primary": true
+}

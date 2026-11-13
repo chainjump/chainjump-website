@@ -1,0 +1,12 @@
+{
+  "last_step": "executing complete fixed Chainjump guest",
+  "new_deployment_started": false,
+  "new_live_test_started": false,
+  "new_proof_request_submitted": false,
+  "preparation_complete": false,
+  "reason": "User requested DNS documentation and failed-run cleanup only; replacement RPC URLs pending.",
+  "recorded_at": "2026-11-13T19:13:05Z",
+  "release_journal_exists": false,
+  "resume_requires_user_authorization": true,
+  "status": "stopped-at-user-request"
+}

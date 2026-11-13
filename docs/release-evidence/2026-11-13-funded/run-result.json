@@ -102,5 +102,50 @@
     "concurrency": 4,
     "solver_maximum_xmr": "0.002",
     "public_testing_cap_xmr": "2"
-  }
+  },
+  "failed_run_cleanup": {
+    "balances_wei": {
+      "0x1c16da1e02806db5f75814b6db0910157b26ed31": 0,
+      "0x69a387108794a4a8b29e1f525eef2a2c5be462f9": 0,
+      "0x7ea16b68e3eb699cf12c5485e58d396fce578254": 105000000000000
+    },
+    "checked_at": "2026-11-13T19:12:29Z",
+    "contract": "0x7ea16b68e3eb699cf12c5485e58d396fce578254",
+    "deadline": 1794600096,
+    "helper_withdrawals": [
+      {
+        "block_number": 26408056,
+        "nonce": 79,
+        "transaction_hash": "0xe17d4dd7fe1776dc3a49a6638d3fe5413dd40ad34c467e33088a97918c41fa61"
+      }
+    ],
+    "next_solver_nonce": 78,
+    "no_bid_expiry": {
+      "block_hash": "0x4cbb8b5bda188d422cc9f58f841ddaad2600d6a0af9c476d9b99312c7384f2ab",
+      "block_number": 26407816,
+      "transaction_hash": "0xbbb6b477b7e813e55c840c3540e2d0de4eb55fa5a31330a048ba467a8cd3bce5"
+    },
+    "refunded_missed_bids": {
+      "parallel_success_1": {
+        "block_hash": "0x51588b3892e77ab938c5d7669b1dc008d2827b4d2004bd2260e93d41fb0fd41d",
+        "block_number": 26407794,
+        "transaction_hash": "0xa9a3039dcd575f3094fa11f2b9be3dfee1cbdb9ab91dca0dcca9d2519688ab15"
+      },
+      "parallel_success_3": {
+        "block_hash": "0x3ab7a37251cf8368bd92dd73bed0c124b19c75a0e01d7f07ce4e3dcb4d4827b0",
+        "block_number": 26407799,
+        "transaction_hash": "0x1e2743cffd5afa1aede3d5b38d468a7a6c3fecf24f85a8d8b5d8e001dde9e010"
+      },
+      "parallel_success_4": {
+        "block_hash": "0x8c2b13b55f233f293ebfea98a08f0f77d519b16a339196d03b716343b788c984",
+        "block_number": 26407810,
+        "transaction_hash": "0x14c5f0ba42b3bd353eaeb29471fd97ce7d68344a70a635ac1601e30999809105"
+      }
+    },
+    "status": "waiting-for-passive-deadline",
+    "test_status": "failed",
+    "winning_bid_expiry": null
+  },
+  "new_run_authorized": false,
+  "replacement_rpc_urls_pending": true
 }

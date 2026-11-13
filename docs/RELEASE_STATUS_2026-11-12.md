@@ -4,11 +4,16 @@ The full SP1 6.10 deployment suite has **not passed**. Funding cleared the previ
 preparation gate. The funded run passed preparation, deployment, the output-split
 restart and isolated settlement, then failed concurrent admission when a wallet
 preparation request timed out. Both paid swaps settled; the unused unbid intents
-were refunded. The deliberate winning-bid control becomes refundable at
-**2026-11-13T20:01:36Z**.
+were refunded, and **0.0004 ETH** was withdrawn from the helper to the creator
+wallet. The remaining **0.000105 ETH** in the deliberate winning-bid control
+becomes refundable at **2026-11-13T20:01:36Z**.
 
-A corrected solver release is undergoing full preparation. No second funded live
-run has started. Public creation remains paused. A fully funded production solver
+A corrected solver release's preparation was stopped at the operator's request.
+No second deployment or live run started. Replacement RPC URLs are awaited; the
+existing URLs are unchanged. A [local one-time cleanup](release-evidence/2026-11-13-funded/scheduled-cleanup.json) is scheduled for
+**2026-11-13T20:02:15Z** to expire the remaining control, withdraw its refund, and
+back up the resulting state. It does not start a solver or test run. Public
+creation remains paused. A fully funded production solver
 and independent outside review remain excluded at the operator's request.
 Independent review is strongly recommended before risking large amounts, but is
 not a prerequisite for real-fund deployment.
@@ -35,8 +40,14 @@ retains those exact revisions and binary hashes; it does not attest the later fi
 The corrected solver passed **366 tests**, with the existing online wallet test
 ignored and the unchanged full guest/key test filtered out. Release Clippy,
 formatting and whitespace checks passed. The harness passed **156 tests**; its
-only subsequent change is the solver revision pin. New full preparation will bind
-the final binaries and repeat the guest gate.
+only subsequent change is the solver revision pin. Full preparation of this
+revision was interrupted during local guest execution, so it has no completed
+preparation attestation. The stop is recorded
+[separately](release-evidence/2026-11-13-funded/preparation-stopped.json).
+The [new-solver DNS setup guide](https://github.com/chainjump/chainjump-solver/blob/5d3b1fea3d67f62b55a3699925b838813d65f52d/docs/FRESH_DEPLOYMENT.md#configure-and-check-dns)
+and six-line template were added in documentation-only commit `5d3b1fe`; the
+harness still pins runtime revision `8c00567`. No harness source or test criteria
+changed during this cleanup.
 
 The retained current-guest proof is request
 `0x3788794b0bb312dc85115aa46cb74f5f9a1a65204dab1266081d0b4d9574572f`.
@@ -104,10 +115,17 @@ held **217.879784771000924753 PROVE**, above the unchanged 192 PROVE full-suite
 reserve. The reserve covers capped retries and is not an expected spend. No extra
 fixture proof was requested.
 
-Three unbid eligible intents and the no-bid control are refunded. The winning
-passive control and final helper withdrawal await the original deadline. A
+Three unbid eligible intents and the no-bid control are refunded. Their
+**0.0004 ETH** was withdrawn in
+[transaction `0xe17d…fa61`](https://etherscan.io/tx/0xe17d4dd7fe1776dc3a49a6638d3fe5413dd40ad34c467e33088a97918c41fa61).
+The helper and default bidder both have zero balance. The remaining
+**0.000105 ETH** is locked in the winning passive control until its original
+deadline; the scheduled cleanup has not yet executed. The
+[cleanup checkpoint](release-evidence/2026-11-13-funded/failed-run-cleanup.json)
+retains the refund transactions and remaining balance. A
 journaled 0.003 XMR self-transfer prepared a sufficiently large output for another
-unchanged split rehearsal, costing **0.00067136 XMR** and requiring normal maturity.
+unchanged split rehearsal, costing **0.00067136 XMR**. It has matured. The [wallet](release-evidence/2026-11-13-funded/recovery-wallet-check.json)
+holds **0.02222734 XMR**, all unlocked, with no frozen available outputs.
 Diagnostic preparations were never relayed and paid no transaction fees.
 
 ## Corrections and provider findings
@@ -141,12 +159,16 @@ No auction duration, test criterion, polling interval or price timer was relaxed
 
 The wallet, API and quote cache remain active. The production solver is inactive;
 its final state handoff and service-restart exercise await a passing full suite.
-No external notification delivery is configured.
+The temporary test fault proxy is stopped and disabled; the restarted wallet uses
+its existing primary directly. No external notification delivery is configured.
 
-The earlier encrypted backup restored 13 explicitly selected files byte-for-byte
-and opened the wallet offline. It predates this run; an updated final backup
-remains due. No off-host recovery is claimed. The Tor identity is excluded from
-all backup and release artifacts.
+An updated [encrypted recovery backup](release-evidence/2026-11-13-funded/backup-checkpoint.json)
+restored all 14 explicitly selected files byte-for-byte and opened the wallet
+offline with the expected address. It includes the drained solver checkpoint at
+nonce 78, creator nonce 80, the separate refund journal and the persistent DNS
+settings. It records the still-locked control; a final backup is queued after its
+refund. No off-host recovery is claimed. The Tor identity is excluded from all
+backup and release artifacts.
 
 Website bindings for the funded-run contract and separate
 `history-sp1-6.10.0-20261113-full.sqlite` index are committed but **not published**.
@@ -158,5 +180,5 @@ the rehearsal solver's 0.002 XMR ceiling is a separate setting.
 
 Remaining technical work includes a passing full suite on the corrected release,
 final deployment/binding verification, the halted-service handoff and restart check,
-and an updated backup/restore record. Full production funding and outside review
-remain excluded as requested.
+and confirmation of the scheduled final refund and backup. No new run is
+authorized. Full production funding and outside review remain excluded as requested.
