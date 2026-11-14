@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-The current Ethereum mainnet contract binds the **SP1 6.10.0 guest**. It was deployed on 2026-11-14 after the current-guest proof gate and final release validation. New public swaps remain paused until matching funded solver capacity is available.
+The current Ethereum mainnet contract binds the **SP1 6.10.0 guest**. It was deployed on 2026-11-14 after the current-guest proof gate and full release preparation. New public swaps remain paused until matching funded solver capacity is available.
 
 The website keeps the 2 XMR testing limit. The bounded deployment rehearsal has a separate 0.002 XMR solver ceiling and four concurrent workers; it does not establish liquidity for public 2 XMR swaps.
 
@@ -14,10 +14,10 @@ The website keeps the 2 XMR testing limit. The bounded deployment rehearsal has 
 | Field | Value |
 | --- | --- |
 | Network | Ethereum mainnet, chain ID `1` |
-| Contract | `0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e` |
-| Deployment block | `26409701` |
-| Deployment block hash | `0x90a27a8893b945135936cd92ec021cd9dc2f42f8b6725455c047cc5838638672` |
-| Deployment transaction | `0xb3dc28905c97b5892685262553eca5425b3f2a28e0e1241179759ebc20dc5f17` |
+| Contract | `0x837e999606bd4b637d88e73380ac42862421e345` |
+| Deployment block | `26410519` |
+| Deployment block hash | `0x3b388d0eb9c100345c5c037c4b1069c38a299db873643713bcc702814d082447` |
+| Deployment transaction | `0xa7130ef194992defffec850a1d8b67ff7af777dceb864c160c402b29b84fd428` |
 | Deployed runtime Keccak-256 | `0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2` |
 
 The runtime hash includes constructor immutables and differs from the unlinked compiler artifact.
@@ -38,7 +38,7 @@ The website offers 2–24 hour windows and defaults to 24 hours. The contract ac
 
 ## Verification observation
 
-On **2026-11-14T00:43:27Z**, a separate readback through both configured endpoints matched chain ID, canonical deployment receipt and creation input, runtime, and all seven immutable getters. Runtime bytes matched the non-broadcast constructor simulation exactly. Reads were anchored at block **26409708**, hash `0x7d3e8913561cde2a1f30838b0e31e0d0ca39c6b00200a64407beb696fea99d23`, rechecked afterwards. Both endpoints use Chainstack; this is not evidence from independent infrastructure or an outside audit.
+On **2026-11-14T03:27:35Z**, a separate readback through both configured endpoints matched chain ID, canonical deployment receipt and creation input, runtime, and all seven immutable getters. Runtime bytes matched the non-broadcast constructor simulation exactly. Reads were anchored at block **26410528**, hash `0x0db112f9ee79dcceb73a1fa3292dc94e0144c1f62b8fcc3964d8ba32e22d0c7e`, rechecked afterwards. Both endpoints use Chainstack; this is not evidence from independent infrastructure or an outside audit.
 
 ## September history and refunds
 

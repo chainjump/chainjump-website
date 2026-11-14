@@ -11,7 +11,7 @@ at [`docs.chainjump.org`](https://docs.chainjump.org).
 
 The application creates ETH-to-XMR intents against the immutable Ethereum
 mainnet contract at
-[`0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e`](https://etherscan.io/address/0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e),
+[`0x837e999606bd4b637d88e73380ac42862421e345`](https://etherscan.io/address/0x837e999606bd4b637d88e73380ac42862421e345),
 which binds the SP1 6.10.0 guest. September history and refunds remain available
 at [`/september/#history`](https://chainjump.org/september/#history).
 It has no hosted wallet or user-account service. A small backend indexes all
@@ -156,9 +156,9 @@ nullifier calculation or event-decoding changes are needed.
 The current bindings in `src/lib/contract.ts` identify the deployment read back
 through both configured Ethereum endpoints on 2026-11-14:
 
-- Deployment block: `26,409,701`.
+- Deployment block: `26,410,519`.
 - Deployment transaction:
-  [`0xb3dc28905c97b5892685262553eca5425b3f2a28e0e1241179759ebc20dc5f17`](https://etherscan.io/tx/0xb3dc28905c97b5892685262553eca5425b3f2a28e0e1241179759ebc20dc5f17).
+  [`0xa7130ef194992defffec850a1d8b67ff7af777dceb864c160c402b29b84fd428`](https://etherscan.io/tx/0xa7130ef194992defffec850a1d8b67ff7af777dceb864c160c402b29b84fd428).
 - Runtime Keccak-256:
   `0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2`.
 
@@ -167,7 +167,7 @@ The public deployment record and runtime bytecode are retained in
 separate readback matched the canonical creation transaction and all seven
 immutable getters, and reproduced the previously simulated runtime byte for byte.
 The source deployment record is the harness's
-`reports/sp1-6.10.0-20261113-r2/deployment.json`; private run journals and RPC
+`reports/sp1-6.10.0-20261114-r3/deployment.json`; private run journals and RPC
 credentials are not copied into this repository. Address, history start block, and runtime
 hash must be updated together. The backend checks the reviewed deployment before
 opening its loopback listener; its exact runtime hash also pins the immutable
@@ -176,7 +176,7 @@ than querying independent public Ethereum providers.
 
 ### Live cutover and previous intents
 
-The current index uses `/var/lib/chainjump-api/history-sp1-6.10.0-20261114.sqlite`.
+The current index uses `/var/lib/chainjump-api/history-sp1-6.10.0-20261114-r3.sqlite`.
 The earlier November rehearsal indexes remain at `history-sp1-6.10.0.sqlite`
 and `history-sp1-6.10.0-20261113-full.sqlite`. Both contracts are drained;
 their databases are retained as historical evidence.
