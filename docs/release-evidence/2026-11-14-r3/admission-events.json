@@ -1,0 +1,283 @@
+[
+  {
+    "timestamp": "2026-11-14T04:54:34.989887Z",
+    "level": "DEBUG",
+    "event": "wallet_reservation_reconciliation_started"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:34.994325Z",
+    "level": "DEBUG",
+    "event": "wallet_reservation_reconciliation_plan"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:34.994367Z",
+    "level": "INFO",
+    "event": "wallet_reservation_reconciliation_completed",
+    "elapsed_ms": "4"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:34.994417Z",
+    "level": "INFO",
+    "event": "wallet_reservation_reconciliation_completed"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:37.539510Z",
+    "level": "DEBUG",
+    "event": "wallet_reservation_reconciliation_plan"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:37.539552Z",
+    "level": "INFO",
+    "event": "wallet_reservation_reconciliation_completed",
+    "elapsed_ms": "3"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:37.543304Z",
+    "level": "DEBUG",
+    "event": "wallet_reservation_reconciliation_plan"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:37.543343Z",
+    "level": "INFO",
+    "event": "wallet_reservation_reconciliation_completed",
+    "elapsed_ms": "3"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:37.742193Z",
+    "level": "DEBUG",
+    "event": "wallet_reservation_reconciliation_plan"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:37.742221Z",
+    "level": "INFO",
+    "event": "wallet_reservation_reconciliation_completed",
+    "elapsed_ms": "4"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:37.877257Z",
+    "level": "DEBUG",
+    "event": "wallet_reservation_reconciliation_plan"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:37.877283Z",
+    "level": "INFO",
+    "event": "wallet_reservation_reconciliation_completed",
+    "elapsed_ms": "4"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:42.570525Z",
+    "level": "WARN",
+    "event": "sp1_market_quote_stale"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:43.821911Z",
+    "level": "WARN",
+    "event": "sp1_market_quote_stale"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:43.919601Z",
+    "level": "INFO",
+    "event": "payment_reservation_started",
+    "swap_id": "0x14e9c1f588cffa5d399274a47bf7d060a69f19500c94adc9c63c25d256dd2591"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:43.946378Z",
+    "level": "DEBUG",
+    "event": "payment_reservation_deadline_checked",
+    "swap_id": "0x14e9c1f588cffa5d399274a47bf7d060a69f19500c94adc9c63c25d256dd2591"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:44.004643Z",
+    "level": "DEBUG",
+    "event": "payment_reservation_chain_readiness_checked",
+    "swap_id": "0x14e9c1f588cffa5d399274a47bf7d060a69f19500c94adc9c63c25d256dd2591"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:44.010439Z",
+    "level": "DEBUG",
+    "event": "wallet_reservation_reconciliation_plan"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:44.010467Z",
+    "level": "INFO",
+    "event": "wallet_reservation_reconciliation_completed",
+    "elapsed_ms": "3"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:44.808829Z",
+    "level": "INFO",
+    "event": "payment_reservation_transaction_validated",
+    "swap_id": "0x14e9c1f588cffa5d399274a47bf7d060a69f19500c94adc9c63c25d256dd2591"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:44.813783Z",
+    "level": "INFO",
+    "event": "payment_reservation_journaled",
+    "swap_id": "0x14e9c1f588cffa5d399274a47bf7d060a69f19500c94adc9c63c25d256dd2591"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:44.822343Z",
+    "level": "INFO",
+    "event": "payment_reservation_completed",
+    "swap_id": "0x14e9c1f588cffa5d399274a47bf7d060a69f19500c94adc9c63c25d256dd2591",
+    "elapsed_ms": "902"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:44.822430Z",
+    "level": "INFO",
+    "event": "bid_payment_reservation_completed",
+    "swap_id": "0x14e9c1f588cffa5d399274a47bf7d060a69f19500c94adc9c63c25d256dd2591"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:45.084288Z",
+    "level": "WARN",
+    "event": "sp1_market_quote_stale"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:46.332560Z",
+    "level": "WARN",
+    "event": "sp1_market_quote_stale"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:52.033464Z",
+    "level": "WARN",
+    "event": "sp1_market_quote_stale"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:52.230630Z",
+    "level": "INFO",
+    "event": "bid_transaction_persisted",
+    "swap_id": "0x14e9c1f588cffa5d399274a47bf7d060a69f19500c94adc9c63c25d256dd2591",
+    "transaction.hash": "0xa5c4a2beccf1544e145a344b621f5e94a272d1f8460e487f1d9028aaa4bb2ac7",
+    "transaction.nonce": 94
+  },
+  {
+    "timestamp": "2026-11-14T04:54:52.578175Z",
+    "level": "INFO",
+    "event": "payment_reservation_started",
+    "swap_id": "0xcecfb4fadcfdfb5a2acfea79004e2458e52c0eee954f15e0a2c80c6cce3de991"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:52.617132Z",
+    "level": "DEBUG",
+    "event": "payment_reservation_deadline_checked",
+    "swap_id": "0xcecfb4fadcfdfb5a2acfea79004e2458e52c0eee954f15e0a2c80c6cce3de991"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:52.673880Z",
+    "level": "DEBUG",
+    "event": "payment_reservation_chain_readiness_checked",
+    "swap_id": "0xcecfb4fadcfdfb5a2acfea79004e2458e52c0eee954f15e0a2c80c6cce3de991"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:52.684090Z",
+    "level": "DEBUG",
+    "event": "wallet_reservation_reconciliation_plan"
+  },
+  {
+    "timestamp": "2026-11-14T04:54:52.684122Z",
+    "level": "INFO",
+    "event": "wallet_reservation_reconciliation_completed",
+    "elapsed_ms": "8"
+  },
+  {
+    "timestamp": "2026-11-14T04:55:22.711111Z",
+    "level": "INFO",
+    "event": "payment_reservation_started",
+    "swap_id": "0xd053cae9ca31235db51f755a55032dc2b5d287a800ed5081a5b49ce89b40fc5a"
+  },
+  {
+    "timestamp": "2026-11-14T04:55:23.163022Z",
+    "level": "DEBUG",
+    "event": "payment_reservation_deadline_checked",
+    "swap_id": "0xd053cae9ca31235db51f755a55032dc2b5d287a800ed5081a5b49ce89b40fc5a"
+  },
+  {
+    "timestamp": "2026-11-14T04:55:32.713048Z",
+    "level": "WARN",
+    "event": "ethereum_provider_probe_failed",
+    "provider.index": 1
+  },
+  {
+    "timestamp": "2026-11-14T04:55:53.231872Z",
+    "level": "INFO",
+    "event": "payment_reservation_started",
+    "swap_id": "0xe3e1915f70c912dde36cfb22a4ff3ba730535a50f7e24c415ff344da763844f4"
+  },
+  {
+    "timestamp": "2026-11-14T04:55:58.155321Z",
+    "level": "DEBUG",
+    "event": "wallet_reservation_reconciliation_plan"
+  },
+  {
+    "timestamp": "2026-11-14T04:55:58.155359Z",
+    "level": "INFO",
+    "event": "wallet_reservation_reconciliation_completed",
+    "elapsed_ms": "4923"
+  },
+  {
+    "timestamp": "2026-11-14T04:56:01.537942Z",
+    "level": "WARN",
+    "event": "ethereum_provider_probe_failed",
+    "provider.index": 0
+  },
+  {
+    "timestamp": "2026-11-14T04:56:01.639153Z",
+    "level": "DEBUG",
+    "event": "payment_reservation_deadline_checked",
+    "swap_id": "0xe3e1915f70c912dde36cfb22a4ff3ba730535a50f7e24c415ff344da763844f4"
+  },
+  {
+    "timestamp": "2026-11-14T04:56:01.719846Z",
+    "level": "DEBUG",
+    "event": "payment_reservation_chain_readiness_checked",
+    "swap_id": "0xe3e1915f70c912dde36cfb22a4ff3ba730535a50f7e24c415ff344da763844f4"
+  },
+  {
+    "timestamp": "2026-11-14T04:56:01.731125Z",
+    "level": "DEBUG",
+    "event": "wallet_reservation_reconciliation_plan"
+  },
+  {
+    "timestamp": "2026-11-14T04:56:01.731151Z",
+    "level": "INFO",
+    "event": "wallet_reservation_reconciliation_completed",
+    "elapsed_ms": "7"
+  },
+  {
+    "timestamp": "2026-11-14T04:56:04.613028Z",
+    "level": "INFO",
+    "event": "payment_relay_workflow_started",
+    "swap_id": "0x14e9c1f588cffa5d399274a47bf7d060a69f19500c94adc9c63c25d256dd2591"
+  },
+  {
+    "timestamp": "2026-11-14T04:56:04.774859Z",
+    "level": "DEBUG",
+    "event": "payment_relay_prelock_checks_passed",
+    "swap_id": "0x14e9c1f588cffa5d399274a47bf7d060a69f19500c94adc9c63c25d256dd2591"
+  },
+  {
+    "timestamp": "2026-11-14T04:56:11.666933Z",
+    "level": "INFO",
+    "event": "payment_reservation_transaction_validated",
+    "swap_id": "0xe3e1915f70c912dde36cfb22a4ff3ba730535a50f7e24c415ff344da763844f4"
+  },
+  {
+    "timestamp": "2026-11-14T04:56:11.833687Z",
+    "level": "WARN",
+    "event": "payment_relay_ambiguity_marker_persisted",
+    "swap_id": "0x14e9c1f588cffa5d399274a47bf7d060a69f19500c94adc9c63c25d256dd2591"
+  },
+  {
+    "timestamp": "2026-11-14T04:56:11.885828Z",
+    "level": "INFO",
+    "event": "monero_payment_relay_accepted"
+  },
+  {
+    "timestamp": "2026-11-14T04:56:11.897371Z",
+    "level": "INFO",
+    "event": "payment_relay_workflow_completed",
+    "swap_id": "0x14e9c1f588cffa5d399274a47bf7d060a69f19500c94adc9c63c25d256dd2591",
+    "elapsed_ms": "7284"
+  }
+]

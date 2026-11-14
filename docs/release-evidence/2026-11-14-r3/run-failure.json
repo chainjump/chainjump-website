@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-11-14T04:58:09.167392+00:00",
+  "status": "failed",
+  "error": "cannot inject Monero failure before all parallel bids are durable",
+  "all_four_parallel_bids_durable": false,
+  "parallel_bids_observed": 1,
+  "clean_success_settled": true,
+  "controlled_outage_injected": false,
+  "swap_restart_events": 0,
+  "test_logic_changed": false,
+  "replacement_intents_created": false,
+  "pending_control_expiry_utc": "2026-11-14T06:55:36Z"
+}

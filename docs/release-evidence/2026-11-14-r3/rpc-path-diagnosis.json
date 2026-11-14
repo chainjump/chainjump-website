@@ -1,0 +1,68 @@
+{
+  "checked_at": "2026-11-14T05:22:37.787358+00:00",
+  "suite_rerun": false,
+  "payments_relayed": 0,
+  "wallet_preparation_summary": [
+    {
+      "path": "kowalski_proxy",
+      "requests": 12,
+      "successful_preparations": 12,
+      "over_solver_deadline": 0,
+      "durations_seconds": [
+        1.1348,
+        0.7597,
+        2.4742,
+        0.7042,
+        0.7734,
+        0.7386,
+        1.529,
+        0.8053,
+        0.6786,
+        0.7361,
+        1.8442,
+        0.7648
+      ]
+    },
+    {
+      "path": "kowalski_direct",
+      "requests": 1,
+      "successful_preparations": 0,
+      "over_solver_deadline": 1,
+      "durations_seconds": [
+        90.0803
+      ]
+    },
+    {
+      "path": "cake_direct",
+      "requests": 2,
+      "successful_preparations": 2,
+      "over_solver_deadline": 1,
+      "durations_seconds": [
+        0.5946,
+        58.7764
+      ]
+    }
+  ],
+  "observed_transport_issue": {
+    "connection": "direct wallet to Kowalski TLS on TCP 443",
+    "observation_window_utc": [
+      "2026-11-14T05:18:57Z",
+      "2026-11-14T05:19:06Z"
+    ],
+    "initial_missing_sequence_range": [
+      4589231,
+      4930959
+    ],
+    "gap_bytes": 341728,
+    "cumulative_ack_remained_at_gap": true,
+    "selective_ack_received_later_data": true,
+    "late_gap_filling_segment_delay_seconds": 7.126997,
+    "interpretation": "TCP delivery gaps and delayed recovery occurred while a direct wallet request stalled; application computation time alone does not explain that observed gap. The loss location is unproven."
+  },
+  "conclusions": [
+    "The proxy is not the sole cause: direct wallet preparation stalled too.",
+    "Successful short bursts do not establish reliable admission within the 61-second auction.",
+    "No rate-limit HTTP status or Retry-After response was observed; transport-level rate limiting remains unproven.",
+    "Do not claim that the whole provider was down or that the cause is conclusively isolated."
+  ]
+}

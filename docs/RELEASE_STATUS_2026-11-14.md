@@ -1,7 +1,9 @@
 # Release validation and deployment — 2026-11-14
 
 The current candidate is deployed at `0x837e999606bd4b637d88e73380ac42862421e345`
-in Ethereum block `26410519`. Its full live suite is **pending**. Public swaps
+in Ethereum block `26410519`. Its full live suite **failed concurrent admission**.
+Only one of four parallel bids entered the auction. Both actual paid swaps settled
+and were independently verified. This is not a release verification pass. Public swaps
 remain paused; the website's 2 XMR testing cap remains separate from the rehearsal's
 0.002 XMR limit. External review and a fully funded production solver remain deferred.
 
@@ -36,22 +38,94 @@ The unpublished website/API binding uses its own
 `history-sp1-6.10.0-20261114-r3.sqlite` index. Its 93 unit tests, 57 server tests
 and 47 browser tests passed. September history and refunds remain preserved.
 
-## Current live preflight
+## Live attempt and recovery
 
 The initial start stopped before creator funding or intent creation because the
 wallet's largest output was below the unchanged 0.001 XMR split fee reserve.
 Aggregate XMR was sufficient, but the preceding runs had fragmented its outputs.
 An ordinary [0.002 XMR self-transfer](release-evidence/2026-11-14-r3/preparation-wallet-self-transfer.json)
-creates the required larger own output; its fee is 0.00039824 XMR. The signed bytes
+created the required larger own output; its fee was 0.00039824 XMR. The signed bytes
 were retained before relay. Although the wallet response timed out, all three
 configured nodes and the wallet confirmed that exact transaction in block 3805946.
-No duplicate transfer was created. The existing maturity gate must pass before the
-same normal deployment resumes; no new paid proof request has been submitted.
+No duplicate transfer was created. The existing maturity gate passed at 04:14:45 UTC.
+The normal fixed 16-way output split, its prescribed process kill and restart,
+and output maturity then passed. The isolated swap settled at 04:53:52 UTC.
+
+The four parallel intents and two passive controls were created together in
+Ethereum block `26410961`. Their 61-second auction ended at 04:55:36 UTC. The
+[admission evidence](release-evidence/2026-11-14-r3/admission-events.json) records:
+
+| UTC time | Observed event |
+| --- | --- |
+| 04:54:44 | The first parallel payment was constructed in about 0.78 seconds. |
+| 04:54:52 | Its bid was persisted; the next intent started wallet preparation. |
+| 04:55:22 | That wallet `transfer` request reached the solver's 30-second deadline. |
+| 04:55:32 | An Ethereum freshness probe also reached its 10-second deadline. |
+| 04:55:53 | The next wallet `set_daemon` request timed out; the auction had closed. |
+
+The native wallet log records failure to obtain `get_output_distribution`, with
+`no_connection_to_daemon`, at 04:55:58. No injected outage was active. The harness
+[stopped](release-evidence/2026-11-14-r3/run-failure.json) because all four parallel
+bids were not durable, before controlled Monero failover or any of the six swap
+restart boundaries. The frozen test criteria, timeouts and auction were unchanged.
+No replacement intents or later paid attempt were created.
+
+The normal recovery solver completed the one existing parallel commitment at
+05:07:15 UTC. The [two actual settlements](release-evidence/2026-11-14-r3/recovered-settlements.json)
+passed canonical receipt, bid, payment/nullifier and deleted-intent checks. The
+recovery solver is stopped, with no active swaps, output rebalance or recorded
+bond losses, at next nonce 96.
+
+| Swap | Proof cost (PROVE) | Network proving time | Ethereum settlement |
+| --- | ---: | ---: | --- |
+| [clean_success](https://explorer.succinct.xyz/request/0x6df78fe1a391b281bf1a3265b82b1dc087b43cb0e7a2af2d3fa887e666299aa2) | 2.64045469432 | 139 s | [Transaction](https://etherscan.io/tx/0x7108a164ab8b0231cf835a76025356f1e6b8539abd485b3e0038872246ffa0ea) |
+| [parallel_success_4](https://explorer.succinct.xyz/request/0xb19936dd5c30a7facf5db41ed5c90e670515488e9ac68e6ebc5a026b3238b7d2) | 2.61202171579 | 343 s | [Transaction](https://etherscan.io/tx/0x913951fcc60ac32a37998a3970d27045f66877e23056510346a88ec37a8be0ba) |
+
+The [two proofs](release-evidence/2026-11-14-r3/proof-costs.json) cost
+**5.25247641011 PROVE**. The requester balance after recovery was
+**200.105461273410924753 PROVE**. This run does not establish four-way completion
+time or successful fault handling at the intended concurrency.
+
+The three unbid parallel intents and no-bid control are
+[refunded](release-evidence/2026-11-14-r3/failed-run-cleanup.json). Only the deliberate
+winning-bid control remains, containing 0.000105 ETH of test principal and bond.
+Its immutable deadline is **06:55:36 UTC**; the existing refund and encrypted-backup
+procedure is [scheduled for 06:56 UTC](release-evidence/2026-11-14-r3/scheduled-cleanup.json).
+The [checkpoint backup](release-evidence/2026-11-14-r3/failed-run-backup-checkpoint.json)
+verified 14 selected files and opened the restored wallet offline. It is local;
+no off-host recovery is claimed. Tor identity files are excluded.
+
+Through the partial cleanup at 05:16 UTC, [14 Ethereum receipts](release-evidence/2026-11-14-r3/ethereum-cost-reconciliation.json)
+account for **0.001088094773178886 ETH** in gas, exactly matching the combined
+controlled-wallet and escrow balance decrease. Internal creator funding is not spending.
+
+## Provider diagnosis
+
+The [standalone checks](release-evidence/2026-11-14-r3/rpc-path-diagnosis.json)
+were kept outside the repositories and did not relay payments. Four direct
+Kowalski distribution reads took 0.13–0.26 seconds; one through the existing proxy
+timed out at 45 seconds. A subsequent 16-request proxy sample completed in
+0.13–1.14 seconds. These successful samples do not eliminate intermittent failures.
+
+Wallet preparation reproduced the problem without the proxy: a direct Kowalski
+request exceeded the diagnostic client's 90-second deadline, and a direct Cake
+request completed in 58.78 seconds. Twelve proxied preparations in that sample
+completed in 0.68–2.48 seconds. The diagnosis does not support blaming only the proxy.
+Wallet balance, pending transactions and frozen outputs were unchanged afterward.
+
+Packet-header timing during the direct Kowalski stall showed a 341,728-byte gap
+in the received TCP sequence, selective acknowledgments for later data, and delayed
+gap-filling packets. This is evidence of a transport-delivery problem during that
+request, not proof of where the loss occurred or of the cause of every earlier
+failure. No explicit HTTP rate-limit response was observed. Provider rate limiting,
+host networking and the intervening route are not conclusively distinguished.
 
 ## Remaining handoff
 
-The seven-intent suite, six swap restarts, output-split restart, controlled Monero
-failover and wallet restart, expirations and final verification remain required.
+The output-split restart passed. A genuine full-suite pass, including all four
+parallel settlements, six swap restarts, controlled Monero failover and wallet
+restart, expirations and final verification, remains required. The intermittent
+RPC transport failures must be resolved before another paid attempt is justified.
 The halted persistent-service installation/restart test, final encrypted backup
 restoration, verified release tags and website/API publication follow a genuine pass.
 No external notifications are configured or planned. Local logs/status, persistent

@@ -1,0 +1,9 @@
+{
+  "recorded_at": "2026-11-14T05:13:25.665679+00:00",
+  "scheduled_at_utc": "2026-11-14T06:56:00Z",
+  "service": "chainjump-failed-run-cleanup-20261114-r3.service",
+  "timer": "chainjump-failed-run-cleanup-20261114-r3.timer",
+  "new_run_started": false,
+  "scope": "Expire and refund the original passive control, then encrypt and test restoration of drained wallet/state backup",
+  "external_notifications": false
+}

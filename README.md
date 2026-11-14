@@ -1,9 +1,10 @@
 # Chainjump website
 
 The [2026-11-14 release status](docs/RELEASE_STATUS_2026-11-14.md) records the
-current SP1 6.10 release, verified deployment and live-suite evidence. Public
-creation remains paused; the 2 XMR website cap and the 0.002 XMR rehearsal budget
-remain separate settings. Historical failed runs retain their original results.
+current SP1 6.10 candidate, verified deployment and failed live-suite evidence.
+The candidate website/API binding is committed but unpublished. Public creation
+remains paused; the 2 XMR website cap and the 0.002 XMR rehearsal budget remain
+separate settings. Historical failed runs retain their original results.
 
 This private repository is the source of truth for the application at
 [`chainjump.org`](https://chainjump.org) and the Astro Starlight documentation

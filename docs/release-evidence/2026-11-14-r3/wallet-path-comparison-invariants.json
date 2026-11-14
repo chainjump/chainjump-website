@@ -1,0 +1,30 @@
+{
+  "checked_at": "2026-11-14T05:21:38.016114+00:00",
+  "balance_unchanged": true,
+  "frozen_outputs": 0,
+  "pending_transactions": 0,
+  "payments_relayed": 0,
+  "wallet_primary_restored": "https://kowalski.fiatfaucet.com:443",
+  "before": {
+    "checked_at": "2026-11-14T05:18:33.131447+00:00",
+    "address_sha256": "8731e809b885dec7832a8ce5a645f21c4749ab9984628698d24286fff466c36e",
+    "height": 3805982,
+    "balance": 19594300000,
+    "unlocked_balance": 19594300000,
+    "pending_count": 0,
+    "pool_count": 0,
+    "available_outputs": 74,
+    "frozen_outputs": 0
+  },
+  "after": {
+    "checked_at": "2026-11-14T05:21:38.015867+00:00",
+    "address_sha256": "8731e809b885dec7832a8ce5a645f21c4749ab9984628698d24286fff466c36e",
+    "height": 3805984,
+    "balance": 19594300000,
+    "unlocked_balance": 19594300000,
+    "pending_count": 0,
+    "pool_count": 0,
+    "available_outputs": 74,
+    "frozen_outputs": 0
+  }
+}

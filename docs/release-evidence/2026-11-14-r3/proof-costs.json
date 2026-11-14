@@ -1,0 +1,26 @@
+{
+  "suite_passed": false,
+  "all_two_paid_swaps_settled": true,
+  "proof_requests": [
+    {
+      "scenario": "clean_success",
+      "request_id": "0x6df78fe1a391b281bf1a3265b82b1dc087b43cb0e7a2af2d3fa887e666299aa2",
+      "request_transaction_hash": "0x99b3789fcf47d6c238d10e5abc10692d00159219842d33021f354c3c56264fe6",
+      "proof_cost_wei": "2640454694320000000",
+      "proof_cost_prove": "2.64045469432",
+      "network_proof_seconds": 139,
+      "settlement_transaction": "0x7108a164ab8b0231cf835a76025356f1e6b8539abd485b3e0038872246ffa0ea"
+    },
+    {
+      "scenario": "parallel_success_4",
+      "request_id": "0xb19936dd5c30a7facf5db41ed5c90e670515488e9ac68e6ebc5a026b3238b7d2",
+      "request_transaction_hash": "0x3e40547b6b8855a46235ee803014677e00324bcae0869651e754a7a3fef33764",
+      "proof_cost_wei": "2612021715790000000",
+      "proof_cost_prove": "2.61202171579",
+      "network_proof_seconds": 343,
+      "settlement_transaction": "0x913951fcc60ac32a37998a3970d27045f66877e23056510346a88ec37a8be0ba"
+    }
+  ],
+  "proof_cost_total_prove": "5.25247641011",
+  "cost_basis": "Base fee plus gas price multiplied by actual PGU from fulfilled public network receipts; not the budget reserve"
+}
