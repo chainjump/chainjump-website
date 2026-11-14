@@ -87,7 +87,7 @@ function positiveInteger(name, fallback) {
 async function run() {
   const filename = IS_SEPTEMBER_DEPLOYMENT
     ? process.env.CHAINJUMP_SEPTEMBER_INDEX_PATH || "/var/lib/chainjump-api/history.sqlite"
-    : process.env.CHAINJUMP_INDEX_PATH || "/var/lib/chainjump-api/history-sp1-6.10.0-20261113-full.sqlite";
+    : process.env.CHAINJUMP_INDEX_PATH || "/var/lib/chainjump-api/history-sp1-6.10.0-20261114.sqlite";
   await mkdir(path.dirname(filename), { recursive: true, mode: 0o700 });
   const index = new EventIndex(filename);
   const urls = [process.env.CHAINJUMP_WEB_RPC_PRIMARY, process.env.CHAINJUMP_WEB_RPC_SECONDARY].filter(Boolean);
