@@ -1,0 +1,39 @@
+{
+  "actual_fee_wei": 3575456871000,
+  "balances_after_wei": {
+    "0x494c9f141b52d6bae20f40021cc96ed9f44b4b08": 12979907901996415,
+    "0x74e4152ff1cf35cf07a96bfed0cc159709d26d55": 17424543129000
+  },
+  "balances_before_wei": {
+    "0x494c9f141b52d6bae20f40021cc96ed9f44b4b08": 9212837814710271,
+    "0x74e4152ff1cf35cf07a96bfed0cc159709d26d55": 3788070087286144
+  },
+  "confirmed_at": "2026-11-14T03:23:50Z",
+  "created_at": "2026-11-14T03:23:33Z",
+  "creator_nonce_after": 91,
+  "deployment_suite_started": false,
+  "escrow_balances_wei": {
+    "0x3b90bf55a1d43c53d287cc89699bb3d743ca3b54": 0,
+    "0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e": 0,
+    "0xfac1bd3e2fab7f8d2e4fc35c5f0960fd112788d9": 0
+  },
+  "historical_journal_sha256": "cba33521511dbcba6fdb744ac97d822fece63f05b9aae21ff3d3e2fe12ae3f9a",
+  "maximum_fee_wei": 21000000000000,
+  "nonce": 90,
+  "outstanding_swaps": 0,
+  "purpose": "Return unused ETH after the failed run was fully cleaned",
+  "receipt": {
+    "block_hash": "0xc4833af5183f4592ca37e90ba5ec5793f1f76e88d760cb8c4629e93b1fb7f8c7",
+    "block_number": 26410509,
+    "contract_address": null,
+    "logs": [],
+    "status": 1,
+    "transaction_hash": "0x6db741a8bd3eb386e6057db6f191488a6cc4d8ff73247284153590c855a724be"
+  },
+  "recipient": "0x494c9f141b52d6bae20f40021cc96ed9f44b4b08",
+  "sender": "0x74e4152ff1cf35cf07a96bfed0cc159709d26d55",
+  "solver_nonce_unchanged": 90,
+  "status": "confirmed",
+  "transaction_hash": "0x6db741a8bd3eb386e6057db6f191488a6cc4d8ff73247284153590c855a724be",
+  "value_wei": 3767070087286144
+}

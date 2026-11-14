@@ -1,0 +1,26 @@
+{
+  "observed_at": "2026-11-14T02:24:06.771869+00:00",
+  "wallet_rpc_listener": "127.0.0.1:18083",
+  "current_api_listener": "127.0.0.1:8787",
+  "september_api_listener": "127.0.0.1:8788",
+  "fault_proxy_listener": "127.0.0.1:38089",
+  "journal_namespace": "chainjump",
+  "journal_settings": {
+    "Storage": "persistent",
+    "Compress": "yes",
+    "SystemMaxUse": "5G",
+    "SystemKeepFree": "10G",
+    "SystemMaxFileSize": "128M",
+    "RuntimeMaxUse": "128M",
+    "RuntimeKeepFree": "256M",
+    "RuntimeMaxFileSize": "16M",
+    "MaxLevelStore": "debug",
+    "RateLimitIntervalSec": "0",
+    "MaxRetentionSec": "0",
+    "SyncIntervalSec": "1s",
+    "LineMax": "48K",
+    "ForwardToSyslog": "no"
+  },
+  "external_notification_integrations_added": false,
+  "solver_failure_units": ""
+}

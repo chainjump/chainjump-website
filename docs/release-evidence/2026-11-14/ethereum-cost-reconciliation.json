@@ -1,0 +1,189 @@
+{
+  "balance_decrease_equals_gas_fees": true,
+  "balances_wei": {
+    "0x3b90bf55a1d43c53d287cc89699bb3d743ca3b54": 0,
+    "0x494c9f141b52d6bae20f40021cc96ed9f44b4b08": 9212837814710271,
+    "0x74e4152ff1cf35cf07a96bfed0cc159709d26d55": 3788070087286144,
+    "0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e": 0,
+    "0xfac1bd3e2fab7f8d2e4fc35c5f0960fd112788d9": 0
+  },
+  "checked_at": "2026-11-14T03:23:20Z",
+  "internal_creator_funding_is_not_spending": true,
+  "receipt_count": 19,
+  "receipts": [
+    {
+      "block_number": 26409701,
+      "block_timestamp": 1794616919,
+      "effective_gas_price_wei": 153959617,
+      "gas_cost_wei": 219403231398190,
+      "gas_used": 1425070,
+      "kind": "deployment",
+      "transaction_hash": "0xb3dc28905c97b5892685262553eca5425b3f2a28e0e1241179759ebc20dc5f17"
+    },
+    {
+      "block_number": 26409730,
+      "block_timestamp": 1794617267,
+      "effective_gas_price_wei": 161767021,
+      "gas_cost_wei": 3397107441000,
+      "gas_used": 21000,
+      "kind": "internal-creator-funding",
+      "transaction_hash": "0x9b1f64d063f5e6e9e239d8a8dc2ac39ad603a1a8e8e2c7110c8c79b6eb6420ff"
+    },
+    {
+      "block_number": 26409846,
+      "block_timestamp": 1794618659,
+      "effective_gas_price_wei": 176388477,
+      "gas_cost_wei": 45263929025355,
+      "gas_used": 256615,
+      "kind": "create-clean-intent",
+      "transaction_hash": "0xcddd802e1fb17f4c80ce84c211ce36abf700127f657360283211850b875f8034"
+    },
+    {
+      "block_number": 26409886,
+      "block_timestamp": 1794619139,
+      "effective_gas_price_wei": 155821564,
+      "gas_cost_wei": 123683989711256,
+      "gas_used": 793754,
+      "kind": "deploy-test-helper",
+      "transaction_hash": "0x4a618ca915ac1efd20b7e646983a1834246ca97566b91082dc8973fa96f2612d"
+    },
+    {
+      "block_number": 26409888,
+      "block_timestamp": 1794619163,
+      "effective_gas_price_wei": 161141183,
+      "gas_cost_wei": 226398044455961,
+      "gas_used": 1404967,
+      "kind": "create-parallel-suite",
+      "transaction_hash": "0xd5aa082a43838532e6bd5bcbe2d483c18eb8e9b52df96c8ebb11008037e57153"
+    },
+    {
+      "block_number": 26410005,
+      "block_timestamp": 1794620567,
+      "effective_gas_price_wei": 172493056,
+      "gas_cost_wei": 12932666873600,
+      "gas_used": 74975,
+      "kind": "expire-fault-intent",
+      "transaction_hash": "0x8af510997200112c738124ccf506592df920e8251f839ae53de1d51583cf3422"
+    },
+    {
+      "block_number": 26410007,
+      "block_timestamp": 1794620591,
+      "effective_gas_price_wei": 169850311,
+      "gas_cost_wei": 6452273614268,
+      "gas_used": 37988,
+      "kind": "withdraw-test-helper",
+      "transaction_hash": "0x10b3b36c070045d71706d37845c42c99c134508200defcd944fa1913875029ec"
+    },
+    {
+      "block_number": 26410497,
+      "block_timestamp": 1794626471,
+      "effective_gas_price_wei": 177024908,
+      "gas_cost_wei": 13298642163684,
+      "gas_used": 75123,
+      "kind": "expire-fault-intent",
+      "transaction_hash": "0x61f248897c97ecd400c8f19b272585237ff0d1cdbf352c66af13711495f76188"
+    },
+    {
+      "block_number": 26410499,
+      "block_timestamp": 1794626495,
+      "effective_gas_price_wei": 175706689,
+      "gas_cost_wei": 6674745701732,
+      "gas_used": 37988,
+      "kind": "withdraw-test-helper",
+      "transaction_hash": "0xb31f8be69fa69711668af006bba06ba37737b2c5a6691de9e692118cee1dda11"
+    },
+    {
+      "block_number": 26409848,
+      "block_timestamp": 1794618683,
+      "effective_gas_price_wei": 178581494,
+      "gas_cost_wei": 9841090389858,
+      "gas_used": 55107,
+      "kind": "clean_success-bid",
+      "transaction_hash": "0x41869def71c3dd8f0abbaad3f572bb3e06c50d007ed3dcc9176a8ed3a0db6bc3"
+    },
+    {
+      "block_number": 26409884,
+      "block_timestamp": 1794619115,
+      "effective_gas_price_wei": 161668217,
+      "gas_cost_wei": 51527540795108,
+      "gas_used": 318724,
+      "kind": "clean_success-settlement",
+      "transaction_hash": "0x4e41941e5cbf774966f1a868ede8751499d21b2abd4eeae21fb923e85d3daffd"
+    },
+    {
+      "block_number": 26409891,
+      "block_timestamp": 1794619199,
+      "effective_gas_price_wei": 155628357,
+      "gas_cost_wei": 8576211869199,
+      "gas_used": 55107,
+      "kind": "parallel_success_1-bid",
+      "transaction_hash": "0xd369cf1047dd779a272354113967bab971cb665a5b6c4c3663c5edb8d2d260b8"
+    },
+    {
+      "block_number": 26409939,
+      "block_timestamp": 1794619775,
+      "effective_gas_price_wei": 144706420,
+      "gas_cost_wei": 46126618439200,
+      "gas_used": 318760,
+      "kind": "parallel_success_1-settlement",
+      "transaction_hash": "0xf6f57ab1f72637263c107ec470c47f74c5052175f361833da1adfa73b73610fd"
+    },
+    {
+      "block_number": 26409892,
+      "block_timestamp": 1794619211,
+      "effective_gas_price_wei": 154062228,
+      "gas_cost_wei": 8489907198396,
+      "gas_used": 55107,
+      "kind": "parallel_success_2-bid",
+      "transaction_hash": "0x6fb61d8bcacc8849ce1128e11a1c911e0c33f8b37ab1c405748f8b69aa35af82"
+    },
+    {
+      "block_number": 26409962,
+      "block_timestamp": 1794620051,
+      "effective_gas_price_wei": 164714242,
+      "gas_cost_wei": 52508264921728,
+      "gas_used": 318784,
+      "kind": "parallel_success_2-settlement",
+      "transaction_hash": "0xf83ce4163579e40645de1ac4f7ea61bca8276335955ba2c4eec50eb1c5884fb1"
+    },
+    {
+      "block_number": 26409890,
+      "block_timestamp": 1794619187,
+      "effective_gas_price_wei": 155527479,
+      "gas_cost_wei": 8570652785253,
+      "gas_used": 55107,
+      "kind": "parallel_success_3-bid",
+      "transaction_hash": "0xc76593bfc938b816699ea32253761ee69c67129ee462619b3267853d147154b1"
+    },
+    {
+      "block_number": 26409959,
+      "block_timestamp": 1794620015,
+      "effective_gas_price_wei": 158504099,
+      "gas_cost_wei": 50528570695616,
+      "gas_used": 318784,
+      "kind": "parallel_success_3-settlement",
+      "transaction_hash": "0x93454e80a33efed5064b899ab368fab02f8c11a67f097bc4f27e03f68237d7ef"
+    },
+    {
+      "block_number": 26409890,
+      "block_timestamp": 1794619187,
+      "effective_gas_price_wei": 155527479,
+      "gas_cost_wei": 8570652785253,
+      "gas_used": 55107,
+      "kind": "parallel_success_4-bid",
+      "transaction_hash": "0x0ae4a73b874b34fe502359d719bf919fec978a367e2ed396ba4cdaa1c7f0709d"
+    },
+    {
+      "block_number": 26409924,
+      "block_timestamp": 1794619595,
+      "effective_gas_price_wei": 148731682,
+      "gas_cost_wei": 47413280514688,
+      "gas_used": 318784,
+      "kind": "parallel_success_4-settlement",
+      "transaction_hash": "0xe33de2777b0bdcb98d248f97dede466ede9ee66f3e313660814423b9d5643868"
+    }
+  ],
+  "through_cleanup_status": "cleaned",
+  "total_gas_cost_eth": "0.000949657420779345",
+  "total_gas_cost_wei": "949657420779345"
+}

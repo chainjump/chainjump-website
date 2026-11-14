@@ -1,0 +1,18 @@
+{
+  "additional_transfers_created": false,
+  "amount_atomic": 2000000000,
+  "confirmation_height": 3805946,
+  "confirmed_at": "2026-11-14T03:34:13Z",
+  "created_at": "2026-11-14T03:29:59Z",
+  "destination_is_same_wallet": true,
+  "fee_atomic": 398240000,
+  "maturity_required_before_full_run": true,
+  "prepared_bytes_journaled_before_relay": true,
+  "prior_largest_output_atomic": 740489390,
+  "prior_output_count": 63,
+  "purpose": "prepare a sufficiently large own output for the unchanged 16-way split test",
+  "recovered_by": "Three configured daemons agree on inclusion; wallet get_transfer_by_txid also confirms the same hash and height",
+  "relay_response_received": false,
+  "status": "confirmed",
+  "txid": "7012140bbfe2c34b773ba7f26bedd47b1c90a588c6d3d9587a2215531bf26bd8"
+}

@@ -1,0 +1,16 @@
+{
+  "backup_file": "/var/backups/chainjump/failed-full-sp1-6.10.0-20261114-r2-complete.tar.gpg",
+  "checked_at": "2026-11-14T03:21:58Z",
+  "cleanup_status": "cleaned",
+  "creator_next_nonce": 90,
+  "files_verified": 14,
+  "no_live_solver_swaps": true,
+  "onion_identity_included": false,
+  "primary_address_matches": true,
+  "remaining_control_deadline": null,
+  "restored_bytes_match": true,
+  "restored_wallet_opened_offline": true,
+  "solver_next_nonce": 90,
+  "storage": "local encrypted backup; no off-host recovery claimed",
+  "temporary_restore_removed": true
+}

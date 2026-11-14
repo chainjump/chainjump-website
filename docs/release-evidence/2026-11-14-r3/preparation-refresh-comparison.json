@@ -1,0 +1,12 @@
+{
+  "checked_at": "2026-11-14T03:24:38.257629+00:00",
+  "full_preparation_passed": true,
+  "full_preparation_stages": 28,
+  "full_preparation_created_at": "2026-11-14T02:02:17Z",
+  "refreshed_preparation_created_at": "2026-11-14T03:24:06Z",
+  "identical_config_sources_toolchains_artifacts_binaries_helper_and_proof_evidence": true,
+  "shared_nonce": 90,
+  "creator_nonce": 91,
+  "refresh_repeated_full_tests": false,
+  "reason": "Refresh funding and creator nonce after prior run refund and surplus return"
+}

@@ -1,0 +1,45 @@
+{
+  "checked_at": "2026-11-14T03:32:45.198547+00:00",
+  "txid": "7012140bbfe2c34b773ba7f26bedd47b1c90a588c6d3d9587a2215531bf26bd8",
+  "observations": [
+    {
+      "provider": "https://kowalski.fiatfaucet.com:443",
+      "elapsed_seconds": 0.366,
+      "status": "OK",
+      "transactions": [
+        {
+          "tx_hash": "7012140bbfe2c34b773ba7f26bedd47b1c90a588c6d3d9587a2215531bf26bd8",
+          "block_height": 3805946,
+          "in_pool": false
+        }
+      ],
+      "missed": false
+    },
+    {
+      "provider": "https://xmr-node.cakewallet.com:18081",
+      "elapsed_seconds": 0.318,
+      "status": "OK",
+      "transactions": [
+        {
+          "tx_hash": "7012140bbfe2c34b773ba7f26bedd47b1c90a588c6d3d9587a2215531bf26bd8",
+          "block_height": 3805946,
+          "in_pool": false
+        }
+      ],
+      "missed": false
+    },
+    {
+      "provider": "https://chad.fiatfaucet.com:443",
+      "elapsed_seconds": 0.695,
+      "status": "OK",
+      "transactions": [
+        {
+          "tx_hash": "7012140bbfe2c34b773ba7f26bedd47b1c90a588c6d3d9587a2215531bf26bd8",
+          "block_height": 3805946,
+          "in_pool": false
+        }
+      ],
+      "missed": false
+    }
+  ]
+}

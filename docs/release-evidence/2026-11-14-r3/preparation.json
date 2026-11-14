@@ -1,0 +1,164 @@
+{
+  "artifact": {
+    "sha256": "32c40b4af7818afbe7d4be7c95b4814ee86b816bf065179c8eb53c12c08f2ec2",
+    "size": 265464,
+    "vkey": "0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796"
+  },
+  "configuration": {
+    "chain_id": 1,
+    "deployment": {
+      "auction_seconds": 61,
+      "bond_bps": 500,
+      "maximum_settlement_window_seconds": 86400,
+      "minimum_settlement_window_seconds": 3600,
+      "program_vkey": "0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796"
+    },
+    "ethereum_provider_count": 2,
+    "ethereum_submission_provider_count": 2,
+    "faults": {
+      "monero_failover_enabled": true,
+      "output_rebalance_restart_event": "monero_output_rebalance_relayed",
+      "restart_after_events": [
+        "bid_transaction_persisted",
+        "award_confirmation_completed",
+        "payment_confirmation_completed",
+        "sp1_proof_request_signed",
+        "sp1_verified_candidate_persisted",
+        "settlement_transaction_persisted"
+      ]
+    },
+    "gas_budget_ceiling": null,
+    "live_test": {
+      "minimum_randomx_difficulty": 1,
+      "minimum_xmr_atomic": 1,
+      "parallel_success_intents": 4,
+      "principal_eth": "0.0001",
+      "scenario_plan": {
+        "isolated_successes": 1,
+        "no_bid_expirations": 1,
+        "parallel_successes": 4,
+        "winning_bid_expirations": 1
+      },
+      "settlement_window_seconds": 7200,
+      "total_intents": 7
+    },
+    "monero": {
+      "output_target_count": 5
+    },
+    "monero_rebroadcast_provider_count": 2,
+    "solver": {
+      "bid_fixed_subtraction_xmr": "0",
+      "bid_gas_limit": 300000,
+      "bid_price_multiplier": "0.99",
+      "fee_reserve_xmr": "0.001",
+      "max_fee_per_gas_gwei": "1",
+      "max_priority_fee_per_gas_gwei": "0.1",
+      "maximum_bond_eth": "0.000005",
+      "maximum_concurrent_swaps": 4,
+      "maximum_price_per_billion_pgu_prove": "1",
+      "maximum_total_cost_prove": "12",
+      "maximum_xmr": "0.002",
+      "requester_balance_cushion_prove": "12",
+      "settle_gas_limit": 500000
+    }
+  },
+  "configuration_sha256": "174dc18a407465186d1475fcba6bfd67bb2aa6aac311b42d36ad639250ef91dc",
+  "created_at": "2026-11-14T02:02:17Z",
+  "ethereum": {
+    "balances_wei": {
+      "0x494c9f141b52d6bae20f40021cc96ed9f44b4b08": 9212837814710271,
+      "0x74e4152ff1cf35cf07a96bfed0cc159709d26d55": 3703043475151560
+    },
+    "creator_transaction_gas_reserve": 4000000,
+    "intent_creator_address": "0x74e4152ff1cf35cf07a96bfed0cc159709d26d55",
+    "intent_creator_confirmed_nonce": 88,
+    "intent_creator_external_funding_required_wei": 0,
+    "intent_creator_pending_nonce": 88,
+    "minimum_shared_balance_after_deployment_before_internal_funding_wei": 8751000000000000,
+    "no_orchestration_gas_budget_ceiling": true,
+    "only_externally_funded_address": "0x494c9f141b52d6bae20f40021cc96ed9f44b4b08",
+    "planned_internal_creator_funding_wei": 4705000000000000,
+    "provider_count": 2,
+    "shared_confirmed_nonce": 90,
+    "shared_evm_address": "0x494c9f141b52d6bae20f40021cc96ed9f44b4b08",
+    "shared_pending_nonce": 90
+  },
+  "revisions": {
+    "chainjump": "f15a5a5b7409d968e8c10b6382ae7f2ced364870",
+    "chainjump_deployment_test": "bb9e0c4807268b9e14167c35d1cbec334acdc197",
+    "chainjump_solver": "5d3b1fea3d67f62b55a3699925b838813d65f52d",
+    "randomx_sp1": "af41b2c51b19d7a540ecbae781ad24ed569900d8"
+  },
+  "schema_version": 1,
+  "succinct": {
+    "requester_address": "0x19861d4df321bc5962c15a3f8d7ca33df3476af4"
+  },
+  "toolchains": {
+    "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+    "cargo_prove": "cargo-prove sp1 (d83ed91 2026-10-23T15:23:03.526885682Z)",
+    "forge": "forge Version: 1.7.1",
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)"
+  },
+  "validation": {
+    "commands": [
+      "deployment helper forge format",
+      "deployment helper forge lint",
+      "deployment helper forge tests",
+      "randomx fmt",
+      "randomx tests",
+      "randomx clippy",
+      "chainjump fmt",
+      "chainjump tests",
+      "chainjump clippy",
+      "chainjump forge format",
+      "chainjump forge lint",
+      "chainjump forge tests",
+      "Chainjump release requester",
+      "solver fmt",
+      "solver tests",
+      "solver program key reproduction",
+      "solver clippy",
+      "solver forge format",
+      "solver forge lint",
+      "solver forge tests",
+      "solver release binaries",
+      "Chainjump artifact checksums",
+      "current proof evidence checksums",
+      "fixed guest validation",
+      "complete fixed guest execution",
+      "read-only gateway proof verification 1",
+      "read-only gateway proof verification 2",
+      "production Succinct requester capacity before deployment"
+    ],
+    "current_proof": {
+      "directory": "evidence/sp1-6.10.0-network-proof",
+      "network_vk_hash": "0x34a2db1155acd42d2d3940e75d722f3943e04fbd280842b35717eb24458d0796",
+      "program_vkey": "0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796",
+      "proof_sha256": "bac2f6bdff3df83545f55e27de3a2f419304f00b3fd7b67c156dc3e8b1ebd386",
+      "request_id": "0x3788794b0bb312dc85115aa46cb74f5f9a1a65204dab1266081d0b4d9574572f"
+    },
+    "full": true,
+    "release_binaries": {
+      "chainjump_network_prover": {
+        "sha256": "1c9a3273368324ebca03889f78c3967864d5e8b1128324dc0b0b367e6096040c",
+        "size": 24323032
+      },
+      "chainjump_prover": {
+        "sha256": "6fe0adbab5dc6716d4726de6eaacb05d4e651785fc2e8c6e978a641e78ac6220",
+        "size": 24853960
+      },
+      "chainjump_solver": {
+        "sha256": "e61b6cff2c5f782faa6f3b17d270c95cfaeeda7565e76a5903bb9bacf3bc6aae",
+        "size": 29633704
+      }
+    },
+    "test_helper": {
+      "batcher_creation_sha256": "07fec88d06c1063331635f35f77be520e93fdd7def459a0f5b0fbe7685ffb0a2",
+      "batcher_runtime_keccak": "0x503cee723ad967fe97ca6a3355fb80be6a334b9b55602957102636b48d8edaac",
+      "default_bidder_creation_sha256": "9bb42684c93921d49e8a4c033dcbb2c0869586ecefd7dbef22f4a9ae5ddaaacb",
+      "default_bidder_runtime_keccak": "0x4849a7f4c0f69411b5e682005d420b42cb0cac5b07d0e4d9fac32b62e28bcd2c",
+      "foundry_sha256": "dcbc279022f03630038a1666d4788966d25be5db5899c9c712476a61fc8f54cf",
+      "source_sha256": "529f78c498964afcb8f9e37d4f49d57ee154d7f0e3226d620b9fa129ccfa9292"
+    }
+  }
+}
