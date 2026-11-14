@@ -18,7 +18,7 @@ minimum XMR   = floor(market XMR × (1 − slippage))
 
 The default slippage is **1.5%**; custom values accept up to two decimal places within **0–50%**. For a market value of **0.001 XMR**, the estimate is **0.00099 XMR** and the default minimum **0.000985 XMR**. These are arithmetic examples. The website ceiling is **2 XMR** of undiscounted market value; price changes are rechecked before review and signing.
 
-The website has no fixed XMR deduction. The general solver example uses different defaults; solvers choose their own [pricing](/solvers/operations/pricing-and-admission/). Nonpositive amounts and values above `uint64` piconero cannot be submitted. Quotes must have observations no older than 120 seconds; stale data blocks review. New swaps remain paused until the solver service is available; a displayed quote does not reserve liquidity.
+The website has no fixed XMR deduction. The general solver example uses different defaults; solvers choose their own [pricing](/solvers/operations/pricing-and-admission/). Nonpositive amounts and values above `uint64` piconero cannot be submitted. Quotes must have observations no older than 120 seconds; stale data blocks review. New swaps remain paused until matching funded solver capacity is available; a displayed quote does not reserve liquidity.
 
 ## Payment height and difficulty
 
@@ -37,8 +37,8 @@ The deadline is the creation block timestamp plus **61 seconds plus the window**
 
 ## Sources
 
-- [chainjump-website · src/lib/quote.ts](https://github.com/chainjump/chainjump-website/blob/c900604f41b41b9bd88e0f6feb266fdef195cd9a/src/lib/quote.ts)
-- [chainjump-website · src/lib/monero-network.ts](https://github.com/chainjump/chainjump-website/blob/c900604f41b41b9bd88e0f6feb266fdef195cd9a/src/lib/monero-network.ts)
-- [chainjump-website · src/components/IntentForm.tsx](https://github.com/chainjump/chainjump-website/blob/c900604f41b41b9bd88e0f6feb266fdef195cd9a/src/components/IntentForm.tsx)
-- [chainjump-website · server/kucoin-quote-cache.mjs](https://github.com/chainjump/chainjump-website/blob/c900604f41b41b9bd88e0f6feb266fdef195cd9a/server/kucoin-quote-cache.mjs)
-- [chainjump-solver · src/pricing.rs](https://github.com/chainjump/chainjump-solver/blob/0bb34f0d3fd418c36b91765dd83fd08fb7a461bc/src/pricing.rs)
+- [chainjump-website · src/lib/quote.ts](https://github.com/chainjump/chainjump-website/blob/0354c064cb4c071913014340cc60a04d3422e4fa/src/lib/quote.ts)
+- [chainjump-website · src/lib/monero-network.ts](https://github.com/chainjump/chainjump-website/blob/0354c064cb4c071913014340cc60a04d3422e4fa/src/lib/monero-network.ts)
+- [chainjump-website · src/components/IntentForm.tsx](https://github.com/chainjump/chainjump-website/blob/0354c064cb4c071913014340cc60a04d3422e4fa/src/components/IntentForm.tsx)
+- [chainjump-website · server/kucoin-quote-cache.mjs](https://github.com/chainjump/chainjump-website/blob/0354c064cb4c071913014340cc60a04d3422e4fa/server/kucoin-quote-cache.mjs)
+- [chainjump-solver · src/pricing.rs](https://github.com/chainjump/chainjump-solver/blob/5d3b1fea3d67f62b55a3699925b838813d65f52d/src/pricing.rs)

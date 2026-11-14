@@ -1,0 +1,20 @@
+{
+  "balances_wei": {
+    "0x494c9f141b52d6bae20f40021cc96ed9f44b4b08": 9212837814710271,
+    "0x74e4152ff1cf35cf07a96bfed0cc159709d26d55": 3703043475151560
+  },
+  "nonces": {
+    "0x494c9f141b52d6bae20f40021cc96ed9f44b4b08": {
+      "address": "0x494c9f141b52d6bae20f40021cc96ed9f44b4b08",
+      "latest": 90,
+      "pending": 90,
+      "providers": 2
+    },
+    "0x74e4152ff1cf35cf07a96bfed0cc159709d26d55": {
+      "address": "0x74e4152ff1cf35cf07a96bfed0cc159709d26d55",
+      "latest": 88,
+      "pending": 88,
+      "providers": 2
+    }
+  }
+}

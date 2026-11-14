@@ -1,0 +1,588 @@
+{
+  "recorded_at": "2026-11-13T22:49:50.598828+00:00",
+  "wallet_upgrade": {
+    "updated_at": "2026-11-13T22:29:48.514839+00:00",
+    "previous_version": "v0.18.5.1",
+    "version": "v0.18.5.4",
+    "archive_sha256": "ba2928962c101b609434bf8c1b43ad59ebe96c5525977284ca599d8bf0f02d10",
+    "signature_verified": true,
+    "backup": "/var/backups/chainjump/wallet-before-v0.18.5.4-20261113.tar.gpg",
+    "backup_bytes_verified": true,
+    "backup_files": 6,
+    "old_installation_retained": true,
+    "modified_paths": [
+      "/usr/local/libexec/chainjump-monero-wallet-rpc",
+      "/usr/local/bin/monero-wallet-rpc",
+      "/usr/local/bin/monero-wallet-cli"
+    ],
+    "repository_source_changes": false,
+    "timeout_settings_changed": false,
+    "service_active": true,
+    "running_executable": "/opt/monero-x86_64-linux-gnu-v0.18.5.4/monero-wallet-rpc",
+    "wallet_identity_unchanged": true,
+    "balance_unchanged": true,
+    "pending_transactions": 0,
+    "frozen_outputs": 0,
+    "new_version_offline_backup_restore_verified": true,
+    "temporary_restore_removed": true
+  },
+  "method": {
+    "scope": "Nine user-supplied Monero nodes plus the previous MoneroSafe primary as a baseline",
+    "wallet": "Official verified monero-wallet-rpc v0.18.5.4, one existing wallet, one preparation at a time",
+    "requests": "transfer, account 0, 363266522 atomic XMR, priority 2, ring size 16, do_not_relay=true, self destination",
+    "sensitive_return_fields_requested": false,
+    "pattern": "Four sequential preparations per group; five seconds between groups. Three screening groups per compatible provider, then up to five additional groups for the leading three.",
+    "early_stop": "Stop a provider after an error or a preparation exceeding the solver's 30-second timeout; the probe waits up to 300 seconds to observe completion, then waits for wallet responsiveness before continuing.",
+    "wallet_request_count": 84,
+    "wallet_payment_relay_count": 0,
+    "direct_public_data_test": "Four sequential full compressed output-distribution fetches on each TLS-incompatible endpoint using HTTP, 45-second deadline; no wallet/payment data sent in these HTTP tests.",
+    "tls_verification_disabled": false,
+    "diagnostic_proxies_used": false,
+    "limitations": [
+      "Single host and a finite observation window; samples differ because slow providers were stopped early.",
+      "Unrelayed self-payments measure wallet construction, not full solver preflight, reservation of distinct inputs, bidding, proof production, or settlement.",
+      "Public-data HTTP timings are not directly comparable with complete wallet-preparation timings.",
+      "This comparison does not prove the cause of the long delays or establish deliberate rate limiting."
+    ]
+  },
+  "wallet_results": [
+    {
+      "provider": "chad",
+      "url": "https://chad.fiatfaucet.com:443",
+      "requests": 19,
+      "completed_unrelayed": 19,
+      "completed_within_solver_timeout": 18,
+      "over_30_seconds": 1,
+      "errors": 0,
+      "median_seconds": 1.4836,
+      "p95_seconds": 110.5811,
+      "maximum_seconds": 110.5811,
+      "complete_four_preparation_bursts": 4,
+      "slowest_complete_burst_seconds": 7.3102,
+      "slow_or_failed_requests": [
+        {
+          "pass": "wallet-finalists",
+          "burst": 2,
+          "ordinal": 2,
+          "seconds": 26.9946,
+          "status": "prepared_without_relay"
+        },
+        {
+          "pass": "wallet-finalists",
+          "burst": 2,
+          "ordinal": 3,
+          "seconds": 110.5811,
+          "status": "prepared_without_relay"
+        }
+      ]
+    },
+    {
+      "provider": "kowalski",
+      "url": "https://kowalski.fiatfaucet.com:443",
+      "requests": 32,
+      "completed_unrelayed": 32,
+      "completed_within_solver_timeout": 32,
+      "over_30_seconds": 0,
+      "errors": 0,
+      "median_seconds": 0.5359,
+      "p95_seconds": 8.1604,
+      "maximum_seconds": 21.8797,
+      "complete_four_preparation_bursts": 8,
+      "slowest_complete_burst_seconds": 23.8001,
+      "slow_or_failed_requests": [
+        {
+          "pass": "wallet-screening",
+          "burst": 1,
+          "ordinal": 1,
+          "seconds": 21.8797,
+          "status": "prepared_without_relay"
+        }
+      ]
+    },
+    {
+      "provider": "cakewallet",
+      "url": "https://xmr-node.cakewallet.com:18081",
+      "requests": 30,
+      "completed_unrelayed": 30,
+      "completed_within_solver_timeout": 29,
+      "over_30_seconds": 1,
+      "errors": 0,
+      "median_seconds": 0.5324,
+      "p95_seconds": 10.8763,
+      "maximum_seconds": 43.2918,
+      "complete_four_preparation_bursts": 7,
+      "slowest_complete_burst_seconds": 12.3761,
+      "slow_or_failed_requests": [
+        {
+          "pass": "wallet-screening",
+          "burst": 1,
+          "ordinal": 4,
+          "seconds": 10.8763,
+          "status": "prepared_without_relay"
+        },
+        {
+          "pass": "wallet-finalists",
+          "burst": 5,
+          "ordinal": 2,
+          "seconds": 43.2918,
+          "status": "prepared_without_relay"
+        }
+      ]
+    },
+    {
+      "provider": "monerodice",
+      "url": "https://xmr.monerodice.pro:18089",
+      "requests": 1,
+      "completed_unrelayed": 1,
+      "completed_within_solver_timeout": 0,
+      "over_30_seconds": 1,
+      "errors": 0,
+      "median_seconds": 121.1805,
+      "p95_seconds": 121.1805,
+      "maximum_seconds": 121.1805,
+      "complete_four_preparation_bursts": 0,
+      "slowest_complete_burst_seconds": null,
+      "slow_or_failed_requests": [
+        {
+          "pass": "wallet-screening",
+          "burst": 1,
+          "ordinal": 1,
+          "seconds": 121.1805,
+          "status": "prepared_without_relay"
+        }
+      ]
+    },
+    {
+      "provider": "monerodevs",
+      "url": "https://node.monerodevs.org:18089",
+      "requests": 1,
+      "completed_unrelayed": 1,
+      "completed_within_solver_timeout": 0,
+      "over_30_seconds": 1,
+      "errors": 0,
+      "median_seconds": 53.3748,
+      "p95_seconds": 53.3748,
+      "maximum_seconds": 53.3748,
+      "complete_four_preparation_bursts": 0,
+      "slowest_complete_burst_seconds": null,
+      "slow_or_failed_requests": [
+        {
+          "pass": "wallet-screening",
+          "burst": 1,
+          "ordinal": 1,
+          "seconds": 53.3748,
+          "status": "prepared_without_relay"
+        }
+      ]
+    },
+    {
+      "provider": "monerosafe_baseline",
+      "url": "https://node.monerosafe.com:443",
+      "requests": 1,
+      "completed_unrelayed": 0,
+      "completed_within_solver_timeout": 0,
+      "over_30_seconds": 1,
+      "errors": 1,
+      "median_seconds": 300.082,
+      "p95_seconds": 300.082,
+      "maximum_seconds": 300.082,
+      "complete_four_preparation_bursts": 0,
+      "slowest_complete_burst_seconds": null,
+      "slow_or_failed_requests": [
+        {
+          "pass": "wallet-screening",
+          "burst": 1,
+          "ordinal": 1,
+          "seconds": 300.082,
+          "status": "failed"
+        }
+      ]
+    }
+  ],
+  "tls_and_basic_rpc_results": [
+    {
+      "name": "monero_st",
+      "url": "https://monero.st:18089",
+      "checked_at": "2026-11-13T22:28:09.922862+00:00",
+      "tls_eligible": false,
+      "ips": [
+        "80.71.235.39"
+      ],
+      "error": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1000)",
+      "error_type": "SSLCertVerificationError",
+      "elapsed_seconds": 0.1875
+    },
+    {
+      "name": "rucknium",
+      "url": "https://rucknium.me:18081",
+      "checked_at": "2026-11-13T22:28:09.924491+00:00",
+      "tls_eligible": false,
+      "ips": [
+        "95.217.143.178"
+      ],
+      "error": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1000)",
+      "error_type": "SSLCertVerificationError",
+      "elapsed_seconds": 0.2144
+    },
+    {
+      "name": "chad",
+      "url": "https://chad.fiatfaucet.com:443",
+      "checked_at": "2026-11-13T22:28:09.927695+00:00",
+      "tls_eligible": true,
+      "ips": [
+        "2604:4500:8:2cf::106",
+        "46.21.152.106"
+      ],
+      "tls_fingerprint": "051a5d5a6c19f6b3dcabc84b950c52a7bea8c8cf583da0d16fb97e98ea908d93",
+      "tls_remote_ip": "46.21.152.106",
+      "info_seconds": 0.6506,
+      "http_status": 200,
+      "info": {
+        "height": 3805800,
+        "status": "OK",
+        "nettype": "mainnet",
+        "mainnet": true,
+        "synchronized": true,
+        "busy_syncing": false,
+        "offline": false,
+        "untrusted": false,
+        "restricted": true,
+        "version": ""
+      },
+      "rpc_eligible": true,
+      "elapsed_seconds": 1.0718
+    },
+    {
+      "name": "cakewallet",
+      "url": "https://xmr-node.cakewallet.com:18081",
+      "checked_at": "2026-11-13T22:28:10.113458+00:00",
+      "tls_eligible": true,
+      "ips": [
+        "172.235.167.196"
+      ],
+      "tls_fingerprint": "0d9fad5ac6cf3232f066d0fab967069ea28e00bf0970dc37122fe605ae80adfb",
+      "tls_remote_ip": "172.235.167.196",
+      "info_seconds": 0.1096,
+      "http_status": 200,
+      "info": {
+        "height": 3805800,
+        "status": "OK",
+        "nettype": "mainnet",
+        "mainnet": true,
+        "synchronized": true,
+        "busy_syncing": false,
+        "offline": false,
+        "untrusted": false,
+        "restricted": true,
+        "version": ""
+      },
+      "rpc_eligible": true,
+      "elapsed_seconds": 0.2283
+    },
+    {
+      "name": "xmr_tw",
+      "url": "https://opennode.xmr-tw.org:18089",
+      "checked_at": "2026-11-13T22:28:10.141611+00:00",
+      "tls_eligible": false,
+      "ips": [
+        "135.148.45.230",
+        "192.99.8.110",
+        "207.66.71.46",
+        "213.165.76.129",
+        "37.187.74.171"
+      ],
+      "error": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'opennode.xmr-tw.org'. (_ssl.c:1000)",
+      "error_type": "SSLCertVerificationError",
+      "elapsed_seconds": 0.4168
+    },
+    {
+      "name": "monerodevs",
+      "url": "https://node.monerodevs.org:18089",
+      "checked_at": "2026-11-13T22:28:10.345654+00:00",
+      "tls_eligible": true,
+      "ips": [
+        "192.99.8.110"
+      ],
+      "tls_fingerprint": "4ef40f6e183105ae2cc80d64df840d8dba838d7338f7d036d5f8091bd3865ac2",
+      "tls_remote_ip": "192.99.8.110",
+      "info_seconds": 0.3619,
+      "http_status": 200,
+      "info": {
+        "height": 3805800,
+        "status": "OK",
+        "nettype": "mainnet",
+        "mainnet": true,
+        "synchronized": true,
+        "busy_syncing": false,
+        "offline": false,
+        "untrusted": false,
+        "restricted": true,
+        "version": ""
+      },
+      "rpc_eligible": true,
+      "elapsed_seconds": 0.7688
+    },
+    {
+      "name": "monerodice",
+      "url": "https://xmr.monerodice.pro:18089",
+      "checked_at": "2026-11-13T22:28:10.560534+00:00",
+      "tls_eligible": true,
+      "ips": [
+        "45.84.59.11"
+      ],
+      "tls_fingerprint": "4fe3a9ec792152124e46e1982bb8007492578afadf4285567567f363e73dc119",
+      "tls_remote_ip": "45.84.59.11",
+      "info_seconds": 0.0895,
+      "http_status": 200,
+      "info": {
+        "height": 3805800,
+        "status": "OK",
+        "nettype": "mainnet",
+        "mainnet": true,
+        "synchronized": true,
+        "busy_syncing": false,
+        "offline": false,
+        "untrusted": false,
+        "restricted": true,
+        "version": ""
+      },
+      "rpc_eligible": true,
+      "elapsed_seconds": 0.2223
+    },
+    {
+      "name": "kowalski",
+      "url": "https://kowalski.fiatfaucet.com:443",
+      "checked_at": "2026-11-13T22:28:10.786442+00:00",
+      "tls_eligible": true,
+      "ips": [
+        "5.255.102.92"
+      ],
+      "tls_fingerprint": "bb2cd941157de428cb857759566df4b408b398943f4900e2304b3c4b7d3874b1",
+      "tls_remote_ip": "5.255.102.92",
+      "info_seconds": 0.1138,
+      "http_status": 200,
+      "info": {
+        "height": 3805800,
+        "status": "OK",
+        "nettype": "mainnet",
+        "mainnet": true,
+        "synchronized": true,
+        "busy_syncing": false,
+        "offline": false,
+        "untrusted": false,
+        "restricted": true,
+        "version": ""
+      },
+      "rpc_eligible": true,
+      "elapsed_seconds": 0.2243
+    },
+    {
+      "name": "mullvad",
+      "url": "https://monero.mullvad.net:18081",
+      "checked_at": "2026-11-13T22:28:11.005084+00:00",
+      "tls_eligible": false,
+      "ips": [
+        "185.213.154.83",
+        "2a03:1b20:5:f011::83"
+      ],
+      "error": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1000)",
+      "error_type": "SSLCertVerificationError",
+      "elapsed_seconds": 0.1797
+    },
+    {
+      "name": "monerosafe_baseline",
+      "url": "https://node.monerosafe.com:443",
+      "checked_at": "2026-11-13T22:28:11.015261+00:00",
+      "tls_eligible": true,
+      "ips": [
+        "57.129.96.238"
+      ],
+      "tls_fingerprint": "b5c5c94f2803844c3a7a9f5a6bf8217f36f7e61317b55618b8a6c8c6e5633beb",
+      "tls_remote_ip": "57.129.96.238",
+      "info_seconds": 0.1251,
+      "http_status": 200,
+      "info": {
+        "height": 3805800,
+        "status": "OK",
+        "nettype": "mainnet",
+        "mainnet": true,
+        "synchronized": true,
+        "busy_syncing": false,
+        "offline": false,
+        "untrusted": false,
+        "restricted": true,
+        "version": ""
+      },
+      "rpc_eligible": true,
+      "elapsed_seconds": 0.2684
+    }
+  ],
+  "public_data_results": [
+    {
+      "provider": "monero_st",
+      "url": "http://monero.st:18089",
+      "requests": 4,
+      "valid_responses": 4,
+      "seconds": [
+        0.159111,
+        0.123331,
+        0.116076,
+        0.110708
+      ],
+      "remote_ips": [
+        "80.71.235.39"
+      ],
+      "tls_eligible": false,
+      "wallet_used": false
+    },
+    {
+      "provider": "rucknium",
+      "url": "http://rucknium.me:18081",
+      "requests": 4,
+      "valid_responses": 4,
+      "seconds": [
+        0.298674,
+        6.373908,
+        0.533806,
+        0.294154
+      ],
+      "remote_ips": [
+        "95.217.143.178"
+      ],
+      "tls_eligible": false,
+      "wallet_used": false
+    },
+    {
+      "provider": "xmr_tw",
+      "url": "http://opennode.xmr-tw.org:18089",
+      "requests": 4,
+      "valid_responses": 3,
+      "seconds": [
+        0.848618,
+        4.473497,
+        45.000653,
+        0.916766
+      ],
+      "remote_ips": [
+        "135.148.45.230",
+        "192.99.8.110",
+        "207.66.71.46"
+      ],
+      "tls_eligible": false,
+      "wallet_used": false
+    },
+    {
+      "provider": "mullvad",
+      "url": "http://monero.mullvad.net:18081",
+      "requests": 4,
+      "valid_responses": 4,
+      "seconds": [
+        0.220495,
+        0.232547,
+        0.228991,
+        0.493144
+      ],
+      "remote_ips": [
+        "185.213.154.83"
+      ],
+      "tls_eligible": false,
+      "wallet_used": false
+    }
+  ],
+  "chain_agreement": [
+    {
+      "provider": "chad",
+      "url": "https://chad.fiatfaucet.com:443",
+      "tip_height": 3805810,
+      "checked_height": 3805808,
+      "block_hash": "77eaac96d81bbb3e4c65234b64032ba1ff40659283e6515eb6e2a6fcb18b72af",
+      "block_blob_bytes": 2073,
+      "seconds": 0.6934,
+      "status": "OK"
+    },
+    {
+      "provider": "cakewallet",
+      "url": "https://xmr-node.cakewallet.com:18081",
+      "tip_height": 3805810,
+      "checked_height": 3805808,
+      "block_hash": "77eaac96d81bbb3e4c65234b64032ba1ff40659283e6515eb6e2a6fcb18b72af",
+      "block_blob_bytes": 2073,
+      "seconds": 0.1103,
+      "status": "OK"
+    },
+    {
+      "provider": "kowalski",
+      "url": "https://kowalski.fiatfaucet.com:443",
+      "tip_height": 3805810,
+      "checked_height": 3805808,
+      "block_hash": "77eaac96d81bbb3e4c65234b64032ba1ff40659283e6515eb6e2a6fcb18b72af",
+      "block_blob_bytes": 2073,
+      "seconds": 0.1064,
+      "status": "OK"
+    }
+  ],
+  "selection": {
+    "ranking": [
+      {
+        "rank": 1,
+        "provider": "kowalski",
+        "url": "https://kowalski.fiatfaucet.com:443",
+        "role": "primary"
+      },
+      {
+        "rank": 2,
+        "provider": "cakewallet",
+        "url": "https://xmr-node.cakewallet.com:18081",
+        "role": "fallback"
+      },
+      {
+        "rank": 3,
+        "provider": "chad",
+        "url": "https://chad.fiatfaucet.com:443",
+        "role": "fallback"
+      }
+    ],
+    "basis": "Relative preference among endpoints compatible with the unchanged verified-HTTPS policy, prioritizing successful wallet preparations within 30 seconds, then typical and worst observed latency.",
+    "qualification": "Provisional relative ranking, not a claim that three reliable providers have been qualified. Only Kowalski stayed below 30 seconds on every latest wallet sample. Earlier standalone direct-data probes also recorded a 45-second Kowalski timeout.",
+    "diversity": "Kowalski and Chad share the fiatfaucet.com domain; independent operation has not been established.",
+    "configuration_applied": false,
+    "original_primary_restored": "https://node.monerosafe.com:443"
+  },
+  "historical_context": {
+    "most_recent_failed_run_primary": "MoneroSafe via the existing deployment-test forwarding proxy; failover had not begun",
+    "cake_prior_observation": "A subsequent standalone diagnostic recorded a 33.111-second output-distribution request; the upgraded-wallet comparison again produced an over-30-second Cake preparation."
+  },
+  "scope_checks": {
+    "deployment_suite_run": false,
+    "new_intents": 0,
+    "funds_spent": 0,
+    "proof_requests": 0,
+    "solver_logic_changed": false,
+    "timeout_settings_changed": false,
+    "new_admission_or_restart_policy": false,
+    "repository_changes": false,
+    "extra_wallet_restart_to_clear_probes": false,
+    "repos": {
+      "chainjump-solver": {
+        "clean": true,
+        "ahead_behind": "0\t0",
+        "head": "5d3b1fea3d67f62b55a3699925b838813d65f52d"
+      },
+      "chainjump-deployment-test": {
+        "clean": true,
+        "ahead_behind": "0\t0",
+        "head": "e2d1d6900b09da6edb8b7faa493524a96a4e3ada"
+      },
+      "chainjump-website": {
+        "clean": true,
+        "ahead_behind": "0\t0",
+        "head": "1a3cf0f929a3ce24a351786cd93141e353eabaf5"
+      },
+      "chainjump": {
+        "clean": true,
+        "ahead_behind": "0\t0",
+        "head": "f15a5a5b7409d968e8c10b6382ae7f2ced364870"
+      }
+    }
+  }
+}

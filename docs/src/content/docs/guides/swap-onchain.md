@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-New swaps are paused while matching funded solver capacity is unavailable. The [current Ethereum mainnet contract](https://etherscan.io/address/0x7ea16b68e3eb699cf12c5485e58d396fce578254) binds the SP1 6.10.0 guest. Directly creating an intent does not supply a solver. [September history and refunds](https://chainjump.org/september/#history) remain available on the previous contract.
+New swaps are paused while matching funded solver capacity is unavailable. The [current Ethereum mainnet contract](https://etherscan.io/address/0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e) binds the SP1 6.10.0 guest. Directly creating an intent does not supply a solver. [September history and refunds](https://chainjump.org/september/#history) remain available on the previous contract.
 
 To create an intent, call `createIntent`. Set the transaction's **ETH value** to the amount you want to swap, with additional ETH in your wallet for gas.
 
@@ -34,8 +34,8 @@ You can submit the signed transaction through Etherscan's [Broadcast Transaction
 ## Sources
 
 - [Contract implementation](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/contracts/src/EthXmrIntentSwap.sol)
-- [Mainnet deployment](https://github.com/chainjump/chainjump-website/blob/c900604f41b41b9bd88e0f6feb266fdef195cd9a/src/lib/fixtures/mainnet-deployment.json)
-- [Monero address format](https://github.com/chainjump/chainjump-website/blob/c900604f41b41b9bd88e0f6feb266fdef195cd9a/src/lib/monero.ts)
-- [Height and difficulty selection](https://github.com/chainjump/chainjump-website/blob/c900604f41b41b9bd88e0f6feb266fdef195cd9a/src/lib/monero-network.ts)
+- [Mainnet deployment](https://github.com/chainjump/chainjump-website/blob/0354c064cb4c071913014340cc60a04d3422e4fa/src/lib/fixtures/mainnet-deployment.json)
+- [Monero address format](https://github.com/chainjump/chainjump-website/blob/0354c064cb4c071913014340cc60a04d3422e4fa/src/lib/monero.ts)
+- [Height and difficulty selection](https://github.com/chainjump/chainjump-website/blob/0354c064cb4c071913014340cc60a04d3422e4fa/src/lib/monero-network.ts)
 
-- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/c900604f41b41b9bd88e0f6feb266fdef195cd9a/README.md)
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/0354c064cb4c071913014340cc60a04d3422e4fa/README.md)

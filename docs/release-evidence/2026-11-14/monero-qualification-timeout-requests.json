@@ -1,0 +1,219 @@
+[
+  {
+    "timestamp": "2026-11-14T01:20:50.251846Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_info",
+    "rpc.host": "127.0.0.1",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:50.252553Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_info",
+    "rpc.host": "xmr-node.cakewallet.com",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:50.252720Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_info",
+    "rpc.host": "chad.fiatfaucet.com",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:50.293520Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_info",
+    "rpc.host": "xmr-node.cakewallet.com",
+    "rpc.elapsed_ms": "40"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:50.293782Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_block",
+    "rpc.host": "xmr-node.cakewallet.com",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:50.298413Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_block",
+    "rpc.host": "xmr-node.cakewallet.com",
+    "rpc.elapsed_ms": "4"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:50.298725Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_block_header_by_height",
+    "rpc.host": "xmr-node.cakewallet.com",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:50.300381Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_info",
+    "rpc.host": "127.0.0.1",
+    "rpc.elapsed_ms": "48"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:50.300541Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_block",
+    "rpc.host": "127.0.0.1",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:50.301547Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_block_header_by_height",
+    "rpc.host": "xmr-node.cakewallet.com",
+    "rpc.elapsed_ms": "2"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:50.744091Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_info",
+    "rpc.host": "chad.fiatfaucet.com",
+    "rpc.elapsed_ms": "491"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:50.744263Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_block",
+    "rpc.host": "chad.fiatfaucet.com",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:50.884271Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_block",
+    "rpc.host": "chad.fiatfaucet.com",
+    "rpc.elapsed_ms": "140"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:50.884530Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_block_header_by_height",
+    "rpc.host": "chad.fiatfaucet.com",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:51.024398Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_block_header_by_height",
+    "rpc.host": "chad.fiatfaucet.com",
+    "rpc.elapsed_ms": "139"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:52.801583Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_block_header_by_height",
+    "rpc.host": "chad.fiatfaucet.com",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:52.802087Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_block_header_by_height",
+    "rpc.host": "xmr-node.cakewallet.com",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:52.804185Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_block_header_by_height",
+    "rpc.host": "xmr-node.cakewallet.com",
+    "rpc.elapsed_ms": "2"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:52.804342Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_block_header_by_height",
+    "rpc.host": "xmr-node.cakewallet.com",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:52.806360Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_block_header_by_height",
+    "rpc.host": "xmr-node.cakewallet.com",
+    "rpc.elapsed_ms": "2"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:52.806548Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_transactions",
+    "rpc.host": "xmr-node.cakewallet.com",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:52.811860Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_transactions",
+    "rpc.host": "xmr-node.cakewallet.com",
+    "rpc.elapsed_ms": "5"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:52.812012Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_transactions",
+    "rpc.host": "xmr-node.cakewallet.com",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:52.818224Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_transactions",
+    "rpc.host": "xmr-node.cakewallet.com",
+    "rpc.elapsed_ms": "6"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:52.941533Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_block_header_by_height",
+    "rpc.host": "chad.fiatfaucet.com",
+    "rpc.elapsed_ms": "139"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:52.941804Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_block_header_by_height",
+    "rpc.host": "chad.fiatfaucet.com",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:53.081553Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_block_header_by_height",
+    "rpc.host": "chad.fiatfaucet.com",
+    "rpc.elapsed_ms": "139"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:53.081793Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_transactions",
+    "rpc.host": "chad.fiatfaucet.com",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:53.222003Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_transactions",
+    "rpc.host": "chad.fiatfaucet.com",
+    "rpc.elapsed_ms": "140"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:53.222181Z",
+    "event": "monero_rpc_started",
+    "rpc.operation": "get_transactions",
+    "rpc.host": "chad.fiatfaucet.com",
+    "rpc.queue_ms": "0"
+  },
+  {
+    "timestamp": "2026-11-14T01:20:53.361870Z",
+    "event": "monero_rpc_completed",
+    "rpc.operation": "get_transactions",
+    "rpc.host": "chad.fiatfaucet.com",
+    "rpc.elapsed_ms": "139"
+  }
+]

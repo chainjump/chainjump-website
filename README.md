@@ -1,11 +1,9 @@
 # Chainjump website
 
-The [2026-11-12 release status](docs/RELEASE_STATUS_2026-11-12.md) records the
-verified SP1 6.10 proof, frozen sources and binaries, paused website publication,
-and the remaining live-suite and service handoff work. The current full suite has
-not passed: the earlier concurrent run settled all four swaps but failed its
-Monero failover check. The wallet TLS fix passed an actual connection test against
-all three configured HTTPS daemons. A fresh full run awaits its proof-account reserve.
+The [2026-11-14 release status](docs/RELEASE_STATUS_2026-11-14.md) records the
+current SP1 6.10 release, verified deployment and live-suite evidence. Public
+creation remains paused; the 2 XMR website cap and the 0.002 XMR rehearsal budget
+remain separate settings. Historical failed runs retain their original results.
 
 This private repository is the source of truth for the application at
 [`chainjump.org`](https://chainjump.org) and the Astro Starlight documentation
@@ -13,7 +11,7 @@ at [`docs.chainjump.org`](https://docs.chainjump.org).
 
 The application creates ETH-to-XMR intents against the immutable Ethereum
 mainnet contract at
-[`0x7ea16b68e3eb699cf12c5485e58d396fce578254`](https://etherscan.io/address/0x7ea16b68e3eb699cf12c5485e58d396fce578254),
+[`0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e`](https://etherscan.io/address/0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e),
 which binds the SP1 6.10.0 guest. September history and refunds remain available
 at [`/september/#history`](https://chainjump.org/september/#history).
 It has no hosted wallet or user-account service. A small backend indexes all
@@ -156,11 +154,11 @@ The website neither submits settlements nor queries that mapping, so no browser
 nullifier calculation or event-decoding changes are needed.
 
 The current bindings in `src/lib/contract.ts` identify the deployment read back
-through both configured Ethereum endpoints on 2026-11-13:
+through both configured Ethereum endpoints on 2026-11-14:
 
-- Deployment block: `26,407,528`.
+- Deployment block: `26,409,701`.
 - Deployment transaction:
-  [`0xdb90a27c60f2c1409a9cd5cbb1a454e17c48c1dc5de9754ecf67b379e5f3b4f2`](https://etherscan.io/tx/0xdb90a27c60f2c1409a9cd5cbb1a454e17c48c1dc5de9754ecf67b379e5f3b4f2).
+  [`0xb3dc28905c97b5892685262553eca5425b3f2a28e0e1241179759ebc20dc5f17`](https://etherscan.io/tx/0xb3dc28905c97b5892685262553eca5425b3f2a28e0e1241179759ebc20dc5f17).
 - Runtime Keccak-256:
   `0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2`.
 
@@ -169,7 +167,7 @@ The public deployment record and runtime bytecode are retained in
 separate readback matched the canonical creation transaction and all seven
 immutable getters, and reproduced the previously simulated runtime byte for byte.
 The source deployment record is the harness's
-`reports/sp1-6.10.0-20261113-full/deployment.json`; private run journals and RPC
+`reports/sp1-6.10.0-20261113-r2/deployment.json`; private run journals and RPC
 credentials are not copied into this repository. Address, history start block, and runtime
 hash must be updated together. The backend checks the reviewed deployment before
 opening its loopback listener; its exact runtime hash also pins the immutable
@@ -178,9 +176,10 @@ than querying independent public Ethereum providers.
 
 ### Live cutover and previous intents
 
-The current index uses `/var/lib/chainjump-api/history-sp1-6.10.0-20261113-full.sqlite`.
-The earlier November rehearsal index remains at `history-sp1-6.10.0.sqlite`;
-all 17 intents on that contract are closed, and its database is retained as historical evidence.
+The current index uses `/var/lib/chainjump-api/history-sp1-6.10.0-20261114.sqlite`.
+The earlier November rehearsal indexes remain at `history-sp1-6.10.0.sqlite`
+and `history-sp1-6.10.0-20261113-full.sqlite`. Both contracts are drained;
+their databases are retained as historical evidence.
 `chainjump-september-api.service` retains the original `history.sqlite` and
 serves `/september/api/` through loopback port 8788. The September view uses
 `v05-mainnet-deployment.json` for every history, receipt and refund check and

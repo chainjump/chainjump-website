@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-13",
+  "reviewedAt": "2026-11-14",
   "repositories": {
     "chainjump-website": {
-      "revision": "c900604f41b41b9bd88e0f6feb266fdef195cd9a",
+      "revision": "0354c064cb4c071913014340cc60a04d3422e4fa",
       "files": {
         "src/components/IntentForm.tsx": "16de8a4491cc770154b83ba8679a76909b7e5a78489cd97911da554d994ac69c",
         "src/lib/monero.ts": "c37057dd118bb7f3a67f1e65f9b3f6193efe7aea7e274440ede8bbee89b8e504",
@@ -19,14 +19,14 @@
         "src/lib/amounts.ts": "49611871e014b9c267c19f7092c2a08841ec420960c615d8954129d2dd659a50",
         "package.json": "c6ee64d07484eae10299facd441d56a9c3defb93466ff5722cca8432f033250b",
         "deploy/deploy.sh": "e3f2756d4ed47ee85d9211a736feea2ba9449e64c630425b531b4ba10f1001a9",
-        "server/api.mjs": "921e1fedb8a52f97cdecee6df6fad196389d0ee26899c31b55be8ce1d3e9afe4",
+        "server/api.mjs": "cf6aa0154bab75a2dfb011b5b2a65b48ef711410528218950d70afa9c8038914",
         "server/rpc.mjs": "54209102bcf16d25e7ff05b4aa2a96836d93024bbc36e9074dcb55a0faeacb0c",
         "deploy/nginx/chainjump.conf": "ff9f988f3446f2ad63302fa96748527a0f9d90dde6eb0dc39b4651649251672f",
         "src/lib/fixtures/v05-mainnet-deployment.json": "a5661c2be16ce3f899b214943fcc8206494d6ec60e1da5a1d352d02fddeae8a8",
         "src/lib/availability.ts": "35c6c86717d5f1736ede0084c49037a6d3216b6ba7b054ed839333a4ce0387f4",
         "src/components/TestingNotice.tsx": "5760b41e64a72892fdb6e18b6d841553bc8345eb5112057c79bbb8b2c470b43f",
         "src/App.tsx": "3f13f649a59d6ff5ca4c0e48c0f2225e2ac96a58a491ef69d404eb564fc4ddcb",
-        "src/lib/fixtures/mainnet-deployment.json": "9634476c8d6d44f518cfadec0cd002fc09b6fe57e05619428280cad30e31b77a"
+        "src/lib/fixtures/mainnet-deployment.json": "57d6b4fb571fe51127e366e9d1494d615b7e594493e95cdd794ba83e0bd30707"
       }
     },
     "chainjump": {
@@ -53,7 +53,7 @@
       }
     },
     "chainjump-solver": {
-      "revision": "0bb34f0d3fd418c36b91765dd83fd08fb7a461bc",
+      "revision": "5d3b1fea3d67f62b55a3699925b838813d65f52d",
       "files": {
         "src/pricing.rs": "8be03718150954d85a5d531d990161825edadaebed3d36a7ac85f036dcf91250",
         "src/preflight.rs": "768263cdffd6458d94a4e69b8f9053cc3485c25a94e427391dbfb1db666db768",
@@ -70,7 +70,7 @@
         "src/ethereum.rs": "034462d292e7678b0a30de31f512a468171f4df093e9828e7cac8c8debfa5ce5",
         "src/runner.rs": "23c11b88ebdc8356e28691eb74eb5c283ce2812d619d977e085fac796a54cb7c",
         "src/monero.rs": "abfb9427719b3ea577da56dd824f651cdd351c66fcd02f7ec924a5b84527c909",
-        "docs/OPERATIONS.md": "72e84a3c9be21255b30ac91fd10a34e8da21bd4991f85f152601fe3298cfef37",
+        "docs/OPERATIONS.md": "95c4998440df7d73134f01e8a6319054f8d95d83fed8c3297a591007567157d3",
         "docs/BID_PIPELINING.md": "e8fabf548204620ae814e34e221a34df410f0215c17907c18a27265fd2bcc981",
         "src/admission.rs": "9b1f10d0d4bf167e34ad41f5804670e3e8c7668f1294779a1aae1d9bce1daf1d",
         "src/workflow.rs": "819d6f3d01a6b7a5955473c2c63a2e4bff0946b50b4661dff62bfa087f142a2f",
@@ -80,7 +80,7 @@
         "crates/sp1/src/proof_network.rs": "93bb7eaa607e00548e98360ed5ef1d4e62e3393e47c8344aac4ec2babcb8eb64",
         "src/proof.rs": "284e0600b98a254e842f754984cdeecc0636fb4f306a7b0166b9ff3a4b9338b1",
         "src/proof_wire.rs": "94c570a49e783602de4f7dcf2f0fe169228d3000970c5764e577681cf742b5a8",
-        "docs/VALIDATION.md": "c536ea9cc113310c4b0932f17c905dc4b6294571f3860cfb4c673b066ab7a905",
+        "docs/VALIDATION.md": "fd2c5d8561dce8855335d580bf452f0905a86175771a27e5c7996d678876cb12",
         "docs/DEPLOYMENT_CHECKLIST.md": "afc819e10206b717ba8b9a3a2c43d85b496e677b136cdadce9afe5e3bb2fa989",
         "docs/DEPENDENCY_REVIEW_2026-11-12.md": "038d0fcac7788f87bda35ec6236d94d61990bdc2005d67c6d15039e73504065e",
         "src/monero_rpc.rs": "ac66689ffdc0c2d230906edd0e7a0967d6da96b4a5f7cea8a2e902dbfc16cd76"
@@ -94,10 +94,10 @@
       }
     },
     "chainjump-deployment-test": {
-      "revision": "3d2d66d6c080c5b8e82bc130448c36120fe42b0a",
+      "revision": "bb9e0c4807268b9e14167c35d1cbec334acdc197",
       "files": {
-        "revisions.toml": "3a57f45307c6a41e42b1e3b4fbb2c2714d531915e61b38eabd15f59b3938a0b1",
-        "README.md": "0593957bc16757f24a69fa1d70a7e19c5ab3a6a3edac2c65f8489b8f024e9987",
+        "revisions.toml": "1c1bd2f054d91a7709fb97be13b24bf878c133ce4c04289d1f74be7e79750b9b",
+        "README.md": "a06e009adce3037a23b0622c62f3388b5dbc59a7ae823d3fa290ef953082b023",
         "docs/RUNBOOK.md": "08f699cc62825e61c93acc5a580339f9c32d6c25f00ceef4a9acdfef8e132dca",
         "docs/PROVIDER-QUALIFICATION-2026-11-12.md": "74fbd05cd58b909be47b16abffc620630625801f427a8120b298bf8a8c06e035"
       }
@@ -409,13 +409,13 @@
     }
   },
   "deploymentObservation": {
-    "checkedAt": "2026-11-13T17:27:29Z",
-    "address": "0x7ea16b68e3eb699cf12c5485e58d396fce578254",
-    "anchorBlock": 26407533,
-    "anchorHash": "0x5516c237e312c92f7ae65580c9a47b3ecce7a7c7a1ab1dca939b6d2373fb4452",
-    "deploymentBlock": 26407528,
-    "deploymentBlockHash": "0xefb0deb34a4e2fe7ac0f404a5c714746b8da4d42eb355e1960245914bc1def9c",
-    "deploymentTransaction": "0xdb90a27c60f2c1409a9cd5cbb1a454e17c48c1dc5de9754ecf67b379e5f3b4f2",
+    "checkedAt": "2026-11-14T00:43:27Z",
+    "address": "0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e",
+    "anchorBlock": 26409708,
+    "anchorHash": "0x7d3e8913561cde2a1f30838b0e31e0d0ca39c6b00200a64407beb696fea99d23",
+    "deploymentBlock": 26409701,
+    "deploymentBlockHash": "0x90a27a8893b945135936cd92ec021cd9dc2f42f8b6725455c047cc5838638672",
+    "deploymentTransaction": "0xb3dc28905c97b5892685262553eca5425b3f2a28e0e1241179759ebc20dc5f17",
     "creationInputSha256": "7914f6042e295bef686bf4acfed2c435e079bff23420bfb5b16cbfbd088d0609",
     "matchesSimulatedRuntime": true,
     "observations": [
@@ -433,7 +433,7 @@
           "MAX_SETTLEMENT_WINDOW_SECONDS": 86400
         },
         "gasUsed": 1425070,
-        "effectiveGasPriceWei": 306311155
+        "effectiveGasPriceWei": 153959617
       },
       {
         "endpoint": 2,
@@ -449,7 +449,7 @@
           "MAX_SETTLEMENT_WINDOW_SECONDS": 86400
         },
         "gasUsed": 1425070,
-        "effectiveGasPriceWei": 306311155
+        "effectiveGasPriceWei": 153959617
       }
     ]
   }

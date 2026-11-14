@@ -1,0 +1,35 @@
+{
+  "recorded_at": "2026-11-14T01:23:06.636735+00:00",
+  "suite_passed": false,
+  "failure": "Primary Monero startup suitability timed out after the second controlled restart, before the injected outage; failover attribution refused",
+  "unchanged_harness": true,
+  "replacement_intents": 0,
+  "controlled_restart_events": [
+    "bid_transaction_persisted",
+    "award_confirmation_completed"
+  ],
+  "monero_failover_injected": false,
+  "monero_incident": {
+    "observed_at_unix_seconds": 1794619280,
+    "acknowledged_at_unix_seconds": null
+  },
+  "active_swaps": 4,
+  "phases": [
+    "payment_relayed",
+    "awarded",
+    "awarded",
+    "awarded"
+  ],
+  "recovery": "Ordinary attested solver resumes durable commitments with the existing bidding halt preserved",
+  "primary_operation": "get_block",
+  "primary_path": "loopback fault proxy forwarding to https://kowalski.fiatfaucet.com:443",
+  "primary_get_info_milliseconds": 48,
+  "primary_get_block_started": "2026-11-14T01:20:50.300541Z",
+  "qualification_deadline": "2026-11-14T01:21:20.252606Z",
+  "fallback_qualification_seconds": {
+    "cake": 2.566,
+    "chad": 3.109
+  },
+  "specific_transport_cause": "Not established; no attribution to rate limiting, DNS or TLS is claimed",
+  "local_randomx_caused_primary_timeout": false
+}

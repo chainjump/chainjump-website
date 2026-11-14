@@ -1,0 +1,31 @@
+{
+  "solver": {
+    "passed": 367,
+    "failed": 0,
+    "ignored": 1,
+    "measured": 0,
+    "filtered": 0
+  },
+  "protocol": {
+    "passed": 35,
+    "failed": 0,
+    "ignored": 1,
+    "measured": 0,
+    "filtered": 0
+  },
+  "randomx": {
+    "passed": 45,
+    "failed": 0,
+    "ignored": 1,
+    "measured": 0,
+    "filtered": 0
+  },
+  "website": {
+    "unit_tests": 93,
+    "server_tests": 57,
+    "browser_tests": 47,
+    "browser_failures": 0,
+    "source_snapshot_files": 75,
+    "source_snapshot_pages": 30
+  }
+}

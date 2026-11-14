@@ -1,0 +1,198 @@
+{
+  "completion_records": {
+    "clean_success": {
+      "bid": {
+        "nonce": 80,
+        "transaction_hash": "0x41869def71c3dd8f0abbaad3f572bb3e06c50d007ed3dcc9176a8ed3a0db6bc3"
+      },
+      "block_number": 26409884,
+      "observed_at": "2026-11-14T01:18:52.565536Z",
+      "payment_txid": "0x603a947b810b6a18a2ec40ddb9af9e87b6ec1106c3c2534a3befeb1b562d4f11",
+      "succinct_proof_request_id": "0xaf454b38b9d67ed137671d69e16f6861d5dac41a12e0bc922ee89bbc2f57cb73",
+      "transaction_hash": "0x4e41941e5cbf774966f1a868ede8751499d21b2abd4eeae21fb923e85d3daffd",
+      "worker_completed": true
+    },
+    "parallel_success_1": {
+      "bid": {
+        "nonce": 84,
+        "transaction_hash": "0xd369cf1047dd779a272354113967bab971cb665a5b6c4c3663c5edb8d2d260b8"
+      },
+      "block_number": 26409939,
+      "observed_at": "2026-11-14T01:29:51.637498Z",
+      "payment_txid": "0x61c5b374516946539090f55e91400fb22cb21c05e5e7abc8365d1617b34dd874",
+      "succinct_proof_request_id": "0xf3bffe38f22ff982334d6119421aa4958570a479502073f5cfefce36f7035bc6",
+      "transaction_hash": "0xf6f57ab1f72637263c107ec470c47f74c5052175f361833da1adfa73b73610fd",
+      "worker_completed": true
+    },
+    "parallel_success_2": {
+      "bid": {
+        "nonce": 85,
+        "transaction_hash": "0x6fb61d8bcacc8849ce1128e11a1c911e0c33f8b37ab1c405748f8b69aa35af82"
+      },
+      "block_number": 26409962,
+      "observed_at": "2026-11-14T01:34:28.101042Z",
+      "payment_txid": "0x6a73ec123720ca3428921bee0f20483a69c23a33563d695c8199f03123204f87",
+      "succinct_proof_request_id": "0x4a728a061c60768730ef40161ed3d776ea8c5a700e75baa6f7e7bb350715fd04",
+      "transaction_hash": "0xf83ce4163579e40645de1ac4f7ea61bca8276335955ba2c4eec50eb1c5884fb1",
+      "worker_completed": true
+    },
+    "parallel_success_3": {
+      "bid": {
+        "nonce": 83,
+        "transaction_hash": "0xc76593bfc938b816699ea32253761ee69c67129ee462619b3267853d147154b1"
+      },
+      "block_number": 26409959,
+      "observed_at": "2026-11-14T01:33:53.148215Z",
+      "payment_txid": "0x47aee61a1ec2e47b8bb12e24892e562842edfc7bbafeabe4f3018e9694ac534d",
+      "succinct_proof_request_id": "0x3c5adcead0b874db46a26ec2e9db0179e03715fef448ee385133e871ee562e13",
+      "transaction_hash": "0x93454e80a33efed5064b899ab368fab02f8c11a67f097bc4f27e03f68237d7ef",
+      "worker_completed": true
+    },
+    "parallel_success_4": {
+      "bid": {
+        "nonce": 82,
+        "transaction_hash": "0x0ae4a73b874b34fe502359d719bf919fec978a367e2ed396ba4cdaa1c7f0709d"
+      },
+      "block_number": 26409924,
+      "observed_at": "2026-11-14T01:26:53.781175Z",
+      "payment_txid": "0x721e3222e096055f66d5ce35575ab8ebbcdda7c6f788cac99d7518445eec707e",
+      "succinct_proof_request_id": "0x17a6bdb85808064e3715a70deea2e86dbd0d71ad6ad613223c807d4546852453",
+      "transaction_hash": "0xe33de2777b0bdcb98d248f97dede466ede9ee66f3e313660814423b9d5643868",
+      "worker_completed": true
+    }
+  },
+  "next_evm_nonce": 90,
+  "no_new_or_replacement_intents": true,
+  "scenarios": {
+    "clean_success": {
+      "bid_block_number": 26409848,
+      "bid_nonce": 80,
+      "bid_transaction_hash": "0x41869def71c3dd8f0abbaad3f572bb3e06c50d007ed3dcc9176a8ed3a0db6bc3",
+      "bid_xmr_atomic": 359879516,
+      "payment_output_key": "0x6e28bbe305c37d8ab4d2818539b12d5540c02f59ba396e092e8e09e7230ba5a9",
+      "payment_output_nullifier": "0x876369200e503886bda331908523915d205a9eee1804daa9b6b4d7e612fbbd98",
+      "payment_txid": "0x603a947b810b6a18a2ec40ddb9af9e87b6ec1106c3c2534a3befeb1b562d4f11",
+      "settlement_block_number": 26409884,
+      "settlement_nonce": 81,
+      "settlement_transaction_hash": "0x4e41941e5cbf774966f1a868ede8751499d21b2abd4eeae21fb923e85d3daffd",
+      "succinct_proof_request_id": "0xaf454b38b9d67ed137671d69e16f6861d5dac41a12e0bc922ee89bbc2f57cb73",
+      "swap_deleted": true,
+      "swap_id": "0x37de356e404ff4e24f793bb5484bc8d2f603637c99aee62f9170a91bed50db63",
+      "used_output_key": true,
+      "used_txid": true
+    },
+    "parallel_success_1": {
+      "bid_block_number": 26409891,
+      "bid_nonce": 84,
+      "bid_transaction_hash": "0xd369cf1047dd779a272354113967bab971cb665a5b6c4c3663c5edb8d2d260b8",
+      "bid_xmr_atomic": 361439036,
+      "payment_output_key": "0x0a333121d7e3eae7f9d49645b53029aa0dc6c06181829e420256b5b07eb81302",
+      "payment_output_nullifier": "0x7575afef9015a5eacff6d7d6f9c680c33554346c62a96dc36e3fb9756d369fa8",
+      "payment_txid": "0x61c5b374516946539090f55e91400fb22cb21c05e5e7abc8365d1617b34dd874",
+      "settlement_block_number": 26409939,
+      "settlement_nonce": 87,
+      "settlement_transaction_hash": "0xf6f57ab1f72637263c107ec470c47f74c5052175f361833da1adfa73b73610fd",
+      "succinct_proof_request_id": "0xf3bffe38f22ff982334d6119421aa4958570a479502073f5cfefce36f7035bc6",
+      "swap_deleted": true,
+      "swap_id": "0xb37aad8625f398b9808572d4bee13c21afc8cfcdb5ac17c878ba208681f5bf04",
+      "used_output_key": true,
+      "used_txid": true
+    },
+    "parallel_success_2": {
+      "bid_block_number": 26409892,
+      "bid_nonce": 85,
+      "bid_transaction_hash": "0x6fb61d8bcacc8849ce1128e11a1c911e0c33f8b37ab1c405748f8b69aa35af82",
+      "bid_xmr_atomic": 361439036,
+      "payment_output_key": "0x76612cc735c7dc8a7dc39804d5e42e9da5fe89d194d44242f828f69d415d9367",
+      "payment_output_nullifier": "0x67ddc0932daa503099d58ea551fffdb35989ff47f1c37ec05b092fdb621f9080",
+      "payment_txid": "0x6a73ec123720ca3428921bee0f20483a69c23a33563d695c8199f03123204f87",
+      "settlement_block_number": 26409962,
+      "settlement_nonce": 89,
+      "settlement_transaction_hash": "0xf83ce4163579e40645de1ac4f7ea61bca8276335955ba2c4eec50eb1c5884fb1",
+      "succinct_proof_request_id": "0x4a728a061c60768730ef40161ed3d776ea8c5a700e75baa6f7e7bb350715fd04",
+      "swap_deleted": true,
+      "swap_id": "0xf36d93a5853b060f8d41bf660f850667f9aa04c503b663defe8fa2db0cc150ad",
+      "used_output_key": true,
+      "used_txid": true
+    },
+    "parallel_success_3": {
+      "bid_block_number": 26409890,
+      "bid_nonce": 83,
+      "bid_transaction_hash": "0xc76593bfc938b816699ea32253761ee69c67129ee462619b3267853d147154b1",
+      "bid_xmr_atomic": 361331563,
+      "payment_output_key": "0x7c8f7efbd375b48564e23834a42a34a3d30491de80836d1c6c57b101c280b0ab",
+      "payment_output_nullifier": "0xc5490b353a3c862e5b5a570839be118cae8d4a3b8c2e6dc84c7dda574070f438",
+      "payment_txid": "0x47aee61a1ec2e47b8bb12e24892e562842edfc7bbafeabe4f3018e9694ac534d",
+      "settlement_block_number": 26409959,
+      "settlement_nonce": 88,
+      "settlement_transaction_hash": "0x93454e80a33efed5064b899ab368fab02f8c11a67f097bc4f27e03f68237d7ef",
+      "succinct_proof_request_id": "0x3c5adcead0b874db46a26ec2e9db0179e03715fef448ee385133e871ee562e13",
+      "swap_deleted": true,
+      "swap_id": "0x626ae4fff04e4543b6ab494956eed48df62c50f9b07925c6914ea223e3039ee0",
+      "used_output_key": true,
+      "used_txid": true
+    },
+    "parallel_success_4": {
+      "bid_block_number": 26409890,
+      "bid_nonce": 82,
+      "bid_transaction_hash": "0x0ae4a73b874b34fe502359d719bf919fec978a367e2ed396ba4cdaa1c7f0709d",
+      "bid_xmr_atomic": 361331563,
+      "payment_output_key": "0x584b46e6c6e87722e438bd9d74d452465c485d3d9f52f231ce6d8c9e93785cf9",
+      "payment_output_nullifier": "0xfe9638f4cf70fc87f535904a1b2f810718a38ec0a82bc35c842616f8d89a2e54",
+      "payment_txid": "0x721e3222e096055f66d5ce35575ab8ebbcdda7c6f788cac99d7518445eec707e",
+      "settlement_block_number": 26409924,
+      "settlement_nonce": 86,
+      "settlement_transaction_hash": "0xe33de2777b0bdcb98d248f97dede466ede9ee66f3e313660814423b9d5643868",
+      "succinct_proof_request_id": "0x17a6bdb85808064e3715a70deea2e86dbd0d71ad6ad613223c807d4546852453",
+      "swap_deleted": true,
+      "swap_id": "0x5637db7ab40434f3de1861db199d449a358d917518c0544882b384141ff3cb5a",
+      "used_output_key": true,
+      "used_txid": true
+    }
+  },
+  "scope": "Five actual paid settlements only",
+  "suite_passed": false,
+  "timings": {
+    "clean_success": {
+      "award_confirmation_completed": "2026-11-14T01:12:25.807338Z",
+      "bid_transaction_persisted": "2026-11-14T01:11:17.619447Z",
+      "payment_confirmation_completed": "2026-11-14T01:15:27.088660Z",
+      "payment_relay_workflow_completed": "2026-11-14T01:12:36.279234Z",
+      "settlement_workflow_completed": "2026-11-14T01:18:52.565536Z",
+      "sp1_verified_candidate_persisted": "2026-11-14T01:18:33.888387Z"
+    },
+    "parallel_success_1": {
+      "award_confirmation_completed": "2026-11-14T01:21:05.652113Z",
+      "bid_transaction_persisted": "2026-11-14T01:19:59.435116Z",
+      "payment_confirmation_completed": "2026-11-14T01:26:55.025241Z",
+      "payment_relay_workflow_completed": "2026-11-14T01:23:40.236216Z",
+      "settlement_workflow_completed": "2026-11-14T01:29:51.637498Z",
+      "sp1_verified_candidate_persisted": "2026-11-14T01:29:31.031638Z"
+    },
+    "parallel_success_2": {
+      "award_confirmation_completed": "2026-11-14T01:21:05.629412Z",
+      "bid_transaction_persisted": "2026-11-14T01:20:02.306367Z",
+      "payment_confirmation_completed": "2026-11-14T01:26:35.986047Z",
+      "payment_relay_workflow_completed": "2026-11-14T01:23:45.953314Z",
+      "settlement_workflow_completed": "2026-11-14T01:34:28.101042Z",
+      "sp1_verified_candidate_persisted": "2026-11-14T01:33:59.557184Z"
+    },
+    "parallel_success_3": {
+      "award_confirmation_completed": "2026-11-14T01:21:05.529696Z",
+      "bid_transaction_persisted": "2026-11-14T01:19:44.960074Z",
+      "payment_confirmation_completed": "2026-11-14T01:26:40.026330Z",
+      "payment_relay_workflow_completed": "2026-11-14T01:23:29.989827Z",
+      "settlement_workflow_completed": "2026-11-14T01:33:53.148215Z",
+      "sp1_verified_candidate_persisted": "2026-11-14T01:33:34.389819Z"
+    },
+    "parallel_success_4": {
+      "award_confirmation_completed": "2026-11-14T01:20:49.783380Z",
+      "bid_transaction_persisted": "2026-11-14T01:19:42.227223Z",
+      "payment_confirmation_completed": "2026-11-14T01:23:53.263435Z",
+      "payment_relay_workflow_completed": "2026-11-14T01:21:26.673724Z",
+      "settlement_workflow_completed": "2026-11-14T01:26:53.781175Z",
+      "sp1_verified_candidate_persisted": "2026-11-14T01:26:35.036837Z"
+    }
+  },
+  "verified_at": "2026-11-14T01:37:04Z"
+}

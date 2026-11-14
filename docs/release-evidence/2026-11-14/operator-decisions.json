@@ -1,0 +1,25 @@
+{
+  "scope": "Small-budget release validation and halted service handoff",
+  "independent_review": "Deferred by operator; strongly recommended before large amounts of real funds are risked",
+  "fully_funded_production_solver": "Deferred by operator",
+  "public_swaps_enabled": false,
+  "website_testing_limit_xmr": "2",
+  "rehearsal_maximum_xmr": "0.002",
+  "ethereum_privacy": "Operator accepted the configured arrangement; no new confidentiality guarantee is claimed",
+  "ethereum_endpoint_infrastructure": "Two supplied URLs at one provider, Chainstack",
+  "external_notifications": false,
+  "local_observation": [
+    "Structured logs",
+    "Status inspection",
+    "Automatic process restart",
+    "Persistent bidding halts"
+  ],
+  "monero_primary": "https://kowalski.fiatfaucet.com:443",
+  "monero_fallbacks": [
+    "https://xmr-node.cakewallet.com:18081",
+    "https://chad.fiatfaucet.com:443"
+  ],
+  "wallet_version": "0.18.5.4",
+  "wallet_tls_validation": true,
+  "live_test_behavior_changes": false
+}

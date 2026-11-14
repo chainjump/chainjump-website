@@ -1,0 +1,70 @@
+{
+  "scope": "Read-only standalone comparison after recovery; no repository changes",
+  "height": 3805889,
+  "requests": [
+    {
+      "trial": 1,
+      "path": "direct",
+      "status": "passed",
+      "bytes": 4741,
+      "pow_hash_present": false,
+      "seconds": 0.105
+    },
+    {
+      "trial": 1,
+      "path": "existing-proxy",
+      "status": "passed",
+      "bytes": 4741,
+      "pow_hash_present": false,
+      "seconds": 0.036
+    },
+    {
+      "trial": 2,
+      "path": "direct",
+      "status": "passed",
+      "bytes": 4741,
+      "pow_hash_present": false,
+      "seconds": 0.035
+    },
+    {
+      "trial": 2,
+      "path": "existing-proxy",
+      "status": "passed",
+      "bytes": 4741,
+      "pow_hash_present": false,
+      "seconds": 0.028
+    },
+    {
+      "trial": 3,
+      "path": "direct",
+      "status": "passed",
+      "bytes": 4741,
+      "pow_hash_present": false,
+      "seconds": 0.025
+    },
+    {
+      "trial": 3,
+      "path": "existing-proxy",
+      "status": "passed",
+      "bytes": 4741,
+      "pow_hash_present": false,
+      "seconds": 0.029
+    },
+    {
+      "trial": 4,
+      "path": "direct",
+      "status": "passed",
+      "bytes": 4741,
+      "pow_hash_present": false,
+      "seconds": 0.026
+    },
+    {
+      "trial": 4,
+      "path": "existing-proxy",
+      "status": "passed",
+      "bytes": 4741,
+      "pow_hash_present": false,
+      "seconds": 0.027
+    }
+  ]
+}

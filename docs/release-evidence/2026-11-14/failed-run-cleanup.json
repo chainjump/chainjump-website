@@ -1,0 +1,27 @@
+{
+  "balances_wei": {
+    "0x3b90bf55a1d43c53d287cc89699bb3d743ca3b54": 0,
+    "0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e": 105000000000000,
+    "0xfac1bd3e2fab7f8d2e4fc35c5f0960fd112788d9": 0
+  },
+  "checked_at": "2026-11-14T01:43:27Z",
+  "contract": "0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e",
+  "deadline": 1794626424,
+  "helper_withdrawals": [
+    {
+      "block_number": 26410007,
+      "nonce": 87,
+      "transaction_hash": "0x10b3b36c070045d71706d37845c42c99c134508200defcd944fa1913875029ec"
+    }
+  ],
+  "next_solver_nonce": 90,
+  "no_bid_expiry": {
+    "block_hash": "0x14767af0fb23aa5c54b3be07c81a15bac981b648441e0b49917e313dfad747b6",
+    "block_number": 26410005,
+    "transaction_hash": "0x8af510997200112c738124ccf506592df920e8251f839ae53de1d51583cf3422"
+  },
+  "refunded_missed_bids": {},
+  "status": "waiting-for-passive-deadline",
+  "test_status": "failed",
+  "winning_bid_expiry": null
+}

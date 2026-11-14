@@ -1,0 +1,33 @@
+{
+  "checked_at": "2026-11-14T00:26:29.829577+00:00",
+  "fuser_reports_no_users": true,
+  "objects": [
+    {
+      "path": "/dev/shm/sem.sp1_sbUj7sn6Sja1TjoVSpnDBQ==_t_empty",
+      "logical_bytes": 32,
+      "allocated_bytes": 4096,
+      "modified_at": "2026-11-13T18:56:31.286829+00:00"
+    },
+    {
+      "path": "/dev/shm/sem.sp1_sbUj7sn6Sja1TjoVSpnDBQ==_t_filled",
+      "logical_bytes": 32,
+      "allocated_bytes": 4096,
+      "modified_at": "2026-11-13T18:56:31.286829+00:00"
+    },
+    {
+      "path": "/dev/shm/sp1_sbUj7sn6Sja1TjoVSpnDBQ==_m",
+      "logical_bytes": 2199023255552,
+      "allocated_bytes": 541863936,
+      "modified_at": "2026-11-13T18:56:31.378834+00:00"
+    },
+    {
+      "path": "/dev/shm/sp1_sbUj7sn6Sja1TjoVSpnDBQ==_t",
+      "logical_bytes": 2388656128,
+      "allocated_bytes": 2147491840,
+      "modified_at": "2026-11-13T18:56:38.166154+00:00"
+    }
+  ],
+  "allocated_bytes_reclaimed": 2689363968,
+  "source": "SP1 shared memory left from the interrupted November 13 preparation",
+  "guest_or_test_changes": false
+}

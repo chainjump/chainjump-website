@@ -1,0 +1,48 @@
+{
+  "suite_passed": false,
+  "all_five_paid_swaps_settled": true,
+  "proof_requests": [
+    {
+      "scenario": "clean_success",
+      "request_id": "0xaf454b38b9d67ed137671d69e16f6861d5dac41a12e0bc922ee89bbc2f57cb73",
+      "proof_cost_wei": "2503049338580000000",
+      "proof_cost_prove": "2.50304933858",
+      "network_proof_seconds": 177,
+      "settlement_transaction": "0x4e41941e5cbf774966f1a868ede8751499d21b2abd4eeae21fb923e85d3daffd"
+    },
+    {
+      "scenario": "parallel_success_1",
+      "request_id": "0xf3bffe38f22ff982334d6119421aa4958570a479502073f5cfefce36f7035bc6",
+      "proof_cost_wei": "2505028507980000000",
+      "proof_cost_prove": "2.50502850798",
+      "network_proof_seconds": 150,
+      "settlement_transaction": "0xf6f57ab1f72637263c107ec470c47f74c5052175f361833da1adfa73b73610fd"
+    },
+    {
+      "scenario": "parallel_success_2",
+      "request_id": "0x4a728a061c60768730ef40161ed3d776ea8c5a700e75baa6f7e7bb350715fd04",
+      "proof_cost_wei": "2505028454160000000",
+      "proof_cost_prove": "2.50502845416",
+      "network_proof_seconds": 430,
+      "settlement_transaction": "0xf83ce4163579e40645de1ac4f7ea61bca8276335955ba2c4eec50eb1c5884fb1"
+    },
+    {
+      "scenario": "parallel_success_3",
+      "request_id": "0x3c5adcead0b874db46a26ec2e9db0179e03715fef448ee385133e871ee562e13",
+      "proof_cost_wei": "2505028583120000000",
+      "proof_cost_prove": "2.50502858312",
+      "network_proof_seconds": 407,
+      "settlement_transaction": "0x93454e80a33efed5064b899ab368fab02f8c11a67f097bc4f27e03f68237d7ef"
+    },
+    {
+      "scenario": "parallel_success_4",
+      "request_id": "0x17a6bdb85808064e3715a70deea2e86dbd0d71ad6ad613223c807d4546852453",
+      "proof_cost_wei": "2503712203640000000",
+      "proof_cost_prove": "2.50371220364",
+      "network_proof_seconds": 152,
+      "settlement_transaction": "0xe33de2777b0bdcb98d248f97dede466ede9ee66f3e313660814423b9d5643868"
+    }
+  ],
+  "proof_cost_total_prove": "12.52184708748",
+  "cost_basis": "Base fee plus gas price multiplied by actual PGU from the public network receipts; not the budget reserve"
+}
