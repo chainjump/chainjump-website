@@ -30,12 +30,12 @@ Check the payment in your Monero wallet. If there is no bid or the winner misses
 
 ## Sources
 
-- [chainjump-website · src/components/IntentForm.tsx](https://github.com/chainjump/chainjump-website/blob/746c3e4793eb3fe11326ca6949a9fe4e4b3d97f9/src/components/IntentForm.tsx)
-- [chainjump-website · src/lib/monero.ts](https://github.com/chainjump/chainjump-website/blob/746c3e4793eb3fe11326ca6949a9fe4e4b3d97f9/src/lib/monero.ts)
-- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/746c3e4793eb3fe11326ca6949a9fe4e4b3d97f9/src/lib/transaction-tracker.ts)
+- [chainjump-website · src/components/IntentForm.tsx](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/src/components/IntentForm.tsx)
+- [chainjump-website · src/lib/monero.ts](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/src/lib/monero.ts)
+- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/src/lib/transaction-tracker.ts)
 - [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/contracts/src/EthXmrIntentSwap.sol)
 - [chainjump · SECURITY.md](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/SECURITY.md)
 
-- [chainjump-website · src/lib/availability.ts](https://github.com/chainjump/chainjump-website/blob/746c3e4793eb3fe11326ca6949a9fe4e4b3d97f9/src/lib/availability.ts)
+- [chainjump-website · src/lib/availability.ts](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/src/lib/availability.ts)
 
-- [chainjump-website · src/components/TestingNotice.tsx](https://github.com/chainjump/chainjump-website/blob/746c3e4793eb3fe11326ca6949a9fe4e4b3d97f9/src/components/TestingNotice.tsx)
+- [chainjump-website · src/components/TestingNotice.tsx](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/src/components/TestingNotice.tsx)

@@ -314,7 +314,7 @@ Every AI-generated article includes source links pinned to reviewed Git revision
 and a public-only, dated deployment observation, plus the human provenance of
 IMPORTANT and Bug bounty. With the pinned sibling checkouts available, run
 `npm run docs:verify-sources` to check the source objects, citations,
-all contract events/errors, all 63 example configuration fields, deployment and
+all contract events/errors, all 65 example configuration fields, deployment and
 program identities, and documented arithmetic/ABI examples. This command needs
 source-repository access; ordinary static build validation does not. Update prose
 and review evidence together when implementation behavior changes. These checks

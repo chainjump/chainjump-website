@@ -77,5 +77,5 @@ This checks pinned file hashes, citations, contract/configuration coverage, iden
 - [chainjump · foundry.toml](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/foundry.toml)
 - [chainjump-solver · Cargo.toml](https://github.com/chainjump/chainjump-solver/blob/5d3b1fea3d67f62b55a3699925b838813d65f52d/Cargo.toml)
 - [chainjump-solver · docs/VALIDATION.md](https://github.com/chainjump/chainjump-solver/blob/5d3b1fea3d67f62b55a3699925b838813d65f52d/docs/VALIDATION.md)
-- [chainjump-website · package.json](https://github.com/chainjump/chainjump-website/blob/746c3e4793eb3fe11326ca6949a9fe4e4b3d97f9/package.json)
+- [chainjump-website · package.json](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/package.json)
 - [chainjump-deployment-test · revisions.toml](https://github.com/chainjump/chainjump-deployment-test/blob/bb9e0c4807268b9e14167c35d1cbec334acdc197/revisions.toml)
