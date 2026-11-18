@@ -1,13 +1,8 @@
 # Chainjump website
 
-The [2026-11-18 release](docs/RELEASE_STATUS_2026-11-18.md) passed the unchanged
-full mainnet suite: one isolated and four parallel settlements, both expirations,
-all six swap restarts and Monero failover. Its matching persistent solver retains
-a bidding halt; automatic restart and encrypted backup restoration passed. Public
-creation remains paused. The **2 XMR** website cap and **0.002 XMR** rehearsal
-budget remain separate; a fully funded production solver and outside review remain
-deferred. The [November 14 attempt](docs/RELEASE_STATUS_2026-11-14.md) retains its
-original failed result.
+The [current release status](docs/RELEASE_STATUS.md) is the shared record of the
+verified deployment, frozen runtime revisions, evidence and remaining launch work.
+Use it for readiness; this README describes the application and its operation.
 
 This private repository is the source of truth for the application at
 [`chainjump.org`](https://chainjump.org) and the Astro Starlight documentation
