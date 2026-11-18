@@ -1,0 +1,72 @@
+{
+  "checked_at": "2026-11-18T04:30:19.512748+00:00",
+  "passed": true,
+  "contract": "0x73f27b7eec07f16ffd2919509093f57a0178d6fa",
+  "swaps_enabled": false,
+  "website_xmr_cap": "2",
+  "public_health": {
+    "main_api": {
+      "healthy": true,
+      "indexedBlock": 26439557,
+      "swapsEnabled": false
+    },
+    "september_api": {
+      "healthy": true,
+      "indexedBlock": 26439557,
+      "swapsEnabled": false
+    }
+  },
+  "served_html_matches_built_app_and_docs": true,
+  "served_assets": [
+    {
+      "path": "assets/ccip-BDmbWKYr.js",
+      "sha256": "d082edbcea223aa90667f5c663af480aa7b5a64648c16f3952dd16b98f368a28",
+      "bytes": 2835
+    },
+    {
+      "path": "assets/index-DwFR0l4a.css",
+      "sha256": "8f165cbadba80582604003ca0052435238de9a522d0dfd8836d386ed3c52f8db",
+      "bytes": 23818
+    },
+    {
+      "path": "assets/index-C2iry1bm.js",
+      "sha256": "9e9f68968bc83ea4daa363105a54d567f92f5cd959ad757730d25e8f7beb32ec",
+      "bytes": 608293
+    }
+  ],
+  "new_index": {
+    "file": "history-sp1-6.10.0-20261118.sqlite",
+    "binding": {
+      "chainId": 1,
+      "contract": "0x73f27b7eec07f16ffd2919509093f57a0178d6fa",
+      "firstBlock": 26438763,
+      "runtimeCodeHash": "0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2",
+      "version": 1
+    },
+    "event_counts": {
+      "bid": 6,
+      "created": 7,
+      "expired": 2,
+      "settled": 5
+    },
+    "distinct_swaps": 7
+  },
+  "retained_indexes": {
+    "history.sqlite": {
+      "events_before": 70,
+      "events_after": 70
+    },
+    "history-sp1-6.10.0.sqlite": {
+      "events_before": 47,
+      "events_after": 47
+    }
+  },
+  "solver_service_active_and_bidding_halted": true,
+  "external_notifications": false,
+  "initial_publication_attempt": {
+    "result": "failed before static publication",
+    "cause": "Operator invocation used umask 077, making public npm dependencies unreadable to the API service",
+    "correction": "Restored public dependency permissions and reran the unchanged publisher with umask 022",
+    "application_or_harness_code_changed": false
+  }
+}

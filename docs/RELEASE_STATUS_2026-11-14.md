@@ -1,6 +1,6 @@
 # Release validation and deployment — 2026-11-14
 
-The current candidate is deployed at `0x837e999606bd4b637d88e73380ac42862421e345`
+The November 14 candidate is deployed at `0x837e999606bd4b637d88e73380ac42862421e345`
 in Ethereum block `26410519`. Its full live suite **failed concurrent admission**.
 Only one of four parallel bids entered the auction. Both actual paid swaps settled
 and were independently verified. This is not a release verification pass. Public swaps
@@ -86,11 +86,13 @@ The [two proofs](release-evidence/2026-11-14-r3/proof-costs.json) cost
 **200.105461273410924753 PROVE**. This run does not establish four-way completion
 time or successful fault handling at the intended concurrency.
 
-The three unbid parallel intents and no-bid control are
-[refunded](release-evidence/2026-11-14-r3/failed-run-cleanup.json). Only the deliberate
-winning-bid control remains, containing 0.000105 ETH of test principal and bond.
-Its immutable deadline is **06:55:36 UTC**; the existing refund and encrypted-backup
-procedure is [scheduled for 06:56 UTC](release-evidence/2026-11-14-r3/scheduled-cleanup.json).
+The three unbid parallel intents and no-bid control were
+[refunded](release-evidence/2026-11-14-r3/failed-run-cleanup.json) during the initial
+cleanup. The deliberate winning-bid control retained 0.000105 ETH until its
+**06:55:36 UTC** deadline. The [scheduled procedure](release-evidence/2026-11-14-r3/scheduled-cleanup.json)
+[completed at 06:57 UTC](release-evidence/2026-11-14-r3/cleanup-completed.json):
+the control expired, all three escrow balances reached zero, and the final encrypted
+backup was restored and its wallet opened offline. The test result remains failed.
 The [checkpoint backup](release-evidence/2026-11-14-r3/failed-run-backup-checkpoint.json)
 verified 14 selected files and opened the restored wallet offline. It is local;
 no off-host recovery is claimed. Tor identity files are excluded.

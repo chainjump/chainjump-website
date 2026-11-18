@@ -1,0 +1,29 @@
+{
+  "binary_release": {
+    "chainjump-prover": {
+      "path": "/opt/chainjump/releases/sp1-6.10.0-5d3b1fea3d67/chainjump-prover",
+      "sha256": "6fe0adbab5dc6716d4726de6eaacb05d4e651785fc2e8c6e978a641e78ac6220"
+    },
+    "chainjump-solver": {
+      "path": "/opt/chainjump/releases/sp1-6.10.0-5d3b1fea3d67/chainjump-solver",
+      "sha256": "e61b6cff2c5f782faa6f3b17d270c95cfaeeda7565e76a5903bb9bacf3bc6aae"
+    }
+  },
+  "concurrency": 4,
+  "configuration_validated": true,
+  "contract": "0x73f27b7eec07f16ffd2919509093f57a0178d6fa",
+  "fully_funded_production_solver": false,
+  "installed_at": "2026-11-18T04:19:34Z",
+  "local_observation": "JSON logs in bounded systemd journal namespace chainjump; durable bidding halt",
+  "maximum_xmr": "0.002",
+  "next_evm_nonce": 108,
+  "notifications": "none",
+  "offline_status_validated": true,
+  "public_website_paused": true,
+  "service": "chainjump-solver.service",
+  "service_started": false,
+  "source_state_sha256": "5bc600abef5e5d72c82ec31d7a9678700574c19b7599f09b32ce2281ad49297f",
+  "state_file": "/var/lib/chainjump-solver/solver-state.json",
+  "state_sha256": "5bc600abef5e5d72c82ec31d7a9678700574c19b7599f09b32ce2281ad49297f",
+  "unacknowledged_monero_halt_retained": true
+}

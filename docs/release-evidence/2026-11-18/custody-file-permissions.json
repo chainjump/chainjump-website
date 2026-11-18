@@ -1,0 +1,52 @@
+{
+  "checked_at": "2026-11-18T02:52:39.569954+00:00",
+  "owner_only_files": [
+    {
+      "name": ".secrets/shared-evm.key",
+      "owner_uid": 0,
+      "mode": "0o600"
+    },
+    {
+      "name": ".secrets/intent-creator.keystore",
+      "owner_uid": 0,
+      "mode": "0o600"
+    },
+    {
+      "name": ".secrets/intent-creator.password",
+      "owner_uid": 0,
+      "mode": "0o600"
+    },
+    {
+      "name": ".secrets/succinct-requester.key",
+      "owner_uid": 0,
+      "mode": "0o600"
+    },
+    {
+      "name": ".secrets/wallet-rpc.password",
+      "owner_uid": 0,
+      "mode": "0o600"
+    },
+    {
+      "name": ".secrets/monero-wallet.password",
+      "owner_uid": 0,
+      "mode": "0o600"
+    },
+    {
+      "name": ".secrets/monero/solver",
+      "owner_uid": 0,
+      "mode": "0o600"
+    },
+    {
+      "name": ".secrets/monero/solver.keys",
+      "owner_uid": 0,
+      "mode": "0o600"
+    },
+    {
+      "name": "state/releases/sp1-6.10.0-20261118/solver-state.json",
+      "owner_uid": 0,
+      "mode": "0o600"
+    }
+  ],
+  "contents_read": false,
+  "tor_identity_accessed": false
+}

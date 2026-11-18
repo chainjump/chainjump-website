@@ -1,0 +1,57 @@
+{
+  "balance_atomic": 17647340000,
+  "observed_at": "2026-11-18T02:38:12Z",
+  "total_network_fees_xmr": "0.00194696",
+  "transactions": [
+    {
+      "amount_atomic": 0,
+      "fee_atomic": 177680000,
+      "height": 3808753,
+      "scenario": "parallel_success_3",
+      "txid": "4c74697d125597d0b92484809714d2340e2b6b481a0ec9c99d33f74d6979fcee"
+    },
+    {
+      "amount_atomic": 0,
+      "fee_atomic": 563200000,
+      "height": 3808724,
+      "scenario": "preparation_self_transfer",
+      "txid": "b049bec9cfa1bcec594662e767d956be5e75b9699de1d0736baa4f3f90a52597"
+    },
+    {
+      "amount_atomic": 0,
+      "fee_atomic": 177520000,
+      "height": 3808750,
+      "scenario": "clean_success",
+      "txid": "19256198998824a646d75a43ec56a8ee494f1cf1411d05294570bacf713ddc5a"
+    },
+    {
+      "amount_atomic": 0,
+      "fee_atomic": 177600000,
+      "height": 3808753,
+      "scenario": "parallel_success_2",
+      "txid": "e88b4d9c7c72e9d3327bc1c2e165fa21cb4999fb81c158bfcc51bed5458d8bd9"
+    },
+    {
+      "amount_atomic": 0,
+      "fee_atomic": 495600000,
+      "height": 3808737,
+      "scenario": "fixed_output_split",
+      "txid": "24e80f9e36a7e23a00bb386c189ded9aa9d4559686a9b9aa94b4c8708c8aabcc"
+    },
+    {
+      "amount_atomic": 0,
+      "fee_atomic": 177680000,
+      "height": 3808753,
+      "scenario": "parallel_success_1",
+      "txid": "385bef8d9540343dc24083fe2a400daa95f19b4c5e46065bcf983405cf503328"
+    },
+    {
+      "amount_atomic": 0,
+      "fee_atomic": 177680000,
+      "height": 3808753,
+      "scenario": "parallel_success_4",
+      "txid": "a88881d24c9ca21a6e25d6422e0b999272b091c9168b8ec6ab19f4cacf865a52"
+    }
+  ],
+  "unlocked_balance_atomic": 17647340000
+}

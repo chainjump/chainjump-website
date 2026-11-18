@@ -1,0 +1,59 @@
+{
+  "requests": [
+    {
+      "scenario": "clean_success",
+      "request_id": "0x1e13d25cfe48122807786d9f16d2afeb62a6c63a33211f094d10af7da28962f2",
+      "base_fee_wei": "524475000000000000",
+      "pgu": "7910483105",
+      "price_per_pgu_wei": "740000000",
+      "cost_wei": "6378232497700000000",
+      "cost_prove": "6.3782324977",
+      "proof_seconds": 152
+    },
+    {
+      "scenario": "parallel_success_1",
+      "request_id": "0x5c40a1d2c4f6ece01cd2f1eea85c12e62a321224eacaca678eb2a5f590662677",
+      "base_fee_wei": "524842000000000000",
+      "pgu": "7859993247",
+      "price_per_pgu_wei": "280000000",
+      "cost_wei": "2725640109160000000",
+      "cost_prove": "2.72564010916",
+      "proof_seconds": 276
+    },
+    {
+      "scenario": "parallel_success_2",
+      "request_id": "0x13faf79e648069254e4f09c174e2d1336df89a77f2a38ec016d697168dffdfe5",
+      "base_fee_wei": "524842000000000000",
+      "pgu": "7859993283",
+      "price_per_pgu_wei": "280000000",
+      "cost_wei": "2725640119240000000",
+      "cost_prove": "2.72564011924",
+      "proof_seconds": 270
+    },
+    {
+      "scenario": "parallel_success_3",
+      "request_id": "0x7c2891780d56d280de6614b14488f3c1db0aeed98b9409b6380ead2d781e56c9",
+      "base_fee_wei": "524842000000000000",
+      "pgu": "7860002467",
+      "price_per_pgu_wei": "280000000",
+      "cost_wei": "2725642690760000000",
+      "cost_prove": "2.72564269076",
+      "proof_seconds": 271
+    },
+    {
+      "scenario": "parallel_success_4",
+      "request_id": "0xabbb13418c3b63140a7faf782cac17f4fabb9d6378bf224af8c6e87bdeeb9bc4",
+      "base_fee_wei": "524842000000000000",
+      "pgu": "7859993411",
+      "price_per_pgu_wei": "280000000",
+      "cost_wei": "2725640155080000000",
+      "cost_prove": "2.72564015508",
+      "proof_seconds": 243
+    }
+  ],
+  "total_cost_prove": "17.28079557194",
+  "balance_before_prove": "200.105461273410924753",
+  "balance_after_prove": "182.824665701470924753",
+  "balance_decrease_matches_all_five_request_fees": true,
+  "settlement_status_note": "SP1 network settlement field is still Unsettled; fulfilled proofs and exact requester balance decrease establish current billed cost."
+}

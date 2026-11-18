@@ -1,12 +1,13 @@
 # Chainjump website
 
-The 2026-11-18 SP1 6.10 deployment is independently verified. Its isolated and
-four parallel swaps have settled, and all six swap restarts and the Monero
-failover checks passed. The winning-bid expiry and final suite verification are
-still pending. The matching website/API binding is not yet published. Public
-creation remains paused; the 2 XMR website cap and the 0.002 XMR rehearsal budget
-remain separate settings. The [2026-11-14 attempt](docs/RELEASE_STATUS_2026-11-14.md)
-retains its original failed result.
+The [2026-11-18 release](docs/RELEASE_STATUS_2026-11-18.md) passed the unchanged
+full mainnet suite: one isolated and four parallel settlements, both expirations,
+all six swap restarts and Monero failover. Its matching persistent solver retains
+a bidding halt; automatic restart and encrypted backup restoration passed. Public
+creation remains paused. The **2 XMR** website cap and **0.002 XMR** rehearsal
+budget remain separate; a fully funded production solver and outside review remain
+deferred. The [November 14 attempt](docs/RELEASE_STATUS_2026-11-14.md) retains its
+original failed result.
 
 This private repository is the source of truth for the application at
 [`chainjump.org`](https://chainjump.org) and the Astro Starlight documentation
@@ -367,7 +368,7 @@ in the installation guide.
 
 The harness exercises one isolated and four parallel settlements, no-bid expiry,
 and winning-bid expiry. Its `0.0001 ETH` principal, absolute difficulty `1`, and
-zero pricing deduction are test settings, not production defaults. The current
+zero fixed XMR deduction are test settings, not production defaults. The current
 rehearsal pins solver `5d3b1fea3d67f62b55a3699925b838813d65f52d`; historical runs
 retain their own recorded revisions. Keep runtime secrets and recovery material
 out of reports.

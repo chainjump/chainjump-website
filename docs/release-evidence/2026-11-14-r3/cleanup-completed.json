@@ -1,0 +1,30 @@
+{
+  "cleanup": {
+    "checked_at": "2026-11-14T06:57:29Z",
+    "status": "cleaned",
+    "test_status": "failed",
+    "contract": "0x837e999606bd4b637d88e73380ac42862421e345",
+    "balances_wei": {
+      "0x837e999606bd4b637d88e73380ac42862421e345": 0,
+      "0x9028bd89c95f34b2bd1efbd1489ccafbba652c7d": 0,
+      "0xc0798317cf680f8f9c9f67c12d7364fc6b363b74": 0
+    },
+    "next_solver_nonce": 96,
+    "winning_bid_expiry": {
+      "block_hash": "0xc3bb0718e9a7e03215dbe89017c7aec2d578ad574b16be58470382e497ca3b43",
+      "block_number": 26411568,
+      "transaction_hash": "0x360bc4362698024a52bfc724c7ccf39be9b589b8afc62cbc7670f4c5eebfe494"
+    }
+  },
+  "backup": {
+    "checked_at": "2026-11-14T06:57:38Z",
+    "files_verified": 14,
+    "restored_bytes_match": true,
+    "restored_wallet_opened_offline": true,
+    "primary_address_matches": true,
+    "temporary_restore_removed": true,
+    "no_live_solver_swaps": true,
+    "onion_identity_included": false,
+    "storage": "local encrypted backup; no off-host recovery claimed"
+  }
+}

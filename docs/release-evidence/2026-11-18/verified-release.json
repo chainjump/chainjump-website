@@ -1,0 +1,242 @@
+{
+  "run_id": "sp1-6.10.0-20261118",
+  "result": "passed",
+  "verified_at": "2026-11-18T04:18:29Z",
+  "revisions": {
+    "chainjump": "f15a5a5b7409d968e8c10b6382ae7f2ced364870",
+    "chainjump_deployment_test": "bb9e0c4807268b9e14167c35d1cbec334acdc197",
+    "chainjump_solver": "5d3b1fea3d67f62b55a3699925b838813d65f52d",
+    "randomx_sp1": "af41b2c51b19d7a540ecbae781ad24ed569900d8"
+  },
+  "configuration_sha256": "e59c603d821c63bdbe32024259880dcdcd2483a7eb237fe327376d4dadbcf953",
+  "artifact": {
+    "sha256": "32c40b4af7818afbe7d4be7c95b4814ee86b816bf065179c8eb53c12c08f2ec2",
+    "size": 265464,
+    "vkey": "0x006945b62356b350b569ca073dd722f3987c09f7aa0210aceb8bf592458d0796"
+  },
+  "toolchains": {
+    "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+    "cargo_prove": "cargo-prove sp1 (d83ed91 2026-10-23T15:23:03.526885682Z)",
+    "forge": "forge Version: 1.7.1",
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)"
+  },
+  "release_binaries": {
+    "chainjump_network_prover": {
+      "sha256": "1c9a3273368324ebca03889f78c3967864d5e8b1128324dc0b0b367e6096040c",
+      "size": 24323032
+    },
+    "chainjump_prover": {
+      "sha256": "6fe0adbab5dc6716d4726de6eaacb05d4e651785fc2e8c6e978a641e78ac6220",
+      "size": 24853960
+    },
+    "chainjump_solver": {
+      "sha256": "e61b6cff2c5f782faa6f3b17d270c95cfaeeda7565e76a5903bb9bacf3bc6aae",
+      "size": 29633704
+    }
+  },
+  "full_preparation_passed": true,
+  "preparation_stage_count": 28,
+  "website_binding_revision": "6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba",
+  "contract_intent_count": 7,
+  "successful_scenarios": {
+    "clean_success": {
+      "bid_block_number": 26438859,
+      "bid_nonce": 98,
+      "bid_transaction_hash": "0xf276220f812fee2d76d36f496e640fae0bb425fad0b484a15f4c03ae13776baa",
+      "bid_xmr_atomic": 354929254,
+      "payment_output_key": "0xa0144f0286c93bfbd2912bb00ce409307cf772997037c4885d643019a542da48",
+      "payment_output_nullifier": "0x3d569ba0162db5f347f438f18f55a284a893917ac6500861d58d88f6cd71973d",
+      "payment_txid": "0x19256198998824a646d75a43ec56a8ee494f1cf1411d05294570bacf713ddc5a",
+      "settlement_block_number": 26438883,
+      "settlement_nonce": 99,
+      "settlement_transaction_hash": "0xaf73ece3a9d7da7b5489650c1f58fd3cec8442212aa0d2a855cd6dcff0ee446d",
+      "succinct_proof_request_id": "0x1e13d25cfe48122807786d9f16d2afeb62a6c63a33211f094d10af7da28962f2",
+      "swap_deleted": true,
+      "swap_id": "0x01d5c9716d41a95675918a16b70add507d661f3cc2ad6438c51135f2d40853b4",
+      "used_output_key": true,
+      "used_txid": true
+    },
+    "parallel_success_1": {
+      "bid_block_number": 26438892,
+      "bid_nonce": 103,
+      "bid_transaction_hash": "0xa65fac14044df489f999915ac7646b65c47cc5e7f62b529732e6bd8827f9b3ac",
+      "bid_xmr_atomic": 356348164,
+      "payment_output_key": "0x5d1c4566e6334c955c83b846b33c5d7ec39695942da0a1497806d7b7317911e9",
+      "payment_output_nullifier": "0x05c1fda2a9fe30412f5429e5b3eafeb789280738907b1781d07db88f249d57ca",
+      "payment_txid": "0x385bef8d9540343dc24083fe2a400daa95f19b4c5e46065bcf983405cf503328",
+      "settlement_block_number": 26438935,
+      "settlement_nonce": 107,
+      "settlement_transaction_hash": "0x5aee4e76fe704d666548c03b031ea01315feb397b60cb1cfe06cbcf8fdd6ed3c",
+      "succinct_proof_request_id": "0x5c40a1d2c4f6ece01cd2f1eea85c12e62a321224eacaca678eb2a5f590662677",
+      "swap_deleted": true,
+      "swap_id": "0xebc76219468d15e5a450df918c6dd431bf360b56bba62ebee12cc9680e64b596",
+      "used_output_key": true,
+      "used_txid": true
+    },
+    "parallel_success_2": {
+      "bid_block_number": 26438889,
+      "bid_nonce": 101,
+      "bid_transaction_hash": "0xb5baf6822e3ea23ddccdb5e92eb4d9924591e3cb689593bb18592ef4c4276501",
+      "bid_xmr_atomic": 356241573,
+      "payment_output_key": "0x2d47e1a69a9605a2c25f0b5a653b1b58a25cbcb8ab8bf27122a4e7070e37f595",
+      "payment_output_nullifier": "0xaf026089784ee2082f8090553779b354ab237940a56b9e4fbbc675f37011cc04",
+      "payment_txid": "0xe88b4d9c7c72e9d3327bc1c2e165fa21cb4999fb81c158bfcc51bed5458d8bd9",
+      "settlement_block_number": 26438931,
+      "settlement_nonce": 105,
+      "settlement_transaction_hash": "0x5ac9e903b3448474add9eb5df399ebf9ad7f02808541ced66f46c9172daa77f0",
+      "succinct_proof_request_id": "0x13faf79e648069254e4f09c174e2d1336df89a77f2a38ec016d697168dffdfe5",
+      "swap_deleted": true,
+      "swap_id": "0x62ad1feb81aaf7a183a62b72f52a0d3406a70000ccb46edd9cc194f3d44637dd",
+      "used_output_key": true,
+      "used_txid": true
+    },
+    "parallel_success_3": {
+      "bid_block_number": 26438892,
+      "bid_nonce": 102,
+      "bid_transaction_hash": "0x8d5310b19e935aafe4d3f42471a5f4e4712d3be24b98c44a0e15a1a78dda34c3",
+      "bid_xmr_atomic": 356348164,
+      "payment_output_key": "0xc91bd2b3ce55e3b40f93148f9bc5ce8b44e02c69c19111521b57248173ff379b",
+      "payment_output_nullifier": "0x69c93d7eeef064e27862b1d23fed6e476397bce57b5e68dcf5698f7e065e7a6c",
+      "payment_txid": "0x4c74697d125597d0b92484809714d2340e2b6b481a0ec9c99d33f74d6979fcee",
+      "settlement_block_number": 26438933,
+      "settlement_nonce": 106,
+      "settlement_transaction_hash": "0xb3275668019a4b9a1f58ed3e28a0edc462dba4f65ed4c4210e8fd16d813b26b2",
+      "succinct_proof_request_id": "0x7c2891780d56d280de6614b14488f3c1db0aeed98b9409b6380ead2d781e56c9",
+      "swap_deleted": true,
+      "swap_id": "0xc137494b01a091ff0a0b8a66cb35243554533222ed46f6b560206d5a4a735056",
+      "used_output_key": true,
+      "used_txid": true
+    },
+    "parallel_success_4": {
+      "bid_block_number": 26438889,
+      "bid_nonce": 100,
+      "bid_transaction_hash": "0xe22d5204460dcd7830746acc7c7a1ece0947457ac8df8068fc6a8eb1ccca9c0e",
+      "bid_xmr_atomic": 356241573,
+      "payment_output_key": "0x9ee05eaa25704622533c4a0a4007754352382642d7dbb057ae00fc5bb5e733ca",
+      "payment_output_nullifier": "0x814b4fd22e2f85abd88227dc39387154cbdcbf735ae6b835901df1d9246f61ad",
+      "payment_txid": "0xa88881d24c9ca21a6e25d6422e0b999272b091c9168b8ec6ab19f4cacf865a52",
+      "settlement_block_number": 26438927,
+      "settlement_nonce": 104,
+      "settlement_transaction_hash": "0xbfad75ac80c55f55f079e410a5c68c02737ee8994054e4751c283c69f7414a06",
+      "succinct_proof_request_id": "0xabbb13418c3b63140a7faf782cac17f4fabb9d6378bf224af8c6e87bdeeb9bc4",
+      "swap_deleted": true,
+      "swap_id": "0x1bf36f498ed217bef03d1d6d502b934cd835ee2780b7b4959a4d3a5f74bd134b",
+      "used_output_key": true,
+      "used_txid": true
+    }
+  },
+  "expiration_scenarios": {
+    "no_bid_expiry": {
+      "bond_forfeited_wei": 0,
+      "expiration_block_number": 26438937,
+      "expiration_transaction_hash": "0xb179f7b74a9f544418c3834d0473a53438f83bd24b3d0b3b3f092692ea5c1873",
+      "swap_deleted": true,
+      "swap_id": "0x93ed981c48714ccadd67171c04b6740e902d25f3142875fb19dd4e10a47b92e4"
+    },
+    "winning_bid_expiry": {
+      "bond_forfeited_wei": 5000000000000,
+      "expiration_block_number": 26439492,
+      "expiration_transaction_hash": "0x832a393d8dcc1409879c4315096d211961aa822de124f0a7a52074cfee7d4df6",
+      "swap_deleted": true,
+      "swap_id": "0x998acae7bd8c3c4d09054175a792389ed75e411a4b17682722840fd33da20692"
+    }
+  },
+  "controlled_restarts": [
+    {
+      "active_parallel_intents": 4,
+      "at": "2026-11-18T02:16:19Z",
+      "event": "bid_transaction_persisted",
+      "scope": "entire-solver-process",
+      "signal": "SIGKILL",
+      "trigger_log_offset": 17141090,
+      "trigger_swap_id": "0xebc76219468d15e5a450df918c6dd431bf360b56bba62ebee12cc9680e64b596"
+    },
+    {
+      "active_parallel_intents": 4,
+      "at": "2026-11-18T02:17:01Z",
+      "event": "award_confirmation_completed",
+      "scope": "entire-solver-process",
+      "signal": "SIGKILL",
+      "trigger_log_offset": 18021781,
+      "trigger_swap_id": "0xebc76219468d15e5a450df918c6dd431bf360b56bba62ebee12cc9680e64b596"
+    },
+    {
+      "active_parallel_intents": 4,
+      "at": "2026-11-18T02:18:34Z",
+      "event": "payment_confirmation_completed",
+      "scope": "entire-solver-process",
+      "signal": "SIGKILL",
+      "trigger_log_offset": 20177472,
+      "trigger_swap_id": "0xc137494b01a091ff0a0b8a66cb35243554533222ed46f6b560206d5a4a735056"
+    },
+    {
+      "active_parallel_intents": 4,
+      "at": "2026-11-18T02:18:44Z",
+      "event": "sp1_proof_request_signed",
+      "scope": "entire-solver-process",
+      "signal": "SIGKILL",
+      "trigger_log_offset": 20568712,
+      "trigger_swap_id": "0xc137494b01a091ff0a0b8a66cb35243554533222ed46f6b560206d5a4a735056"
+    },
+    {
+      "active_parallel_intents": 4,
+      "at": "2026-11-18T02:23:13Z",
+      "event": "sp1_verified_candidate_persisted",
+      "scope": "entire-solver-process",
+      "signal": "SIGKILL",
+      "trigger_log_offset": 25501544,
+      "trigger_swap_id": "0x1bf36f498ed217bef03d1d6d502b934cd835ee2780b7b4959a4d3a5f74bd134b"
+    },
+    {
+      "active_parallel_intents": 4,
+      "at": "2026-11-18T02:23:13Z",
+      "event": "settlement_transaction_persisted",
+      "scope": "entire-solver-process",
+      "signal": "SIGKILL",
+      "trigger_log_offset": 25604616,
+      "trigger_swap_id": "0x1bf36f498ed217bef03d1d6d502b934cd835ee2780b7b4959a4d3a5f74bd134b"
+    }
+  ],
+  "monero_failover": {
+    "status": "complete",
+    "at": "2026-11-18T02:17:08Z",
+    "completed_at": "2026-11-18T02:25:28Z",
+    "swap_id": "0xebc76219468d15e5a450df918c6dd431bf360b56bba62ebee12cc9680e64b596",
+    "payment_txid": "0x385bef8d9540343dc24083fe2a400daa95f19b4c5e46065bcf983405cf503328",
+    "wallet_restart": {
+      "at": "2026-11-18T02:17:18Z",
+      "log_offset": 19365037,
+      "pid": 1740275,
+      "previous_pid": 1719783
+    },
+    "relay_selected": {
+      "host": "xmr-node.cakewallet.com",
+      "log_offset": 19613206,
+      "port": 18081
+    },
+    "all_parallel_swaps_completed": true
+  },
+  "output_conditioning": {
+    "status": "mature",
+    "fanout": 16,
+    "target_count": 68,
+    "rebalance": {
+      "event": "monero_output_rebalance_relayed",
+      "output_count": 16,
+      "relay_tip": 3808736,
+      "transaction_id": "0x24e80f9e36a7e23a00bb386c189ded9aa9d4559686a9b9aa94b4c8708c8aabcc"
+    }
+  },
+  "contract_balance_wei": 0,
+  "solver_state": {
+    "chain_confirmed_nonce": 108,
+    "chain_pending_nonce": 108,
+    "ethereum_signer_address": "0x494c9f141b52d6bae20f40021cc96ed9f44b4b08",
+    "next_evm_nonce": 108,
+    "output_rebalance_empty": true,
+    "swaps_empty": true
+  },
+  "replacement_intents_or_recovery_flow": false,
+  "external_review_performed": false,
+  "fully_funded_production_solver": false
+}

@@ -1,0 +1,18 @@
+{
+  "checked_at": "2026-11-18T04:19:44.296215+00:00",
+  "service": "chainjump-solver.service",
+  "initial_pid": 1828355,
+  "restarted_pid": 1828791,
+  "automatic_restart_count_before": 0,
+  "automatic_restart_count_after": 1,
+  "state_byte_semantics_unchanged": true,
+  "durable_nonce_preserved": 108,
+  "new_bidding_halted": true,
+  "external_notifications": false,
+  "status": {
+    "MainPID": "1828791",
+    "NRestarts": "1",
+    "ActiveState": "active",
+    "UnitFileState": "enabled"
+  }
+}

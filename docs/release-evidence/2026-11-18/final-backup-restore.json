@@ -1,0 +1,15 @@
+{
+  "backup_file": "/var/backups/chainjump/sp1-6.10.0-20261118-complete.tar.gpg",
+  "bidding_halt_retained": true,
+  "checked_at": "2026-11-18T04:20:29Z",
+  "creator_next_nonce": 108,
+  "files_verified": 22,
+  "no_live_swaps": true,
+  "onion_identity_included": false,
+  "primary_address_matches": true,
+  "restored_bytes_match": true,
+  "restored_wallet_opened_offline": true,
+  "solver_next_nonce": 108,
+  "storage": "local encrypted backup; no off-host recovery claimed",
+  "temporary_restore_removed": true
+}

@@ -1,0 +1,776 @@
+{
+  "controlled_fault_started_at": "2026-11-18T02:17:08Z",
+  "error_events": [
+    {
+      "event": "ethereum_rpc_json_error",
+      "rpc.error_code": -32000,
+      "rpc.method": "eth_sendRawTransaction",
+      "timestamp": "2026-11-18T02:16:52.606563Z"
+    },
+    {
+      "event": "ethereum_rpc_json_error",
+      "rpc.error_code": -32000,
+      "rpc.method": "eth_sendRawTransaction",
+      "timestamp": "2026-11-18T02:16:52.608849Z"
+    },
+    {
+      "event": "monero_rpc_http_error",
+      "rpc.http_status": 500,
+      "rpc.operation": "get_block_header_by_height",
+      "timestamp": "2026-11-18T02:17:08.973179Z"
+    },
+    {
+      "event": "monero_rpc_http_error",
+      "rpc.http_status": 500,
+      "rpc.operation": "get_info",
+      "timestamp": "2026-11-18T02:18:34.696686Z"
+    },
+    {
+      "event": "monero_rpc_http_error",
+      "rpc.http_status": 500,
+      "rpc.operation": "get_info",
+      "timestamp": "2026-11-18T02:18:44.675984Z"
+    },
+    {
+      "event": "monero_rpc_http_error",
+      "rpc.http_status": 500,
+      "rpc.operation": "get_info",
+      "timestamp": "2026-11-18T02:23:13.673361Z"
+    },
+    {
+      "event": "monero_rpc_http_error",
+      "rpc.http_status": 500,
+      "rpc.operation": "get_info",
+      "timestamp": "2026-11-18T02:23:14.261601Z"
+    }
+  ],
+  "local_proofs_verified": 5,
+  "observed_at": "2026-11-18T03:21:29Z",
+  "rpc_timings": [
+    {
+      "count": 4555,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 2086,
+      "median_ms": 10,
+      "operation": "eth_getBlockByNumber",
+      "period": "before_fault"
+    },
+    {
+      "count": 12,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 9,
+      "median_ms": 7.5,
+      "operation": "eth_chainId",
+      "period": "before_fault"
+    },
+    {
+      "count": 19,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 13,
+      "median_ms": 9,
+      "operation": "eth_getCode",
+      "period": "before_fault"
+    },
+    {
+      "count": 156,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 231,
+      "median_ms": 9.0,
+      "operation": "eth_call",
+      "period": "before_fault"
+    },
+    {
+      "count": 52,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 338,
+      "median_ms": 26.0,
+      "operation": "get_info",
+      "period": "before_fault"
+    },
+    {
+      "count": 19,
+      "host": "xmr-node.cakewallet.com",
+      "http_status": 200,
+      "maximum_ms": 74,
+      "median_ms": 16,
+      "operation": "get_info",
+      "period": "before_fault"
+    },
+    {
+      "count": 7,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 33,
+      "median_ms": 26,
+      "operation": "get_block",
+      "period": "before_fault"
+    },
+    {
+      "count": 6,
+      "host": "xmr-node.cakewallet.com",
+      "http_status": 200,
+      "maximum_ms": 23,
+      "median_ms": 12.0,
+      "operation": "get_block",
+      "period": "before_fault"
+    },
+    {
+      "count": 18,
+      "host": "xmr-node.cakewallet.com",
+      "http_status": 200,
+      "maximum_ms": 21,
+      "median_ms": 12.0,
+      "operation": "get_block_header_by_height",
+      "period": "before_fault"
+    },
+    {
+      "count": 65,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 331,
+      "median_ms": 25,
+      "operation": "get_block_header_by_height",
+      "period": "before_fault"
+    },
+    {
+      "count": 19,
+      "host": "chad.fiatfaucet.com",
+      "http_status": 200,
+      "maximum_ms": 413,
+      "median_ms": 129,
+      "operation": "get_info",
+      "period": "before_fault"
+    },
+    {
+      "count": 6,
+      "host": "chad.fiatfaucet.com",
+      "http_status": 200,
+      "maximum_ms": 870,
+      "median_ms": 194.5,
+      "operation": "get_block",
+      "period": "before_fault"
+    },
+    {
+      "count": 18,
+      "host": "chad.fiatfaucet.com",
+      "http_status": 200,
+      "maximum_ms": 538,
+      "median_ms": 131.0,
+      "operation": "get_block_header_by_height",
+      "period": "before_fault"
+    },
+    {
+      "count": 12,
+      "host": "xmr-node.cakewallet.com",
+      "http_status": 200,
+      "maximum_ms": 20,
+      "median_ms": 12.0,
+      "operation": "get_transactions",
+      "period": "before_fault"
+    },
+    {
+      "count": 34,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 1087,
+      "median_ms": 26.5,
+      "operation": "get_transactions",
+      "period": "before_fault"
+    },
+    {
+      "count": 12,
+      "host": "chad.fiatfaucet.com",
+      "http_status": 200,
+      "maximum_ms": 131,
+      "median_ms": 129.5,
+      "operation": "get_transactions",
+      "period": "before_fault"
+    },
+    {
+      "count": 103,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 8,
+      "median_ms": 3,
+      "operation": "incoming_transfers",
+      "period": "before_fault"
+    },
+    {
+      "count": 52,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 5,
+      "median_ms": 2.0,
+      "operation": "set_daemon",
+      "period": "before_fault"
+    },
+    {
+      "count": 43,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 4,
+      "median_ms": 1,
+      "operation": "get_address",
+      "period": "before_fault"
+    },
+    {
+      "count": 43,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 4,
+      "median_ms": 0,
+      "operation": "get_height",
+      "period": "before_fault"
+    },
+    {
+      "count": 1,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 1103,
+      "median_ms": 1103,
+      "operation": "sweep_single",
+      "period": "before_fault"
+    },
+    {
+      "count": 11,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 1,
+      "median_ms": 1,
+      "operation": "freeze",
+      "period": "before_fault"
+    },
+    {
+      "count": 175,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 5,
+      "median_ms": 0,
+      "operation": "frozen",
+      "period": "before_fault"
+    },
+    {
+      "count": 1,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 27,
+      "median_ms": 27,
+      "operation": "store",
+      "period": "before_fault"
+    },
+    {
+      "count": 2,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 87,
+      "median_ms": 85.0,
+      "operation": "relay_tx",
+      "period": "before_fault"
+    },
+    {
+      "count": 201,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 61,
+      "median_ms": 10,
+      "operation": "eth_getLogs",
+      "period": "before_fault"
+    },
+    {
+      "count": 13,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 2,
+      "median_ms": 1,
+      "operation": "validate_address",
+      "period": "before_fault"
+    },
+    {
+      "count": 7,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 1,
+      "median_ms": 1,
+      "operation": "get_balance",
+      "period": "before_fault"
+    },
+    {
+      "count": 12,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 11,
+      "median_ms": 9.0,
+      "operation": "eth_getBalance",
+      "period": "before_fault"
+    },
+    {
+      "count": 5,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 1783,
+      "median_ms": 692,
+      "operation": "transfer",
+      "period": "before_fault"
+    },
+    {
+      "count": 1,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 90,
+      "median_ms": 90,
+      "operation": "eth_getTransactionCount",
+      "period": "before_fault"
+    },
+    {
+      "count": 14,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 279,
+      "median_ms": 273.0,
+      "operation": "eth_sendRawTransaction",
+      "period": "before_fault"
+    },
+    {
+      "count": 65,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 60,
+      "median_ms": 9,
+      "operation": "eth_getTransactionReceipt",
+      "period": "before_fault"
+    },
+    {
+      "count": 3,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 31,
+      "median_ms": 30,
+      "operation": "check_tx_proof",
+      "period": "before_fault"
+    },
+    {
+      "count": 2,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 9,
+      "median_ms": 8.0,
+      "operation": "eth_getTransactionByHash",
+      "period": "before_fault"
+    },
+    {
+      "count": 930,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 833,
+      "median_ms": 9.0,
+      "operation": "eth_getBlockByNumber",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 152,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 26,
+      "median_ms": 9.0,
+      "operation": "eth_call",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 2,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 38,
+      "median_ms": 31.0,
+      "operation": "get_info",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 1,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 23,
+      "median_ms": 23,
+      "operation": "get_block_header_by_height",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 24,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 7519,
+      "median_ms": 3777.5,
+      "operation": "set_daemon",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 15,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 321,
+      "median_ms": 1,
+      "operation": "get_address",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 15,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 2,
+      "median_ms": 0,
+      "operation": "get_height",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 4,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 374,
+      "median_ms": 287.5,
+      "operation": "relay_tx",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 1,
+      "host": "127.0.0.1",
+      "http_status": 500,
+      "maximum_ms": 1,
+      "median_ms": 1,
+      "operation": "get_block_header_by_height",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 46,
+      "host": "xmr-node.cakewallet.com",
+      "http_status": 200,
+      "maximum_ms": 483,
+      "median_ms": 9.0,
+      "operation": "get_block_header_by_height",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 35,
+      "host": "xmr-node.cakewallet.com",
+      "http_status": 200,
+      "maximum_ms": 36,
+      "median_ms": 13,
+      "operation": "get_info",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 30,
+      "host": "xmr-node.cakewallet.com",
+      "http_status": 200,
+      "maximum_ms": 253,
+      "median_ms": 8.0,
+      "operation": "get_transactions",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 9,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 703,
+      "median_ms": 292,
+      "operation": "check_tx_proof",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 8,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 9,
+      "median_ms": 7.5,
+      "operation": "eth_chainId",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 8,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 11,
+      "median_ms": 9.0,
+      "operation": "eth_getCode",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 4,
+      "host": "127.0.0.1",
+      "http_status": 500,
+      "maximum_ms": 6,
+      "median_ms": 5.5,
+      "operation": "get_info",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 8,
+      "host": "xmr-node.cakewallet.com",
+      "http_status": 200,
+      "maximum_ms": 10,
+      "median_ms": 6.5,
+      "operation": "get_block",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 3,
+      "host": "chad.fiatfaucet.com",
+      "http_status": 200,
+      "maximum_ms": 785,
+      "median_ms": 752,
+      "operation": "get_info",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 2,
+      "host": "chad.fiatfaucet.com",
+      "http_status": 200,
+      "maximum_ms": 279,
+      "median_ms": 268.5,
+      "operation": "get_block",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 6,
+      "host": "chad.fiatfaucet.com",
+      "http_status": 200,
+      "maximum_ms": 139,
+      "median_ms": 132.5,
+      "operation": "get_block_header_by_height",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 4,
+      "host": "chad.fiatfaucet.com",
+      "http_status": 200,
+      "maximum_ms": 191,
+      "median_ms": 130.0,
+      "operation": "get_transactions",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 3,
+      "host": "127.0.0.1",
+      "http_status": 200,
+      "maximum_ms": 186,
+      "median_ms": 9,
+      "operation": "incoming_transfers",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 8,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 278,
+      "median_ms": 271.0,
+      "operation": "eth_sendRawTransaction",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 73,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 232,
+      "median_ms": 8,
+      "operation": "eth_getTransactionReceipt",
+      "period": "during_controlled_fault"
+    },
+    {
+      "count": 52,
+      "host": "ethereum-mainnet.core.chainstack.com",
+      "http_status": 200,
+      "maximum_ms": 45,
+      "median_ms": 10.0,
+      "operation": "eth_getLogs",
+      "period": "during_controlled_fault"
+    }
+  ],
+  "scope_note": "Completed solver RPC calls; process kills can interrupt in-flight calls. The deliberate fault causes expected primary HTTP 500 responses. These are observations from one run, not a throughput guarantee.",
+  "swaps": {
+    "clean_success": {
+      "bid": {
+        "block_hash": "0xfb0ab5fd1cfa7eac45ee6e49a79872f3471336ea3e7f9e28c47579837823f056",
+        "block_number": 26438859,
+        "effective_gas_price_wei": 236216606,
+        "gas_used": 55107,
+        "timestamp": 1794967799,
+        "transaction_hash": "0xf276220f812fee2d76d36f496e640fae0bb425fad0b484a15f4c03ae13776baa"
+      },
+      "bid_margin_seconds": 37,
+      "creation": {
+        "block_hash": "0x43b1bd642190b3b612e1a069870a1683eb25e7da17e749ddfa3852127298c40e",
+        "block_number": 26438857,
+        "effective_gas_price_wei": 228945330,
+        "gas_used": 256615,
+        "timestamp": 1794967775,
+        "transaction_hash": "0x349161ce3fb1570f000105b3e50ec0904f53d7ba7ea19a5d1d6f739778dc511d"
+      },
+      "creation_to_settlement_seconds": 312,
+      "creation_to_worker_completion_seconds": 329,
+      "proof_request_id": "0x1e13d25cfe48122807786d9f16d2afeb62a6c63a33211f094d10af7da28962f2",
+      "proof_seconds": 152,
+      "settlement": {
+        "block_hash": "0xe3b73a74a8c6d24fc285a3c4849aadd8476d5521cb7dafc0193e66b36e41d56c",
+        "block_number": 26438883,
+        "effective_gas_price_wei": 219927163,
+        "gas_used": 318772,
+        "timestamp": 1794968087,
+        "transaction_hash": "0xaf73ece3a9d7da7b5489650c1f58fd3cec8442212aa0d2a855cd6dcff0ee446d"
+      },
+      "swap_id": "0x01d5c9716d41a95675918a16b70add507d661f3cc2ad6438c51135f2d40853b4"
+    },
+    "parallel_success_1": {
+      "bid": {
+        "block_hash": "0xa552191fe30ac3af15c453dec5c7fad1b05c92ebd77200156828e6ff5eee61e9",
+        "block_number": 26438892,
+        "effective_gas_price_wei": 212885570,
+        "gas_used": 55107,
+        "timestamp": 1794968195,
+        "transaction_hash": "0xa65fac14044df489f999915ac7646b65c47cc5e7f62b529732e6bd8827f9b3ac"
+      },
+      "bid_margin_seconds": 1,
+      "creation": {
+        "block_hash": "0x06324ced5d9c9e64f0b383d2b47e6c1fb2e59fd67d9b2da320b2ce158da0d1eb",
+        "block_number": 26438887,
+        "effective_gas_price_wei": 223318722,
+        "gas_used": 1404967,
+        "timestamp": 1794968135,
+        "transaction_hash": "0xbd179196e2ebd528c326161d91f8182f6fa6ecac19c9259155cdac48408a8ea0"
+      },
+      "creation_to_settlement_seconds": 576,
+      "creation_to_worker_completion_seconds": 593,
+      "proof_request_id": "0x5c40a1d2c4f6ece01cd2f1eea85c12e62a321224eacaca678eb2a5f590662677",
+      "proof_seconds": 276,
+      "settlement": {
+        "block_hash": "0x4ebef3b26b678180f04ce2cc664bccefb7d33cd976528d888b609b0bd8400ef2",
+        "block_number": 26438935,
+        "effective_gas_price_wei": 217217270,
+        "gas_used": 318784,
+        "timestamp": 1794968711,
+        "transaction_hash": "0x5aee4e76fe704d666548c03b031ea01315feb397b60cb1cfe06cbcf8fdd6ed3c"
+      },
+      "swap_id": "0xebc76219468d15e5a450df918c6dd431bf360b56bba62ebee12cc9680e64b596"
+    },
+    "parallel_success_2": {
+      "bid": {
+        "block_hash": "0xeca91773ba9b1812a2a1b77e6170a6367a34021acbf696b15eb360c148005dd3",
+        "block_number": 26438889,
+        "effective_gas_price_wei": 212832244,
+        "gas_used": 55083,
+        "timestamp": 1794968159,
+        "transaction_hash": "0xb5baf6822e3ea23ddccdb5e92eb4d9924591e3cb689593bb18592ef4c4276501"
+      },
+      "bid_margin_seconds": 37,
+      "creation": {
+        "block_hash": "0x06324ced5d9c9e64f0b383d2b47e6c1fb2e59fd67d9b2da320b2ce158da0d1eb",
+        "block_number": 26438887,
+        "effective_gas_price_wei": 223318722,
+        "gas_used": 1404967,
+        "timestamp": 1794968135,
+        "transaction_hash": "0xbd179196e2ebd528c326161d91f8182f6fa6ecac19c9259155cdac48408a8ea0"
+      },
+      "creation_to_settlement_seconds": 528,
+      "creation_to_worker_completion_seconds": 542,
+      "proof_request_id": "0x13faf79e648069254e4f09c174e2d1336df89a77f2a38ec016d697168dffdfe5",
+      "proof_seconds": 270,
+      "settlement": {
+        "block_hash": "0xd217c52d02c36a1b327c8626c61aee14a1d3819858cf17050bb401762ae8dcc2",
+        "block_number": 26438931,
+        "effective_gas_price_wei": 207890507,
+        "gas_used": 318760,
+        "timestamp": 1794968663,
+        "transaction_hash": "0x5ac9e903b3448474add9eb5df399ebf9ad7f02808541ced66f46c9172daa77f0"
+      },
+      "swap_id": "0x62ad1feb81aaf7a183a62b72f52a0d3406a70000ccb46edd9cc194f3d44637dd"
+    },
+    "parallel_success_3": {
+      "bid": {
+        "block_hash": "0xa552191fe30ac3af15c453dec5c7fad1b05c92ebd77200156828e6ff5eee61e9",
+        "block_number": 26438892,
+        "effective_gas_price_wei": 212885570,
+        "gas_used": 55107,
+        "timestamp": 1794968195,
+        "transaction_hash": "0x8d5310b19e935aafe4d3f42471a5f4e4712d3be24b98c44a0e15a1a78dda34c3"
+      },
+      "bid_margin_seconds": 1,
+      "creation": {
+        "block_hash": "0x06324ced5d9c9e64f0b383d2b47e6c1fb2e59fd67d9b2da320b2ce158da0d1eb",
+        "block_number": 26438887,
+        "effective_gas_price_wei": 223318722,
+        "gas_used": 1404967,
+        "timestamp": 1794968135,
+        "transaction_hash": "0xbd179196e2ebd528c326161d91f8182f6fa6ecac19c9259155cdac48408a8ea0"
+      },
+      "creation_to_settlement_seconds": 552,
+      "creation_to_worker_completion_seconds": 571,
+      "proof_request_id": "0x7c2891780d56d280de6614b14488f3c1db0aeed98b9409b6380ead2d781e56c9",
+      "proof_seconds": 271,
+      "settlement": {
+        "block_hash": "0x7ffaf84894bebe2a7d724039ef3f6575ad582dc46c943bcdcc9ffb64146a8206",
+        "block_number": 26438933,
+        "effective_gas_price_wei": 202916508,
+        "gas_used": 318748,
+        "timestamp": 1794968687,
+        "transaction_hash": "0xb3275668019a4b9a1f58ed3e28a0edc462dba4f65ed4c4210e8fd16d813b26b2"
+      },
+      "swap_id": "0xc137494b01a091ff0a0b8a66cb35243554533222ed46f6b560206d5a4a735056"
+    },
+    "parallel_success_4": {
+      "bid": {
+        "block_hash": "0xeca91773ba9b1812a2a1b77e6170a6367a34021acbf696b15eb360c148005dd3",
+        "block_number": 26438889,
+        "effective_gas_price_wei": 212832244,
+        "gas_used": 55107,
+        "timestamp": 1794968159,
+        "transaction_hash": "0xe22d5204460dcd7830746acc7c7a1ece0947457ac8df8068fc6a8eb1ccca9c0e"
+      },
+      "bid_margin_seconds": 37,
+      "creation": {
+        "block_hash": "0x06324ced5d9c9e64f0b383d2b47e6c1fb2e59fd67d9b2da320b2ce158da0d1eb",
+        "block_number": 26438887,
+        "effective_gas_price_wei": 223318722,
+        "gas_used": 1404967,
+        "timestamp": 1794968135,
+        "transaction_hash": "0xbd179196e2ebd528c326161d91f8182f6fa6ecac19c9259155cdac48408a8ea0"
+      },
+      "creation_to_settlement_seconds": 480,
+      "creation_to_worker_completion_seconds": 499,
+      "proof_request_id": "0xabbb13418c3b63140a7faf782cac17f4fabb9d6378bf224af8c6e87bdeeb9bc4",
+      "proof_seconds": 243,
+      "settlement": {
+        "block_hash": "0xa11f794e3eb00b9262f93c200a0a3b12e2a8b175aeadceafb8fc878f1b5f3d34",
+        "block_number": 26438927,
+        "effective_gas_price_wei": 211478048,
+        "gas_used": 318772,
+        "timestamp": 1794968615,
+        "transaction_hash": "0xbfad75ac80c55f55f079e410a5c68c02737ee8994054e4751c283c69f7414a06"
+      },
+      "swap_id": "0x1bf36f498ed217bef03d1d6d502b934cd835ee2780b7b4959a4d3a5f74bd134b"
+    }
+  },
+  "wallet_transfer_construction": [
+    {
+      "elapsed_ms": 1783,
+      "timestamp": "2026-11-18T02:09:46.188721Z"
+    },
+    {
+      "elapsed_ms": 933,
+      "timestamp": "2026-11-18T02:15:46.541905Z"
+    },
+    {
+      "elapsed_ms": 692,
+      "timestamp": "2026-11-18T02:15:55.359016Z"
+    },
+    {
+      "elapsed_ms": 423,
+      "timestamp": "2026-11-18T02:16:15.429371Z"
+    },
+    {
+      "elapsed_ms": 360,
+      "timestamp": "2026-11-18T02:16:18.374498Z"
+    }
+  ]
+}
