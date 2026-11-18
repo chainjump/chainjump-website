@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-New swaps are paused while matching funded solver capacity is unavailable. The [current Ethereum mainnet contract](https://etherscan.io/address/0x837e999606bd4b637d88e73380ac42862421e345) binds the SP1 6.10.0 guest. Directly creating an intent does not supply a solver. [September history and refunds](https://chainjump.org/september/#history) remain available on the previous contract.
+New swaps are paused while matching funded solver capacity is unavailable. The [current Ethereum mainnet contract](https://etherscan.io/address/0x73f27b7eec07f16ffd2919509093f57a0178d6fa) binds the SP1 6.10.0 guest. Directly creating an intent does not supply a solver. [September history and refunds](https://chainjump.org/september/#history) remain available on the previous contract.
 
 To create an intent, call `createIntent`. Set the transaction's **ETH value** to the amount you want to swap, with additional ETH in your wallet for gas.
 

@@ -1,10 +1,12 @@
 # Chainjump website
 
-The [2026-11-14 release status](docs/RELEASE_STATUS_2026-11-14.md) records the
-current SP1 6.10 candidate, verified deployment and failed live-suite evidence.
-The candidate website/API binding is committed but unpublished. Public creation
-remains paused; the 2 XMR website cap and the 0.002 XMR rehearsal budget remain
-separate settings. Historical failed runs retain their original results.
+The 2026-11-18 SP1 6.10 deployment is independently verified. Its isolated and
+four parallel swaps have settled, and all six swap restarts and the Monero
+failover checks passed. The winning-bid expiry and final suite verification are
+still pending. The matching website/API binding is not yet published. Public
+creation remains paused; the 2 XMR website cap and the 0.002 XMR rehearsal budget
+remain separate settings. The [2026-11-14 attempt](docs/RELEASE_STATUS_2026-11-14.md)
+retains its original failed result.
 
 This private repository is the source of truth for the application at
 [`chainjump.org`](https://chainjump.org) and the Astro Starlight documentation
@@ -12,7 +14,7 @@ at [`docs.chainjump.org`](https://docs.chainjump.org).
 
 The application creates ETH-to-XMR intents against the immutable Ethereum
 mainnet contract at
-[`0x837e999606bd4b637d88e73380ac42862421e345`](https://etherscan.io/address/0x837e999606bd4b637d88e73380ac42862421e345),
+[`0x73f27b7eec07f16ffd2919509093f57a0178d6fa`](https://etherscan.io/address/0x73f27b7eec07f16ffd2919509093f57a0178d6fa),
 which binds the SP1 6.10.0 guest. September history and refunds remain available
 at [`/september/#history`](https://chainjump.org/september/#history).
 It has no hosted wallet or user-account service. A small backend indexes all
@@ -155,11 +157,11 @@ The website neither submits settlements nor queries that mapping, so no browser
 nullifier calculation or event-decoding changes are needed.
 
 The current bindings in `src/lib/contract.ts` identify the deployment read back
-through both configured Ethereum endpoints on 2026-11-14:
+through both configured Ethereum endpoints on 2026-11-18:
 
-- Deployment block: `26,410,519`.
+- Deployment block: `26,438,763`.
 - Deployment transaction:
-  [`0xa7130ef194992defffec850a1d8b67ff7af777dceb864c160c402b29b84fd428`](https://etherscan.io/tx/0xa7130ef194992defffec850a1d8b67ff7af777dceb864c160c402b29b84fd428).
+  [`0x384da69e86e5647d35c22dcf9e2ffe126eec65a010208f5a1e27fb96d82eca87`](https://etherscan.io/tx/0x384da69e86e5647d35c22dcf9e2ffe126eec65a010208f5a1e27fb96d82eca87).
 - Runtime Keccak-256:
   `0x90cbbc4307ac0fbe199a5eac40711a7b93c12904dab4950b3096966b61dbbcb2`.
 
@@ -168,7 +170,7 @@ The public deployment record and runtime bytecode are retained in
 separate readback matched the canonical creation transaction and all seven
 immutable getters, and reproduced the previously simulated runtime byte for byte.
 The source deployment record is the harness's
-`reports/sp1-6.10.0-20261114-r3/deployment.json`; private run journals and RPC
+`reports/sp1-6.10.0-20261118/deployment.json`; private run journals and RPC
 credentials are not copied into this repository. Address, history start block, and runtime
 hash must be updated together. The backend checks the reviewed deployment before
 opening its loopback listener; its exact runtime hash also pins the immutable
@@ -177,10 +179,10 @@ than querying independent public Ethereum providers.
 
 ### Live cutover and previous intents
 
-The current index uses `/var/lib/chainjump-api/history-sp1-6.10.0-20261114-r3.sqlite`.
-The earlier November rehearsal indexes remain at `history-sp1-6.10.0.sqlite`
-and `history-sp1-6.10.0-20261113-full.sqlite`. Both contracts are drained;
-their databases are retained as historical evidence.
+The current index uses `/var/lib/chainjump-api/history-sp1-6.10.0-20261118.sqlite`.
+The earlier published November index remains at `history-sp1-6.10.0.sqlite`.
+The November 13 and 14 candidates were unpublished and have no website index;
+their failed-run records remain retained separately. Their contracts are drained.
 `chainjump-september-api.service` retains the original `history.sqlite` and
 serves `/september/api/` through loopback port 8788. The September view uses
 `v05-mainnet-deployment.json` for every history, receipt and refund check and
@@ -355,7 +357,7 @@ they share a provider.
 #### Protocol release references
 
 Follow the protocol's pinned [deployment guide](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/DEPLOYMENT.md)
-and the harness [runbook](https://github.com/chainjump/chainjump-deployment-test/blob/3d2d66d6c080c5b8e82bc130448c36120fe42b0a/docs/RUNBOOK.md).
+and the harness [runbook](https://github.com/chainjump/chainjump-deployment-test/blob/bb9e0c4807268b9e14167c35d1cbec334acdc197/docs/RUNBOOK.md).
 Bind source, compiler settings, parent ELF/key, verifier route, and constructor
 arguments before deployment. Record the deployed runtime hash including
 immutables, transaction, canonical block/hash, chain ID, and getter values.
@@ -365,13 +367,14 @@ in the installation guide.
 
 The harness exercises one isolated and four parallel settlements, no-bid expiry,
 and winning-bid expiry. Its `0.0001 ETH` principal, absolute difficulty `1`, and
-zero pricing deduction are test settings, not production defaults. It pins the
-older solver `47bbe39de6149da960833b97c7a0b69d75e4fea9`; retain that revision when
-describing its results. Keep runtime secrets and recovery material out of reports.
+zero pricing deduction are test settings, not production defaults. The current
+rehearsal pins solver `5d3b1fea3d67f62b55a3699925b838813d65f52d`; historical runs
+retain their own recorded revisions. Keep runtime secrets and recovery material
+out of reports.
 
 Release proof measurements and fees remain in the pinned
-[validation](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/VALIDATION.md)
-and [provenance](https://github.com/chainjump/chainjump/blob/f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f/docs/PROVENANCE.md)
+[validation](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/VALIDATION.md)
+and [provenance](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/PROVENANCE.md)
 records. Older guest proofs do not verify a newer program, and historical costs
 or test results do not describe current service availability or fees.
 
