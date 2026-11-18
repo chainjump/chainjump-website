@@ -400,7 +400,7 @@
     "solvers/important": {
       "title": "IMPORTANT",
       "authorship": "human",
-      "provenance": "User-provided operator requirements, 2026-09-12; Monero requirement aligned with operator-requested local hashing, 2026-11-18",
+      "provenance": "User-provided operator requirements, 2026-09-12; item 3 removed at the user's request, 2026-11-18",
       "sources": []
     },
     "bug-bounty": {

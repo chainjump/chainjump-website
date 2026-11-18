@@ -12,7 +12,7 @@ const snapshot = JSON.parse(await readFile(new URL("source-snapshot.json", impor
 const sources = new Map();
 const documents = new Map();
 const humanProvenance = new Map([
-  ["solvers/important", "User-provided operator requirements, 2026-09-12; Monero requirement aligned with operator-requested local hashing, 2026-11-18"],
+  ["solvers/important", "User-provided operator requirements, 2026-09-12; item 3 removed at the user's request, 2026-11-18"],
   ["bug-bounty", "User-provided security reporting requirements, reward scopes, XMR payment terms, and PGP public key, 2026-09-13"],
 ]);
 

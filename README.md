@@ -291,9 +291,7 @@ the on-page table of contents from headings and opens active sidebar ancestors.
 `docs/src/components/Authorship.astro`, included by the title and hero overrides,
 adds a visible **AI-generated** label to the generated articles and the 404.
 The human-provided `solvers/important.md` page appears directly under Solver
-operators, before Setup and Operations, and is labeled **Human-generated**. Its
-Monero requirement incorporates the subsequently requested local-hashing support;
-the source snapshot records that amendment.
+operators, before Setup and Operations, and is labeled **Human-generated**.
 The top-level `bug-bounty.md` page appears directly after Introduction, is labeled
 **Human-generated**, and contains the user's security reporting requirements,
 reward scopes, XMR payment terms, and invalid issues. Its table of contents links
