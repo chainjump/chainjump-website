@@ -37,9 +37,9 @@ The solver checks [qualification probability and time reserves](/solvers/operati
 
 ## Sources
 
-- [chainjump · program/src/main.rs](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/program/src/main.rs)
-- [chainjump · crates/protocol/src/difficulty.rs](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/crates/protocol/src/difficulty.rs)
-- [chainjump · crates/protocol/src/lib.rs](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/crates/protocol/src/lib.rs)
-- [chainjump · SECURITY.md](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/SECURITY.md)
+- [chainjump · program/src/main.rs](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/program/src/main.rs)
+- [chainjump · crates/protocol/src/difficulty.rs](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/crates/protocol/src/difficulty.rs)
+- [chainjump · crates/protocol/src/lib.rs](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/crates/protocol/src/lib.rs)
+- [chainjump · SECURITY.md](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/SECURITY.md)
 - [randomx-sp1 · README.md](https://github.com/chainjump/randomx-sp1/blob/af41b2c51b19d7a540ecbae781ad24ed569900d8/README.md)
 - [randomx-sp1 · randomx-sp1/src/lib.rs](https://github.com/chainjump/randomx-sp1/blob/af41b2c51b19d7a540ecbae781ad24ed569900d8/randomx-sp1/src/lib.rs)

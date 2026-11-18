@@ -57,13 +57,13 @@ Starlight provides Markdown pages, sidebar hierarchy, and local Pagefind search.
 
 ## Sources
 
-- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/README.md)
-- [chainjump-website · server/api.mjs](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/server/api.mjs)
-- [chainjump-website · server/rpc.mjs](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/server/rpc.mjs)
-- [chainjump-website · server/event-index.mjs](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/server/event-index.mjs)
-- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/src/lib/transaction-tracker.ts)
-- [chainjump-website · deploy/nginx/chainjump.conf](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/deploy/nginx/chainjump.conf)
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/README.md)
+- [chainjump-website · server/api.mjs](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/server/api.mjs)
+- [chainjump-website · server/rpc.mjs](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/server/rpc.mjs)
+- [chainjump-website · server/event-index.mjs](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/server/event-index.mjs)
+- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/src/lib/transaction-tracker.ts)
+- [chainjump-website · deploy/nginx/chainjump.conf](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/deploy/nginx/chainjump.conf)
 
-- [chainjump-website · src/lib/availability.ts](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/src/lib/availability.ts)
+- [chainjump-website · src/lib/availability.ts](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/src/lib/availability.ts)
 
-- [chainjump-website · src/App.tsx](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/src/App.tsx)
+- [chainjump-website · src/App.tsx](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/src/App.tsx)

@@ -50,7 +50,7 @@ See [RandomX](/proofs/randomx/) for the target and [witness encoding](/proofs/wi
 
 ## Sources
 
-- [chainjump · crates/protocol/src/lib.rs](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/crates/protocol/src/lib.rs)
-- [chainjump · crates/protocol/src/merkle.rs](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/crates/protocol/src/merkle.rs)
-- [chainjump · crates/protocol/src/monero.rs](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/crates/protocol/src/monero.rs)
-- [chainjump · docs/WITNESS_FORMAT.md](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/WITNESS_FORMAT.md)
+- [chainjump · crates/protocol/src/lib.rs](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/crates/protocol/src/lib.rs)
+- [chainjump · crates/protocol/src/merkle.rs](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/crates/protocol/src/merkle.rs)
+- [chainjump · crates/protocol/src/monero.rs](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/crates/protocol/src/monero.rs)
+- [chainjump · docs/WITNESS_FORMAT.md](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/docs/WITNESS_FORMAT.md)

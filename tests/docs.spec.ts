@@ -223,7 +223,7 @@ test("IMPORTANT is directly under Solver operators with the three human-provided
   await expect(page.locator(".sl-markdown-content ol > li")).toHaveText([
     "The solver must not expose its IP or other means of access to the public; otherwise, it can be DDoSed to force it to fail to prove and settle a paid intent.",
     "The solver RPC must include reverting transactions in blocks and must be MEV-protected.",
-    "The solver Monero RPC must not be in restricted mode.",
+    "The solver Monero RPC must provide the block, seed, and transaction data needed to build witnesses. Restricted RPCs are supported when the solver computes missing PoW hashes locally.",
   ]);
   await expect(page.getByText("Failure to adhere could result in total loss.", { exact: true })).toBeVisible();
 });

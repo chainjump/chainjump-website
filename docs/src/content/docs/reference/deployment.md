@@ -9,6 +9,10 @@ The current Ethereum mainnet contract binds the **SP1 6.10.0 guest**. It was dep
 
 The website keeps the 2 XMR testing limit. The bounded deployment rehearsal has a separate 0.002 XMR solver ceiling and four concurrent workers; it does not establish liquidity for public 2 XMR swaps.
 
+The [current release record](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/docs/RELEASE_STATUS.md)
+contains the complete suite result, proof receipts and remaining launch work. This
+page records the immutable deployment binding.
+
 ## Contract and transaction
 
 | Field | Value |
@@ -54,11 +58,13 @@ Use the pinned deployment guide below for release construction. Solver operators
 
 ## Sources
 
-- [chainjump-website · src/lib/fixtures/v05-mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/src/lib/fixtures/v05-mainnet-deployment.json)
-- [chainjump · artifacts/MANIFEST.json](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/artifacts/MANIFEST.json)
-- [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/contracts/src/EthXmrIntentSwap.sol)
-- [chainjump · docs/DEPLOYMENT.md](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/DEPLOYMENT.md)
+- [chainjump-website · src/lib/fixtures/v05-mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/src/lib/fixtures/v05-mainnet-deployment.json)
+- [chainjump · artifacts/MANIFEST.json](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/artifacts/MANIFEST.json)
+- [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/contracts/src/EthXmrIntentSwap.sol)
+- [chainjump · docs/DEPLOYMENT.md](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/docs/DEPLOYMENT.md)
 
-- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/README.md)
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/README.md)
 
-- [chainjump-website · src/lib/fixtures/mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba/src/lib/fixtures/mainnet-deployment.json)
+- [chainjump-website · src/lib/fixtures/mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/src/lib/fixtures/mainnet-deployment.json)
+
+- [chainjump-website · docs/RELEASE_STATUS.md](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/docs/RELEASE_STATUS.md)

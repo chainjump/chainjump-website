@@ -291,7 +291,9 @@ the on-page table of contents from headings and opens active sidebar ancestors.
 `docs/src/components/Authorship.astro`, included by the title and hero overrides,
 adds a visible **AI-generated** label to the generated articles and the 404.
 The human-provided `solvers/important.md` page appears directly under Solver
-operators, before Setup and Operations, and is labeled **Human-generated**.
+operators, before Setup and Operations, and is labeled **Human-generated**. Its
+Monero requirement incorporates the subsequently requested local-hashing support;
+the source snapshot records that amendment.
 The top-level `bug-bounty.md` page appears directly after Introduction, is labeled
 **Human-generated**, and contains the user's security reporting requirements,
 reward scopes, XMR payment terms, and invalid issues. Its table of contents links
@@ -306,7 +308,7 @@ internal links and anchors, assets, and CSP; browser checks cover every page at
 a narrow viewport as well as search, hierarchy, and the introduction exception.
 
 Every AI-generated article includes source links pinned to reviewed Git revisions.
-`docs/source-snapshot.json` records 67 source-file hashes across five repositories
+`docs/source-snapshot.json` records reviewed source-file hashes across five repositories
 and a public-only, dated deployment observation, plus the human provenance of
 IMPORTANT and Bug bounty. With the pinned sibling checkouts available, run
 `npm run docs:verify-sources` to check the source objects, citations,
@@ -340,7 +342,8 @@ are preserved independently of editorial changes to generated articles.
 #### Documentation source review
 
 The [source snapshot](docs/source-snapshot.json) records the exact reviewed
-revisions and file hashes for each repository. Some repositories require
+revisions and file hashes for each repository. Documentation revisions may be newer
+than the runtime revisions attested in the shared release status. Some repositories require
 authorized GitHub access.
 
 Keep contract rules, deployed parameters, website defaults, and example solver
@@ -352,8 +355,8 @@ they share a provider.
 
 #### Protocol release references
 
-Follow the protocol's pinned [deployment guide](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/DEPLOYMENT.md)
-and the harness [runbook](https://github.com/chainjump/chainjump-deployment-test/blob/bb9e0c4807268b9e14167c35d1cbec334acdc197/docs/RUNBOOK.md).
+Follow the protocol's pinned [deployment guide](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/docs/DEPLOYMENT.md)
+and the harness [runbook](https://github.com/chainjump/chainjump-deployment-test/blob/85ba14ade7f999de5512552210888e048a91fa1a/docs/RUNBOOK.md).
 Bind source, compiler settings, parent ELF/key, verifier route, and constructor
 arguments before deployment. Record the deployed runtime hash including
 immutables, transaction, canonical block/hash, chain ID, and getter values.
@@ -369,8 +372,8 @@ retain their own recorded revisions. Keep runtime secrets and recovery material
 out of reports.
 
 Release proof measurements and fees remain in the pinned
-[validation](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/VALIDATION.md)
-and [provenance](https://github.com/chainjump/chainjump/blob/f15a5a5b7409d968e8c10b6382ae7f2ced364870/docs/PROVENANCE.md)
+[validation](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/docs/VALIDATION.md)
+and [provenance](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/docs/PROVENANCE.md)
 records. Older guest proofs do not verify a newer program, and historical costs
 or test results do not describe current service availability or fees.
 

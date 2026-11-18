@@ -3,7 +3,7 @@
   "reviewedAt": "2026-11-18",
   "repositories": {
     "chainjump-website": {
-      "revision": "6dbdf6ce67beeede9c9b3d6d0d91a23131e965ba",
+      "revision": "78b64c5f44396ae5f7910ff1618b4e51b7538b6d",
       "files": {
         "src/components/IntentForm.tsx": "16de8a4491cc770154b83ba8679a76909b7e5a78489cd97911da554d994ac69c",
         "src/lib/monero.ts": "c37057dd118bb7f3a67f1e65f9b3f6193efe7aea7e274440ede8bbee89b8e504",
@@ -14,11 +14,11 @@
         "src/lib/history.ts": "95ba48b6b6d18916de3331f5c8e58a3c592348775060fa51fd88b6ed0c1fc68c",
         "src/lib/receipts.ts": "1bb1425013a9813f52a7ad0e1f92e37b9ae9b28dfcc3ded727d44149d9a8c851",
         "server/event-index.mjs": "e633e7f8d926fbd58cd0f60833a6d093558cbcc259a3592415c80a346d0a9bb6",
-        "README.md": "5ad3c79e902916f2491381c2ef5c10b2c5d591e5497aa4a8d8534e0a52413926",
+        "README.md": "20a3183fda019516ca6d62e5cdf602e3596772c78a4c281d7514e66ee3e38209",
         "src/lib/pending-transactions.ts": "a5542fdaae33bfb5db107cab240e156bfb2e6d7a1a9134d871d8a8f692256981",
         "src/lib/amounts.ts": "49611871e014b9c267c19f7092c2a08841ec420960c615d8954129d2dd659a50",
         "package.json": "c6ee64d07484eae10299facd441d56a9c3defb93466ff5722cca8432f033250b",
-        "deploy/deploy.sh": "e3f2756d4ed47ee85d9211a736feea2ba9449e64c630425b531b4ba10f1001a9",
+        "deploy/deploy.sh": "27574ddc7db62c1011f73fa2ed5eff56ffacc9708b31a873e147ea7cf00d0745",
         "server/api.mjs": "618de3c94a47885aa59f3415e0810d3862a8ae3fab3d0ebdab2d32890fb90e28",
         "server/rpc.mjs": "54209102bcf16d25e7ff05b4aa2a96836d93024bbc36e9074dcb55a0faeacb0c",
         "deploy/nginx/chainjump.conf": "ff9f988f3446f2ad63302fa96748527a0f9d90dde6eb0dc39b4651649251672f",
@@ -26,11 +26,12 @@
         "src/lib/availability.ts": "35c6c86717d5f1736ede0084c49037a6d3216b6ba7b054ed839333a4ce0387f4",
         "src/components/TestingNotice.tsx": "5760b41e64a72892fdb6e18b6d841553bc8345eb5112057c79bbb8b2c470b43f",
         "src/App.tsx": "3f13f649a59d6ff5ca4c0e48c0f2225e2ac96a58a491ef69d404eb564fc4ddcb",
-        "src/lib/fixtures/mainnet-deployment.json": "c7ec0fdd88bb98c6c483b4a3bfd5a0ee023c420269aa80f310768f3bd5e86230"
+        "src/lib/fixtures/mainnet-deployment.json": "c7ec0fdd88bb98c6c483b4a3bfd5a0ee023c420269aa80f310768f3bd5e86230",
+        "docs/RELEASE_STATUS.md": "90a0d6d2673e8f1c273f1502064d09fa995837f28164d0d4a913e2ef67fe8e8e"
       }
     },
     "chainjump": {
-      "revision": "f15a5a5b7409d968e8c10b6382ae7f2ced364870",
+      "revision": "fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50",
       "files": {
         "contracts/src/EthXmrIntentSwap.sol": "ab63855f212f3d579e54ecd30b65e9448a511084f7c16e612b46d122bcac02bb",
         "SECURITY.md": "10accba037e97b6f56d6bc590365e05f25746e28cd393652c001b0fe37785406",
@@ -44,7 +45,7 @@
         "crates/protocol/src/merkle.rs": "4f7a59167b7da7d342262d3d7c19f7d407ea9f08551b4349a1d9563590b530a8",
         "crates/protocol/src/difficulty.rs": "96edbcbc9ab3aaa38c93046ea9ee789cee0def3a0c161cf3e46cd7569636dda4",
         "artifacts/MANIFEST.json": "7f4bebdc4e5df059392d76216392c2994ef85b5b340b4af30ce198d13c2d11d6",
-        "docs/VALIDATION.md": "4f40cc9c9cf707c6b6d04479c2a67191c01db6880b48596683a786c3d8e321d8",
+        "docs/VALIDATION.md": "1dff821d21f32108eedb2de6c24f1fcf226ab10423fb67a0edaa23b34f81e609",
         "docs/PROVENANCE.md": "77925149c1ef6f97c09ba9950d70b38d81d05362caf7abe36287f83268ebdd90",
         "rust-toolchain.toml": "279d77167cec5426fa80f457cd066dc74a360fbe4e2816f4f3fa01487a918fdc",
         "foundry.toml": "b59f17241b6e776fbeaf528d807eafb7a12b30c74b10c0b3525f7a2e405e9c08",
@@ -53,11 +54,11 @@
       }
     },
     "chainjump-solver": {
-      "revision": "5d3b1fea3d67f62b55a3699925b838813d65f52d",
+      "revision": "6467eb3fccef9e37f6aed6e28578ae30788e92ba",
       "files": {
         "src/pricing.rs": "8be03718150954d85a5d531d990161825edadaebed3d36a7ac85f036dcf91250",
         "src/preflight.rs": "768263cdffd6458d94a4e69b8f9053cc3485c25a94e427391dbfb1db666db768",
-        "README.md": "f076c6e7fdbc0e0adaec8b442e4f3d3e7a05beb435dcbc852455e18ad5d360fe",
+        "README.md": "cb2da35cdcb7f40c24e64346a21622d8074687d6d9b4f889704ff57500c501d1",
         "src/logging.rs": "1401d46daa22e19f4bfcdb486449d9ea914738a28a31e7e2de2de5a33d62cdbf",
         "config/example.toml": "693946cc5afc6b223e1da75c2a1de2a6a36a197c12fd4b3e53f0b7d3f5c8e0dd",
         "src/artifacts.rs": "2672f17dadb1a69396cfe447c38e08d5281380ffa4c76512ea1869ab7e59fe7d",
@@ -70,7 +71,7 @@
         "src/ethereum.rs": "034462d292e7678b0a30de31f512a468171f4df093e9828e7cac8c8debfa5ce5",
         "src/runner.rs": "23c11b88ebdc8356e28691eb74eb5c283ce2812d619d977e085fac796a54cb7c",
         "src/monero.rs": "abfb9427719b3ea577da56dd824f651cdd351c66fcd02f7ec924a5b84527c909",
-        "docs/OPERATIONS.md": "95c4998440df7d73134f01e8a6319054f8d95d83fed8c3297a591007567157d3",
+        "docs/OPERATIONS.md": "a617d404eefc4b1b8f23a5535dc846f07c96f67adcda8c622173ee729bf92a8c",
         "docs/BID_PIPELINING.md": "e8fabf548204620ae814e34e221a34df410f0215c17907c18a27265fd2bcc981",
         "src/admission.rs": "9b1f10d0d4bf167e34ad41f5804670e3e8c7668f1294779a1aae1d9bce1daf1d",
         "src/workflow.rs": "819d6f3d01a6b7a5955473c2c63a2e4bff0946b50b4661dff62bfa087f142a2f",
@@ -80,10 +81,10 @@
         "crates/sp1/src/proof_network.rs": "93bb7eaa607e00548e98360ed5ef1d4e62e3393e47c8344aac4ec2babcb8eb64",
         "src/proof.rs": "284e0600b98a254e842f754984cdeecc0636fb4f306a7b0166b9ff3a4b9338b1",
         "src/proof_wire.rs": "94c570a49e783602de4f7dcf2f0fe169228d3000970c5764e577681cf742b5a8",
-        "docs/VALIDATION.md": "fd2c5d8561dce8855335d580bf452f0905a86175771a27e5c7996d678876cb12",
-        "docs/DEPLOYMENT_CHECKLIST.md": "afc819e10206b717ba8b9a3a2c43d85b496e677b136cdadce9afe5e3bb2fa989",
-        "docs/DEPENDENCY_REVIEW_2026-11-12.md": "038d0fcac7788f87bda35ec6236d94d61990bdc2005d67c6d15039e73504065e",
-        "src/monero_rpc.rs": "ac66689ffdc0c2d230906edd0e7a0967d6da96b4a5f7cea8a2e902dbfc16cd76"
+        "docs/VALIDATION.md": "12d25081a67d6d82f5abcd463b1cca0016d19729db637e0f9f89633755103905",
+        "docs/DEPLOYMENT_CHECKLIST.md": "1d8b81face9ee7541f6ed1f413730d0d99aa3835de3ca7085f37ace63576156c",
+        "src/monero_rpc.rs": "ac66689ffdc0c2d230906edd0e7a0967d6da96b4a5f7cea8a2e902dbfc16cd76",
+        "SECURITY.md": "cd821abec58ba9c0033a5ee9a436e806481706df6880427c0c249545b21e5fa8"
       }
     },
     "randomx-sp1": {
@@ -94,12 +95,12 @@
       }
     },
     "chainjump-deployment-test": {
-      "revision": "bb9e0c4807268b9e14167c35d1cbec334acdc197",
+      "revision": "85ba14ade7f999de5512552210888e048a91fa1a",
       "files": {
         "revisions.toml": "1c1bd2f054d91a7709fb97be13b24bf878c133ce4c04289d1f74be7e79750b9b",
-        "README.md": "a06e009adce3037a23b0622c62f3388b5dbc59a7ae823d3fa290ef953082b023",
-        "docs/RUNBOOK.md": "08f699cc62825e61c93acc5a580339f9c32d6c25f00ceef4a9acdfef8e132dca",
-        "docs/PROVIDER-QUALIFICATION-2026-11-12.md": "74fbd05cd58b909be47b16abffc620630625801f427a8120b298bf8a8c06e035"
+        "README.md": "2d2afcd900bee6c0e82ccb9bd00c461f88f7aa5d737aef4934d4bd830332eabd",
+        "docs/RUNBOOK.md": "67b18bea548ba5d6e26c4ea06047f7da48a62cc9f278e7a03b6c2dfe1e7be5f1",
+        "docs/evidence/PROVIDER-QUALIFICATION-2026-11-12.md": "42e3f83829e4f041d3ec31637485b2ab3ca937c91a711076b26b39f0d42bc40c"
       }
     }
   },
@@ -193,7 +194,7 @@
         "chainjump-solver:README.md",
         "chainjump:crates/protocol/src/monero.rs",
         "chainjump-solver:docs/DEPLOYMENT_CHECKLIST.md",
-        "chainjump-solver:docs/DEPENDENCY_REVIEW_2026-11-12.md"
+        "chainjump-solver:SECURITY.md"
       ]
     },
     "security/privacy": {
@@ -293,7 +294,7 @@
         "chainjump-solver:docs/OPERATIONS.md",
         "chainjump-solver:docs/BID_PIPELINING.md",
         "chainjump-solver:src/monero_rpc.rs",
-        "chainjump-deployment-test:docs/PROVIDER-QUALIFICATION-2026-11-12.md"
+        "chainjump-deployment-test:docs/evidence/PROVIDER-QUALIFICATION-2026-11-12.md"
       ]
     },
     "solvers/operations/pricing-and-admission": {
@@ -392,13 +393,14 @@
         "chainjump:contracts/src/EthXmrIntentSwap.sol",
         "chainjump:docs/DEPLOYMENT.md",
         "chainjump-website:README.md",
-        "chainjump-website:src/lib/fixtures/mainnet-deployment.json"
+        "chainjump-website:src/lib/fixtures/mainnet-deployment.json",
+        "chainjump-website:docs/RELEASE_STATUS.md"
       ]
     },
     "solvers/important": {
       "title": "IMPORTANT",
       "authorship": "human",
-      "provenance": "User-provided operator requirements, 2026-09-12",
+      "provenance": "User-provided operator requirements, 2026-09-12; Monero requirement aligned with operator-requested local hashing, 2026-11-18",
       "sources": []
     },
     "bug-bounty": {
