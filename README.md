@@ -385,6 +385,19 @@ The server needs Nginx, Certbot, rsync, curl, systemd, Tor, and a supported patc
 Node.js release as listed above. Update the OS trust store through authenticated
 APT repositories before downloading runtime updates. Verify official Node.js
 release signatures and archive checksums before installation.
+
+The Ubuntu 24.04 origin uses Nginx's signed stable APT repository. Stable 1.30.7
+fixes the November 18, 2026 vulnerabilities, including CVE-2026-118899 on TLS 1.3
+requests with a body. The host's `Unattended-Upgrade::Origins-Pattern` includes
+`site=nginx.org,origin=nginx,archive=stable,codename=noble,component=nginx`.
+Deployment activates the site at `/etc/nginx/conf.d/chainjump-website.conf`,
+which both package layouts load. [NGINX package instructions](https://nginx.org/en/linux_packages.html#Ubuntu)
+and [release notes](https://nginx.org/2026.html).
+
+On this host, keep the removed Ubuntu `nginx-common` package in its residual
+configuration state. Purging it deletes the active `/etc/nginx` directory and
+the Nginx logs.
+
 Create `/etc/chainjump-website/rpc.env` from `deploy/rpc.env.example`, root-owned
 with mode 0600. Prefer website-specific endpoints; shared endpoints also share
 the provider's account quotas with the solver.

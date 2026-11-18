@@ -4,8 +4,11 @@ set -Eeuo pipefail
 
 readonly source_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly deploy_root="/srv/chainjump-website"
-readonly nginx_link="/etc/nginx/sites-enabled/chainjump-website"
-readonly legacy_link="/etc/nginx/sites-enabled/chainjump.st"
+readonly nginx_link="/etc/nginx/conf.d/chainjump-website.conf"
+readonly legacy_links=(
+    /etc/nginx/sites-enabled/chainjump-website
+    /etc/nginx/sites-enabled/chainjump.st
+)
 readonly production_config="${deploy_root}/deploy/nginx/chainjump.conf"
 readonly bootstrap_config="${deploy_root}/deploy/nginx/bootstrap.conf"
 readonly kucoin_service="chainjump-kucoin-cache.service"
@@ -38,15 +41,20 @@ cleanup() {
 activate_config() {
     local target="$1"
     local pending_link="${nginx_link}.new"
+    local legacy_link
 
     ln -sfn "${target}" "${pending_link}"
+    # Both package layouts load conf.d. Move the active link on migration and
+    # retire stale links if a previous deployment already moved it.
+    for legacy_link in "${legacy_links[@]}"; do
+        [[ -L "${legacy_link}" ]] || continue
+        if [[ -L "${nginx_link}" ]]; then
+            unlink "${legacy_link}"
+        else
+            mv -T -- "${legacy_link}" "${nginx_link}"
+        fi
+    done
     mv -Tf "${pending_link}" "${nginx_link}"
-}
-
-remove_legacy_config() {
-    if [[ -L "${legacy_link}" ]]; then
-        unlink "${legacy_link}"
-    fi
 }
 
 certificate_has_host() {
@@ -108,12 +116,11 @@ onion_hostname="$(node -p 'require(process.argv[1]).onionHostname' "${source_roo
 onion_permissions="$(stat -c '%a' /var/lib/tor/chainjump)"
 (( (8#${onion_permissions} & 077) == 0 )) || fail "the Tor identity directory must be private"
 
-if [[ -e "${legacy_link}" && ! -L "${legacy_link}" ]]; then
-    fail "refusing to replace non-symlink ${legacy_link}"
-fi
-if [[ -e "${nginx_link}" && ! -L "${nginx_link}" ]]; then
-    fail "refusing to replace non-symlink ${nginx_link}"
-fi
+for link in "${nginx_link}" "${legacy_links[@]}"; do
+    if [[ -e "${link}" && ! -L "${link}" ]]; then
+        fail "refusing to replace non-symlink ${link}"
+    fi
+done
 
 (
     cd "${source_root}"
@@ -237,7 +244,6 @@ if [[ "${needs_certificate_bootstrap}" == true ]]; then
     fi
 
     activate_config "${bootstrap_config}"
-    remove_legacy_config
     nginx -t
     systemctl enable --now nginx
     systemctl reload nginx
@@ -289,7 +295,6 @@ systemctl reload-or-restart tor@default.service
 systemctl is-active --quiet tor@default.service || fail "Tor did not remain active"
 
 activate_config "${production_config}"
-remove_legacy_config
 
 nginx -t
 systemctl enable --now nginx
