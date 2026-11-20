@@ -28,7 +28,6 @@ import { observeKucoinQuote, type KucoinQuote } from "./lib/quote";
 import type { PendingTransaction } from "./lib/pending-transactions";
 import { rpcRetryAt } from "./lib/rpc-rate-limit";
 import { DOCS_ORIGIN, MATRIX_CHAT_URL, TOR_ORIGIN } from "./lib/site";
-import { IS_SEPTEMBER_DEPLOYMENT } from "./lib/contract";
 
 type ActiveTab = "swap" | "history";
 const HISTORY_REFRESH_INTERVAL_MS = 3_000;
@@ -43,7 +42,7 @@ interface Notice {
 export default function App() {
   const wallet = useWallet();
   const [activeTab, setActiveTab] = useState<ActiveTab>(() =>
-    IS_SEPTEMBER_DEPLOYMENT || window.location.hash === "#history" ? "history" : "swap",
+    window.location.hash === "#history" ? "history" : "swap",
   );
   const [testingAcknowledged, setTestingAcknowledged] = useState(false);
   const [network, setNetwork] = useState<MoneroNetworkObservation | null>(null);
@@ -225,10 +224,6 @@ export default function App() {
   }, [notice]);
 
   function selectTab(tab: ActiveTab) {
-    if (IS_SEPTEMBER_DEPLOYMENT && tab === "swap") {
-      window.location.assign("/#swap");
-      return;
-    }
     setActiveTab(tab);
     window.history.replaceState(null, "", tab === "history" ? "#history" : "#swap");
   }
@@ -279,14 +274,6 @@ export default function App() {
 
       <main className="app-main">
         <div className="main-content">
-          {IS_SEPTEMBER_DEPLOYMENT || activeTab === "history" ? (
-            <p className="form-message">
-              {IS_SEPTEMBER_DEPLOYMENT ? "September deployment: history and refunds only. " : "Viewing the current deployment. "}
-              <a href={IS_SEPTEMBER_DEPLOYMENT ? "/#history" : "/september/#history"}>
-                {IS_SEPTEMBER_DEPLOYMENT ? "View current history" : "View September history and refunds"}
-              </a>
-            </p>
-          ) : null}
           {transactions.pending.length ? (
             <div className="transaction-monitor" role="status">
               <span>{transactions.pending.length} transaction{transactions.pending.length === 1 ? "" : "s"} awaiting confirmation. {trackingPaused
@@ -354,15 +341,15 @@ export default function App() {
               <div className="benefit">
                 <span className="benefit-icon"><ZeroPercentIcon /></span>
                 <div>
-                  <h2>Zero protocol fees</h2>
-                  <p>Solver quotes include their own pricing. Completion time depends on auctions, confirmations, and proving.</p>
+                  <h2>Fast and free</h2>
+                  <p>Receive XMR in under two minutes with zero protocol fees</p>
                 </div>
               </div>
               <div className="benefit">
                 <span className="benefit-icon"><ShieldIcon /></span>
                 <div>
-                  <h2>Refund deadlines</h2>
-                  <p>Unsettled swaps become refundable after their deadlines. Refunds require an Ethereum transaction.</p>
+                  <h2>No freezes</h2>
+                  <p>Architecturally impossible for your funds to be held hostage</p>
                 </div>
               </div>
             </section>

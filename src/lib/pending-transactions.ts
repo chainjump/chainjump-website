@@ -1,5 +1,5 @@
 import type { Address, Hash, Hex } from "viem";
-import { CONTRACT_ADDRESS, CONTRACT_DEPLOYMENT_BLOCK, IS_SEPTEMBER_DEPLOYMENT } from "./contract";
+import { CONTRACT_ADDRESS, CONTRACT_DEPLOYMENT_BLOCK } from "./contract";
 import type { IntentTerms } from "./receipts";
 
 export interface PendingTransaction {
@@ -13,9 +13,7 @@ export interface PendingTransaction {
 
 export type PendingTransactionSubmission = Omit<PendingTransaction, "submittedAt"> & { submittedAt?: number };
 
-// Keep September's existing browser records intact when opening the new release.
-export const PENDING_STORAGE_KEY = IS_SEPTEMBER_DEPLOYMENT ? "chainjump.pending.v1" : `chainjump.pending.v1.${CONTRACT_ADDRESS}`;
-const KEY = PENDING_STORAGE_KEY;
+export const PENDING_STORAGE_KEY = `chainjump.pending.v1.${CONTRACT_ADDRESS}`;
 const address = (value: unknown): value is Address => typeof value === "string" && /^0x[\da-f]{40}$/i.test(value);
 const hash = (value: unknown): value is Hash => typeof value === "string" && /^0x[\da-f]{64}$/i.test(value);
 const uint = (value: unknown) => {
@@ -26,7 +24,7 @@ function storage(): Storage | undefined { try { return globalThis.localStorage; 
 
 export function loadPendingTransactions(target = storage()): PendingTransaction[] {
   try {
-    const text = target?.getItem(KEY);
+    const text = target?.getItem(PENDING_STORAGE_KEY);
     if (!text || text.length > 128_000) return [];
     const data = JSON.parse(text);
     if (data.version !== 1 || data.chainId !== 1 || data.contract !== CONTRACT_ADDRESS || !Array.isArray(data.transactions) || data.transactions.length > 50) return [];
@@ -65,7 +63,7 @@ export function loadPendingTransactions(target = storage()): PendingTransaction[
 function write(records: PendingTransaction[], target = storage()): boolean {
   try {
     if (!target) return false;
-    target.setItem(KEY, JSON.stringify({ version: 1, chainId: 1, contract: CONTRACT_ADDRESS, transactions: records },
+    target.setItem(PENDING_STORAGE_KEY, JSON.stringify({ version: 1, chainId: 1, contract: CONTRACT_ADDRESS, transactions: records },
       (_, value) => typeof value === "bigint" ? value.toString() : value));
     return true;
   } catch { return false; }

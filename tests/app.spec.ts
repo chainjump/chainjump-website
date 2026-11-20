@@ -4,73 +4,9 @@ import { CONTRACT_ADDRESS, CONTRACT_DEPLOYMENT_BLOCK, CHAINJUMP_ABI } from "../s
 import { MONERO_NODES } from "../src/lib/monero-network";
 import site from "../site.json" with { type: "json" };
 import { PENDING_STORAGE_KEY } from "../src/lib/pending-transactions";
-import september from "../src/lib/fixtures/v05-mainnet-deployment.json" with { type: "json" };
 
 const TEST_ACCOUNT = "0x1111111111111111111111111111111111111111";
 const TOR_ORIGIN = `http://${site.onionHostname}`;
-
-test.beforeEach(async ({ page }) => {
-  // Operational flows use an explicitly available test service; production defaults to paused.
-  await page.route("**/api/health", (route) => route.fulfill({ contentType: "application/json",
-    body: JSON.stringify({ healthy: true, swapsEnabled: true }) }));
-});
-
-test("paused service blocks new intents and leaves history accessible", async ({ page }) => {
-  await blockExternalRequests(page);
-  await page.route("**/api/health", (route) => route.fulfill({ contentType: "application/json",
-    body: JSON.stringify({ healthy: true, swapsEnabled: false }) }));
-  await openSwap(page);
-  await expect(page.getByRole("button", { name: "New swaps paused" })).toBeDisabled();
-  await expect(page.getByText("New swaps are paused until the solver service is available.", { exact: false })).toBeVisible();
-  await page.getByRole("navigation").getByRole("button", { name: "History" }).click();
-  await expect(page.getByRole("heading", { name: "History", exact: true })).toBeVisible();
-});
-
-test("September history keeps refunds bound to the old contract and survives switching releases", async ({ page }) => {
-  await blockExternalRequests(page);
-  await installMetaMaskStub(page);
-  const swapId = toHex(903n, { size: 32 });
-  const head = BigInt(september.deploymentBlock) + 500n;
-  const simulations: string[] = [];
-  await page.route("**/september/api/history?*", async (route) => {
-    const now = Math.floor(Date.now() / 1000);
-    await route.fulfill({ contentType: "application/json", body: JSON.stringify({
-      chainId: 1, contract: september.address, deploymentBlock: String(september.deploymentBlock),
-      user: TEST_ACCOUNT, blockNumber: String(head), blockHash: toHex(head, { size: 32 }),
-      blockTimestamp: now, indexedAt: Date.now(), stale: false, nextCursor: null,
-      swaps: [{ swapId, user: TEST_ACCOUNT, recipientAddress: "4".repeat(95), ethPrincipal: "100000000000000",
-        minimumXmrAmount: "1", minimumPaymentHeight: "1", randomxDifficulty: "1",
-        auctionEndTimestamp: now - 60, deadlineTimestamp: now + 3540,
-        events: [{ kind: "created", transactionHash: toHex(904n, { size: 32 }),
-          blockNumber: String(september.deploymentBlock), logIndex: 0, timestamp: now - 121 }] }],
-    }) });
-  });
-  await page.route("**/september/api/rpc", async (route) => {
-    const body = route.request().postDataJSON();
-    if (body.method === "eth_call") simulations.push(body.params[0].to);
-    const result = body.method === "eth_blockNumber" ? toHex(head) : body.method === "eth_chainId" ? "0x1" : "0x";
-    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ jsonrpc: "2.0", id: body.id, result }) });
-  });
-  await page.goto("/september/#history");
-  await expect(page.getByText("September deployment: history and refunds only.", { exact: false })).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
-  await page.getByRole("button", { name: "Claim refund" }).click();
-  await expect(page.getByText("Refund not completed", { exact: true })).toBeVisible();
-  expect(simulations).toEqual([september.address]);
-  const submitted = await page.evaluate(() => (window as unknown as { walletTransactions: { to: string; data: Hex }[] }).walletTransactions);
-  expect(submitted[0]?.to.toLowerCase()).toBe(september.address);
-  expect(decodeFunctionData({ abi: CHAINJUMP_ABI, data: submitted[0]!.data })).toMatchObject({ functionName: "expire", args: [swapId] });
-  const oldRecords = JSON.stringify({ version: 1, chainId: 1, contract: september.address, transactions: [] });
-  await page.evaluate((records) => localStorage.setItem("chainjump.pending.v1", records), oldRecords);
-  await page.getByRole("link", { name: "View current history" }).click();
-  await expect(page.getByRole("link", { name: "View September history and refunds" })).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("chainjump.pending.v1"))).toBe(oldRecords);
-  await page.getByRole("link", { name: "View September history and refunds" }).click();
-  await page.getByRole("navigation").getByRole("button", { name: "Swap", exact: true }).click();
-  await expect(page).toHaveURL(/\/#swap$/);
-  await expect(page.getByRole("dialog", { name: "Mainnet testing" })).toBeVisible();
-});
 
 async function continueThroughTestingNotice(page: Page) {
   await page.getByRole("dialog", { name: "Mainnet testing" }).getByRole("button", { name: "Continue", exact: true }).click();
@@ -209,8 +145,8 @@ for (const width of [1280, 320]) test(`mainnet testing notice gates new swaps wi
 
   const notice = page.getByRole("dialog", { name: "Mainnet testing" });
   await expect(notice).toBeVisible();
-  await expect(notice).toContainText("uses real ETH and XMR.");
-  await expect(notice).toContainText("Bugs may cause loss of funds.");
+  await expect(notice).toContainText("Swaps use real ETH and XMR.");
+  await expect(notice).toContainText("Bugs may cause failed swaps or loss of funds.");
   await expect(notice).toContainText("Please read the docs before continuing.");
   await expect(notice.getByRole("link", { name: "read the docs" })).toHaveAttribute("href", "https://docs.chainjump.org/guides/create-swap/");
   await expect(notice.getByRole("link", { name: "read the docs" })).toHaveAttribute("target", "_blank");
@@ -281,7 +217,7 @@ for (const gatewayAvailable of [true, false]) test(
     if (!gatewayAvailable) await page.route("**/api/rpc", (route) => route.fulfill({ status: 503, body: "Unavailable" }));
     await openSwap(page);
     await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
-    await page.getByLabel("ETH to swap").fill("0.0001");
+    await page.getByLabel("ETH to swap").fill("0.01");
     await page.getByRole("textbox", { name: "Monero recipient" }).fill(
       "8AW7SotwFrqfAKnibspuuhfowW4g3asvpQvdrTmPcpNr2GmXPtBBSxUPZQATAt8Vw2hiX9GDyxB4tMNgHjwt8qYsCeFDVvn",
     );
@@ -484,10 +420,10 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
   const benefits = page.getByRole("region", { name: "Why Chainjump" });
   await expect(benefits.getByRole("heading", { name: "Decentralized" })).toBeVisible();
   await expect(benefits.getByText("Swaps occur entirely on-chain and are enforced by smart contracts", { exact: true })).toBeVisible();
-  await expect(benefits.getByRole("heading", { name: "Zero protocol fees" })).toBeVisible();
-  await expect(benefits.getByText("Solver quotes include their own pricing. Completion time depends on auctions, confirmations, and proving.")).toBeVisible();
-  await expect(benefits.getByRole("heading", { name: "Refund deadlines" })).toBeVisible();
-  await expect(benefits.getByText("Unsettled swaps become refundable after their deadlines. Refunds require an Ethereum transaction.")).toBeVisible();
+  await expect(benefits.getByRole("heading", { name: "Fast and free" })).toBeVisible();
+  await expect(benefits.getByText("Receive XMR in under two minutes with zero protocol fees")).toBeVisible();
+  await expect(benefits.getByRole("heading", { name: "No freezes" })).toBeVisible();
+  await expect(benefits.getByText("Architecturally impossible for your funds to be held hostage")).toBeVisible();
 
   const benefitPositions = await benefits.locator(".benefit").evaluateAll((items) =>
     items.map((item) => {
@@ -540,7 +476,7 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
   await expect(page.getByText("RandomX difficulty")).toBeVisible();
 });
 
-test("keeps the zero fixed deduction and selected slippage in preview and minimum", async ({ page }) => {
+test("deducts the fixed XMR amount from preview and minimum without changing selected slippage", async ({ page }) => {
   const kucoinRequests: string[] = [];
   await mockKucoinMarket(page, kucoinRequests);
   await openSwap(page);
@@ -548,38 +484,38 @@ test("keeps the zero fixed deduction and selected slippage in preview and minimu
   await expect(page.getByText("KuCoin market · 1 ETH = 5 XMR")).toBeVisible();
   expect(kucoinRequests).toEqual(["/api/kucoin/quote"]);
   await page.getByLabel("ETH to swap").fill(".5");
-  await expect(page.getByLabel("XMR received preview")).toHaveText("2.475");
-  await expect(page.getByLabel("Minimum XMR received")).toHaveText("2.4625");
-  await expect(page.getByText("No fixed XMR deduction")).toBeVisible();
+  await expect(page.getByLabel("XMR received preview")).toHaveText("2.472");
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("2.4595");
+  await expect(page.getByText("Includes 0.003 XMR fixed deduction")).toBeVisible();
 
   await page.getByLabel("ETH to swap").fill("1");
-  await expect(page.getByLabel("XMR received preview")).toHaveText("4.95");
-  await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.925");
+  await expect(page.getByLabel("XMR received preview")).toHaveText("4.947");
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.922");
 
   await page.getByRole("button", { name: "Swap settings" }).click();
   await page.getByRole("button", { name: "2%" }).click();
   await expect(page.getByLabel("Custom slippage")).toHaveValue("2");
   await page.getByRole("button", { name: "Done" }).click();
-  await expect(page.getByLabel("XMR received preview")).toHaveText("4.95");
-  await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.9");
+  await expect(page.getByLabel("XMR received preview")).toHaveText("4.947");
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.897");
 
   await page.getByRole("button", { name: "Swap settings" }).click();
   await page.getByLabel("Custom slippage").fill("60");
   await expect(page.getByText("Slippage must be between 0% and 50%.")).toBeVisible();
   await page.getByRole("button", { name: "Done" }).click();
-  await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.9");
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.897");
 
   await page.getByRole("button", { name: "Swap settings" }).click();
   await expect(page.getByLabel("Custom slippage")).toHaveValue("2");
   await page.getByLabel("Custom slippage").fill(".5");
   await expect(page.getByText("Transactions may not complete if slippage is less than 1.5%.")).toBeVisible();
   await page.getByRole("button", { name: "Done" }).click();
-  await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.975");
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("4.972");
   await expect(page.getByText("Your minimum exceeds the estimated solver bid.", { exact: false })).toBeVisible();
 });
 
 for (const tightSlippage of [false, true]) test(
-  `small-swap review and wallet calldata preserve exact amounts with ${tightSlippage ? "custom" : "default"} slippage`,
+  `small-swap review and wallet calldata include the deduction with ${tightSlippage ? "custom" : "default"} slippage`,
   async ({ page }) => {
     await blockExternalRequests(page);
     await installMetaMaskStub(page);
@@ -587,7 +523,7 @@ for (const tightSlippage of [false, true]) test(
     await mockKucoinMarket(page);
     await mockMoneroNetwork(page);
     let simulations = 0;
-    const minimum = tightSlippage ? 995_000_000n : 985_000_000n;
+    const minimum = tightSlippage ? 96_500_000_000n : 95_500_000_000n;
     await page.route("**/api/rpc", async (route) => {
       const body = route.request().postDataJSON();
       let result: Hex;
@@ -603,7 +539,7 @@ for (const tightSlippage of [false, true]) test(
     });
     await openSwap(page);
     await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
-    await page.getByLabel("ETH to swap").fill("0.0002");
+    await page.getByLabel("ETH to swap").fill("0.02");
     await page.getByRole("textbox", { name: "Monero recipient" }).fill(
       "8AW7SotwFrqfAKnibspuuhfowW4g3asvpQvdrTmPcpNr2GmXPtBBSxUPZQATAt8Vw2hiX9GDyxB4tMNgHjwt8qYsCeFDVvn",
     );
@@ -612,13 +548,13 @@ for (const tightSlippage of [false, true]) test(
       await page.getByLabel("Custom slippage").fill("0.5");
       await page.getByRole("button", { name: "Done" }).click();
     }
-    await expect(page.getByLabel("XMR received preview")).toHaveText("0.00099");
-    await expect(page.getByLabel("Minimum XMR received")).toHaveText(tightSlippage ? "0.000995" : "0.000985");
+    await expect(page.getByLabel("XMR received preview")).toHaveText("0.096");
+    await expect(page.getByLabel("Minimum XMR received")).toHaveText(tightSlippage ? "0.0965" : "0.0955");
     await page.getByRole("button", { name: "Review swap", exact: true }).click();
     const review = page.getByRole("dialog");
-    await expect(review.getByLabel("Swap summary")).toContainText(`${tightSlippage ? "0.000995" : "0.000985"} XMR`);
+    await expect(review.getByLabel("Swap summary")).toContainText(`${tightSlippage ? "0.0965" : "0.0955"} XMR`);
     await expect(review.locator(".review-quote")).toContainText(`${tightSlippage ? "0.5" : "1.5"}% slippage applied`);
-    await expect(review.locator(".review-quote")).toContainText("No fixed XMR deduction");
+    await expect(review.locator(".review-quote")).toContainText("0.003 XMR fixed deduction");
     await expect(review.getByRole("alert")).toHaveCount(tightSlippage ? 1 : 0);
     await review.getByRole("checkbox").check();
     await review.locator(".review-submit").click();
@@ -627,7 +563,7 @@ for (const tightSlippage of [false, true]) test(
       walletTransactions: { to: Hex; data: Hex; value: Hex }[];
     }).walletTransactions);
     expect(transaction!.to.toLowerCase()).toBe(CONTRACT_ADDRESS);
-    expect(BigInt(transaction!.value)).toBe(200_000_000_000_000n);
+    expect(BigInt(transaction!.value)).toBe(20_000_000_000_000_000n);
     const decoded = decodeFunctionData({ abi: CHAINJUMP_ABI, data: transaction!.data });
     expect(decoded.functionName).toBe("createIntent");
     expect(decoded.args[1]).toBe(minimum);
@@ -635,7 +571,7 @@ for (const tightSlippage of [false, true]) test(
   },
 );
 
-test("blocks sub-piconero quotes and recovers when increased", async ({ page }) => {
+test("blocks amounts that cannot cover the fixed deduction and recovers when increased", async ({ page }) => {
   await blockExternalRequests(page);
   await installMetaMaskStub(page);
   await mockEthereumForMaximumBalance(page);
@@ -646,37 +582,14 @@ test("blocks sub-piconero quotes and recovers when increased", async ({ page }) 
   await page.getByRole("textbox", { name: "Monero recipient" }).fill(
     "8AW7SotwFrqfAKnibspuuhfowW4g3asvpQvdrTmPcpNr2GmXPtBBSxUPZQATAt8Vw2hiX9GDyxB4tMNgHjwt8qYsCeFDVvn",
   );
-  await page.getByLabel("ETH to swap").fill("0.000000000000000001"); // Below one piconero after conversion.
-  await expect(page.getByRole("alert")).toHaveText("Amount is too small to produce a positive XMR quote.");
+  await page.getByLabel("ETH to swap").fill("0.0006"); // 0.003 XMR before discounts/deduction.
+  await expect(page.getByRole("alert")).toHaveText("Amount is too small after the 0.003 XMR fixed deduction.");
   await expect(page.getByRole("button", { name: "Review swap", exact: true })).toBeDisabled();
   await expect(page.getByLabel("XMR received preview")).toHaveText("0");
   await expect(page.getByLabel("Minimum XMR received")).toHaveText("0");
-  await page.getByLabel("ETH to swap").fill("0.0002");
+  await page.getByLabel("ETH to swap").fill("0.02");
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Review swap", exact: true })).toBeEnabled();
-});
-
-for (const phase of ["review", "signing"]) test(`a service pause blocks a new intent before ${phase}`, async ({ page }) => {
-  await blockExternalRequests(page);
-  await installMetaMaskStub(page);
-  await mockEthereumForMaximumBalance(page);
-  await mockKucoinMarket(page);
-  await mockMoneroNetwork(page);
-  await openSwap(page);
-  await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
-  await page.getByLabel("ETH to swap").fill("0.0001");
-  await page.getByRole("textbox", { name: "Monero recipient" }).fill(
-    "8AW7SotwFrqfAKnibspuuhfowW4g3asvpQvdrTmPcpNr2GmXPtBBSxUPZQATAt8Vw2hiX9GDyxB4tMNgHjwt8qYsCeFDVvn",
-  );
-  if (phase === "signing") {
-    await page.getByRole("button", { name: "Review swap", exact: true }).click();
-    await page.getByRole("dialog").getByRole("checkbox").check();
-  }
-  await page.route("**/api/health", (route) => route.fulfill({ contentType: "application/json",
-    body: JSON.stringify({ healthy: true, swapsEnabled: false }) }));
-  await page.getByRole("button", { name: phase === "review" ? "Review swap" : /Create intent/, exact: phase === "review" }).click();
-  await expect(page.getByRole("alert")).toContainText("New swaps are paused");
-  expect(await page.evaluate(() => (window as unknown as { walletTransactions: unknown[] }).walletTransactions)).toEqual([]);
 });
 
 test("connects an injected wallet without a hosted account service", async ({ page }) => {
@@ -712,7 +625,7 @@ test("enforces the 2 XMR market-value limit before fees and slippage", async ({ 
     "8AW7SotwFrqfAKnibspuuhfowW4g3asvpQvdrTmPcpNr2GmXPtBBSxUPZQATAt8Vw2hiX9GDyxB4tMNgHjwt8qYsCeFDVvn",
   );
   await page.getByLabel("ETH to swap").fill("0.404");
-  await expect(page.getByLabel("XMR received preview")).toHaveText("1.9998");
+  await expect(page.getByLabel("XMR received preview")).toHaveText("1.9968");
   const review = page.getByRole("button", { name: "Review swap", exact: true });
   const limitError = page.getByText("Swaps are limited to 2 XMR at market price during testing. Reduce the ETH amount.");
   await expect(limitError).toBeVisible();
@@ -721,15 +634,15 @@ test("enforces the 2 XMR market-value limit before fees and slippage", async ({ 
   await page.getByRole("button", { name: "Swap settings" }).click();
   await page.getByLabel("Custom slippage").fill("50");
   await page.getByRole("button", { name: "Done" }).click();
-  await expect(page.getByLabel("Minimum XMR received")).toHaveText("1.25");
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("1.247");
   await expect(review).toBeDisabled();
   await page.getByLabel("ETH to swap").fill("0.4");
   await expect(review).toBeEnabled();
   await page.getByRole("button", { name: "Swap settings" }).click();
   await page.getByLabel("Custom slippage").fill("0");
   await page.getByRole("button", { name: "Done" }).click();
-  await expect(page.getByLabel("XMR received preview")).toHaveText("1.98");
-  await expect(page.getByLabel("Minimum XMR received")).toHaveText("2");
+  await expect(page.getByLabel("XMR received preview")).toHaveText("1.977");
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("1.997");
   await expect(review).toBeEnabled();
   await page.getByLabel("ETH to swap").fill("0.400000000000000001");
   await expect(limitError).toBeVisible();
@@ -767,7 +680,7 @@ for (const phase of ["review", "signing"]) test(`rechecks the 2 XMR limit agains
 test("uses the connected balance minus twice the create-intent gas estimate", async ({ page }) => {
   await installMetaMaskStub(page);
   await mockEthereumForMaximumBalance(page);
-  await mockKucoinMarket(page, [], () => "2.5");
+  await mockKucoinMarket(page);
   let balance = 10n ** 17n;
   let balanceReads = 0;
   await page.route("**/api/rpc", async (route) => {
@@ -801,16 +714,16 @@ test("caps the balance button at 2 XMR market value independently of slippage", 
   await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
   await page.getByRole("button", { name: "Use maximum balance" }).click();
   await expect(page.getByLabel("ETH to swap")).toHaveValue("0.4");
-  await expect(page.getByLabel("XMR received preview")).toHaveText("1.98");
-  await expect(page.getByLabel("Minimum XMR received")).toHaveText("1.97");
+  await expect(page.getByLabel("XMR received preview")).toHaveText("1.977");
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("1.967");
   await expect(page.getByText("Swaps are limited to 2 XMR at market price during testing. Reduce the ETH amount.")).toHaveCount(0);
   await page.getByRole("button", { name: "Swap settings" }).click();
   await page.getByLabel("Custom slippage").fill("0");
   await page.getByRole("button", { name: "Done" }).click();
   await page.getByRole("button", { name: "Use maximum balance" }).click();
   await expect(page.getByLabel("ETH to swap")).toHaveValue("0.4");
-  await expect(page.getByLabel("Minimum XMR received")).toHaveText("2");
-  await expect(page.getByLabel("XMR received preview")).toHaveText("1.98");
+  await expect(page.getByLabel("Minimum XMR received")).toHaveText("1.997");
+  await expect(page.getByLabel("XMR received preview")).toHaveText("1.977");
   await expect(page.getByText("Swaps are limited to 2 XMR at market price during testing. Reduce the ETH amount.")).toHaveCount(0);
 });
 
@@ -944,7 +857,7 @@ test("Monero observations and quote polling run only on Swap, with fresh reads f
   await navigation.getByRole("button", { name: "Swap", exact: true }).click();
   await expect.poll(() => quoteRequests.length).toBe(3);
   await expect.poll(() => moneroRequests).toBe(MONERO_NODES.length * 2);
-  await page.getByLabel("ETH to swap").fill("0.0001");
+  await page.getByLabel("ETH to swap").fill("0.01");
   await page.getByRole("textbox", { name: "Monero recipient" }).fill(
     "8AW7SotwFrqfAKnibspuuhfowW4g3asvpQvdrTmPcpNr2GmXPtBBSxUPZQATAt8Vw2hiX9GDyxB4tMNgHjwt8qYsCeFDVvn",
   );

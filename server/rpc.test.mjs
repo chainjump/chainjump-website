@@ -132,24 +132,22 @@ test("admission enforces per-client, global, and concurrent bounds", () => {
   now = 60000; admission.admit("a")();
 });
 
-test("health defaults to paused and cannot enable new swaps with an unhealthy index", async () => {
-  for (const enabled of [undefined, true]) {
-    let fresh = true;
-    const index = { state: () => ({ initialized: true, caughtUp: fresh, stale: false,
-      indexedAt: Date.now(), blockTimestamp: Math.floor(Date.now() / 1000), blockNumber: FIRST_BLOCK }) };
-    const server = createApi({ index, rpc: {}, swapsEnabled: enabled });
-    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-    const url = `http://127.0.0.1:${server.address().port}/api/health`;
-    try {
-      const response = await fetch(url);
-      assert.equal(response.status, 200);
-      assert.equal((await response.json()).swapsEnabled, enabled === true);
-      fresh = false;
-      const stale = await fetch(url);
-      assert.equal(stale.status, 503);
-      assert.equal((await stale.json()).swapsEnabled, false);
-    } finally { await new Promise((resolve) => server.close(resolve)); }
-  }
+test("health reports the current index status to existing clients", async () => {
+  let caughtUp = true;
+  const index = { state: () => ({ initialized: true, caughtUp, stale: false, indexedAt: Date.now(),
+    blockTimestamp: Math.floor(Date.now() / 1000), blockNumber: FIRST_BLOCK }) };
+  const server = createApi({ index, rpc: {} });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${server.address().port}/api/health`;
+  try {
+    const fresh = await fetch(url);
+    assert.equal(fresh.status, 200);
+    assert.deepEqual(await fresh.json(), { healthy: true, indexedBlock: FIRST_BLOCK, swapsEnabled: true });
+    caughtUp = false;
+    const stale = await fetch(url);
+    assert.equal(stale.status, 503);
+    assert.deepEqual(await stale.json(), { healthy: false, indexedBlock: FIRST_BLOCK, swapsEnabled: false });
+  } finally { await new Promise((resolve) => server.close(resolve)); }
 });
 
 test("HTTP gateway rejects unsafe requests and never uses RPC for history", async () => {

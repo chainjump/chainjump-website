@@ -67,7 +67,7 @@ grep -Fq 'ExecStart=/usr/bin/env node /srv/chainjump-website/server/kucoin-quote
 grep -Fq 'RestrictAddressFamilies=AF_INET AF_UNIX' \
     "${repository_root}/deploy/systemd/chainjump-kucoin-cache.service"
 
-for service in chainjump-api chainjump-september-api chainjump-kucoin-cache; do
+for service in chainjump-api chainjump-kucoin-cache; do
     grep -Fxq 'Environment=PATH=/usr/local/bin:/usr/bin:/bin' \
         "${repository_root}/deploy/systemd/${service}.service"
     grep -Fxq 'Environment=NODE_OPTIONS=--use-openssl-ca' \
@@ -76,7 +76,7 @@ for service in chainjump-api chainjump-september-api chainjump-kucoin-cache; do
         "${repository_root}/deploy/systemd/${service}.service"
 done
 
-for route in /api/history /api/rpc /september/api/history /september/api/rpc /september/api/health; do
+for route in /api/history /api/rpc /api/health; do
     grep -Fq "location = ${route} {" "${repository_root}/deploy/nginx/chainjump.conf"
 done
 grep -Fq 'proxy_cache off;' "${repository_root}/deploy/nginx/chainjump.conf"

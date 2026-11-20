@@ -12,8 +12,8 @@ const MAXIMUM_FUTURE_SKEW_MS = 30_000;
 const PREVIEW_DISCOUNT_BPS = 100;
 
 export const KUCOIN_QUOTE_PATH = "/api/kucoin/quote";
-// Matches the bounded release configuration; this is not a protocol fee.
-export const FIXED_XMR_DEDUCTION = 0n;
+// Matches the solver's default per-intent deduction, in piconero; not a protocol fee.
+export const FIXED_XMR_DEDUCTION = 3_000_000_000n;
 // Temporary per-intent market-value limit before discounts/deduction, in piconero.
 export const MAXIMUM_INTENT_XMR = 2_000_000_000_000n;
 
@@ -107,7 +107,7 @@ export function calculateMinimumXmr(
     (ethWei * quote.ethUsdt * XMR_ATOMIC_SCALE * BigInt(10_000 - slippageBps)) /
     (ETH_WEI_SCALE * quote.xmrUsdt * BASIS_POINTS) - FIXED_XMR_DEDUCTION;
   if (amount <= 0n) {
-    throw new Error("Amount is too small to produce a positive XMR quote.");
+    throw new Error(`Amount is too small after the ${formatUnits(FIXED_XMR_DEDUCTION, 12)} XMR fixed deduction.`);
   }
   if (amount > UINT64_MAX) throw new Error("The quoted XMR amount is larger than the contract allows.");
   return amount;
@@ -129,7 +129,7 @@ export function requireIntentWithinLimit(
   }
 }
 
-/** Largest principal within MAXIMUM_INTENT_XMR before discounts, slippage, or deduction. */
+/** Largest principal worth at most 2 XMR before discounts, slippage, or deduction. */
 export function calculateMaximumIntentEth(
   quote: Pick<KucoinQuote, "ethUsdt" | "xmrUsdt">,
 ): bigint {

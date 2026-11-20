@@ -6,7 +6,6 @@ import {
 } from "viem";
 
 import { formatEthAmount, formatInteger, formatXmrAmount, parseEthAmount } from "../lib/amounts";
-import { newSwapsEnabled, requireNewSwapsEnabled, SWAPS_PAUSED_MESSAGE } from "../lib/availability";
 import { CHAINJUMP_ABI, CONTRACT_ADDRESS, EXPECTED_DEPLOYMENT } from "../lib/contract";
 import {
   browserWalletClient,
@@ -24,6 +23,7 @@ import {
   calculateMaximumIntentEth,
   calculateMinimumXmr,
   calculatePreviewXmr,
+  FIXED_XMR_DEDUCTION,
   formatKucoinRate,
   parseSlippageBps,
   quoteIsFresh,
@@ -195,7 +195,7 @@ function SettingsDialog({
             />
             <span className="slippage-unit">%</span>
           </label>
-          <p>{draftSlippage.error ?? "Applied to the fair-market value to calculate the onchain minimum. There is no fixed XMR deduction for this release."}</p>
+          <p>{draftSlippage.error ?? `Applied to the fair-market value, then ${formatXmrAmount(FIXED_XMR_DEDUCTION)} XMR is deducted to calculate the onchain minimum.`}</p>
           {lowSlippage ? (
             <p className="slippage-warning" role="alert">
               Transactions may not complete if slippage is less than 1.5%.
@@ -302,7 +302,7 @@ function ReviewDialog({
         <div className="review-route" aria-label="Swap summary">
           <div><span>You escrow</span><strong>{formatEthAmount(snapshot.ethPrincipal, 18)} ETH</strong></div>
           <ArrowRightIcon />
-          <div><span>You receive at least</span><strong>{formatXmrAmount(snapshot.minimumXmrAmount, 12)} XMR</strong></div>
+          <div><span>You receive at least</span><strong>{formatXmrAmount(snapshot.minimumXmrAmount)} XMR</strong></div>
         </div>
 
         <div className="review-quote">
@@ -310,7 +310,7 @@ function ReviewDialog({
           <strong>1 ETH = {formatKucoinRate(snapshot.quote)} XMR</strong>
           <span>
             {formatSlippage(snapshot.slippageBps)} slippage applied<br />
-            No fixed XMR deduction
+            {formatXmrAmount(FIXED_XMR_DEDUCTION)} XMR fixed deduction
           </span>
         </div>
 
@@ -392,18 +392,6 @@ export function IntentForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [maximumLoading, setMaximumLoading] = useState(false);
   const [maximumError, setMaximumError] = useState<string | null>(null);
-  const [swapsEnabled, setSwapsEnabled] = useState(false);
-
-  useEffect(() => {
-    let stopped = false;
-    const refresh = async () => {
-      const enabled = await newSwapsEnabled();
-      if (!stopped) setSwapsEnabled(enabled);
-    };
-    void refresh();
-    const timer = setInterval(() => void refresh(), 15_000);
-    return () => { stopped = true; clearInterval(timer); };
-  }, []);
 
   useEffect(() => {
     mounted.current = true;
@@ -490,7 +478,6 @@ export function IntentForm({
 
     setReviewing(true);
     try {
-      await requireNewSwapsEnabled();
       const [freshNetwork, freshQuote, freshBalance] = await Promise.all([refreshNetwork(), refreshQuote(), refreshBalance()]);
       const validatedAddress = validateMoneroAddress(recipientAddress);
       const ethPrincipal = parseEthAmount(ethAmount);
@@ -568,7 +555,6 @@ export function IntentForm({
           finishConfirmationWait();
           return;
         }
-        await requireNewSwapsEnabled();
         if (
           !account ||
           !provider ||
@@ -661,8 +647,6 @@ export function IntentForm({
     ? "View pending intent"
     : restoredIntentPending
       ? "Intent awaiting confirmation"
-    : !swapsEnabled
-      ? "New swaps paused"
     : !account
       ? "Connect wallet"
       : chainId !== 1
@@ -725,14 +709,14 @@ export function IntentForm({
         </span>
         <span className="token-value-row">
           <output aria-label="XMR received preview">
-            {previewXmr !== null ? formatXmrAmount(previewXmr, 12) : quoteLoading ? "Loading…" : "0"}
+            {previewXmr !== null ? formatXmrAmount(previewXmr) : quoteLoading ? "Loading…" : "0"}
           </output>
           <strong><MoneroIcon className="token-symbol" /> XMR</strong>
         </span>
         <small className="minimum-received">
-          Min received <output aria-label="Minimum XMR received">{minimumXmr !== null ? formatXmrAmount(minimumXmr, 12) : "0"}</output> XMR
+          Min received <output aria-label="Minimum XMR received">{minimumXmr !== null ? formatXmrAmount(minimumXmr) : "0"}</output> XMR
         </small>
-        <small className="minimum-received">No fixed XMR deduction</small>
+        <small className="minimum-received">Includes {formatXmrAmount(FIXED_XMR_DEDUCTION)} XMR fixed deduction</small>
       </div>
 
       {amountQuoteError ? <p className="inline-error" role="alert">{amountQuoteError}</p> : null}
@@ -780,12 +764,11 @@ export function IntentForm({
       {addressResult.error ? <p className="inline-error">{addressResult.error}</p> : null}
 
       {reviewError || systemError ? <p className="form-message error" role="alert">{reviewError ?? systemError}</p> : null}
-      {!swapsEnabled ? <p className="form-message" role="status">{SWAPS_PAUSED_MESSAGE}</p> : null}
 
       <button
         className="primary-button intent-submit"
         type="button"
-        disabled={(!transactionHash && (!swapsEnabled || restoredIntentPending || (Boolean(account) && chainId === 1 && !formValid))) || reviewing || submitting}
+        disabled={(!transactionHash && (restoredIntentPending || (Boolean(account) && chainId === 1 && !formValid))) || reviewing || submitting}
         onClick={() => void openReview()}
       >
         {buttonLabel}

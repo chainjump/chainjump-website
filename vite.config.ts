@@ -9,7 +9,6 @@ const apiProxy = {
   "/api/history": { target: "http://127.0.0.1:8787" },
   "/api/health": { target: "http://127.0.0.1:8787" },
   "/api/rpc": { target: "http://127.0.0.1:8787" },
-  "/september/api": { target: "http://127.0.0.1:8788", rewrite: (path: string) => path.replace(/^\/september/, "") },
 };
 
 export default defineConfig({

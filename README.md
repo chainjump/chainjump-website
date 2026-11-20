@@ -1,8 +1,8 @@
 # Chainjump website
 
-The [current release status](docs/RELEASE_STATUS.md) is the shared record of the
-verified deployment, frozen runtime revisions, evidence and remaining launch work.
-Use it for readiness; this README describes the application and its operation.
+The [November 18 rehearsal record](docs/RELEASE_STATUS.md) lists the tested
+revisions, results and launch work identified at the time. This README
+describes the current website.
 
 This private repository is the source of truth for the application at
 [`chainjump.org`](https://chainjump.org) and the Astro Starlight documentation
@@ -11,8 +11,7 @@ at [`docs.chainjump.org`](https://docs.chainjump.org).
 The application creates ETH-to-XMR intents against the immutable Ethereum
 mainnet contract at
 [`0x73f27b7eec07f16ffd2919509093f57a0178d6fa`](https://etherscan.io/address/0x73f27b7eec07f16ffd2919509093f57a0178d6fa),
-which binds the SP1 6.10.0 guest. September history and refunds remain available
-at [`/september/#history`](https://chainjump.org/september/#history).
+which binds the SP1 6.10.0 guest.
 It has no hosted wallet or user-account service. A small backend indexes all
 events from this deployment into persistent SQLite storage and exposes a
 restricted, mainnet-only Ethereum read gateway. The browser uses same-origin
@@ -22,19 +21,13 @@ to publish its combined quote every 25 seconds.
 
 The Swap view requires users to continue through a mainnet-testing notice on
 each page load. The notice explains the risk to real funds and links to the
-swap guide. Its single Continue button opens the form for that page visit;
+swap guide. Its single Continue button unlocks the form for that page visit;
 history, refunds, and pending transaction monitoring remain accessible without
-acknowledging the notice. New submissions default to paused. The API reports
-`swapsEnabled` only when its index is healthy and the operator explicitly sets
-`CHAINJUMP_SWAPS_ENABLED=true`. The browser rechecks that status before review
-and before a new wallet signature; pending confirmation and refunds remain usable.
-Keep the setting false until qualified, funded solver capacity is available.
+acknowledging the notice.
 
 During testing, the frontend limits each intent's undiscounted market value to
-**2 XMR**, before slippage. This website policy is separate from the deployment
-rehearsal's **0.002 XMR** per-swap budget; new website swaps remain paused.
-At the website limit the estimated receipt is **1.98 XMR**, and the default minimum
-is **1.97 XMR**. The website uses zero fixed XMR deduction. Review and signing refresh
+**2 XMR**, before fees or slippage. At that limit the estimated receipt is
+**1.977 XMR**, and the default minimum is **1.967 XMR**. Review and signing refresh
 the market quote before checking the cap, and the balance button limits the ETH
 amount using that quote while retaining the gas reserve. The policy is defined
 by `MAXIMUM_INTENT_XMR` in `src/lib/quote.ts`; it is a website limit, not a contract
@@ -50,13 +43,12 @@ index and existing KuCoin cache are separate, intentional data stores.
 ## Protocol mapping
 
 - The intent form derives XMR amounts from fresh KuCoin ETH/USDT and XMR/USDT
-  tickers. The preview is `floor(market XMR × 0.99)`; independently,
-  the contract minimum is `floor(market XMR × (1 − selected slippage))`,
+  tickers. The preview is `floor(market XMR × 0.99) − 0.003 XMR`; independently,
+  the contract minimum is `floor(market XMR × (1 − selected slippage)) − 0.003 XMR`,
   using piconero integer arithmetic. Slippage defaults to 1.5% and user choices
-  are never widened automatically. The bounded release has no fixed deduction;
-  the general solver example retains its separately documented defaults.
-  For 0.001 XMR market value, the default preview is 0.00099 XMR and the minimum
-  is 0.000985 XMR. The form displays exact piconero amounts. Nonpositive net amounts
+  are never widened automatically. Both amounts include the solver's default
+  fixed deduction, not a protocol fee. For 0.1 XMR market value, the default
+  preview is 0.096 XMR and the minimum is 0.0955 XMR. Nonpositive net amounts
   block review; a minimum above the estimated bid triggers a warning without
   overriding the user's limit. Solver prices can still differ from this estimate.
   The browser reads both source prices in one request to the origin's continuously
@@ -173,27 +165,7 @@ opening its loopback listener; its exact runtime hash also pins the immutable
 contract parameters. The frontend relies on that backend verification rather
 than querying independent public Ethereum providers.
 
-### Live cutover and previous intents
-
-The current index uses `/var/lib/chainjump-api/history-sp1-6.10.0-20261118.sqlite`.
-The earlier published November index remains at `history-sp1-6.10.0.sqlite`.
-The November 13 and 14 candidates were unpublished and have no website index;
-their failed-run records remain retained separately. Their contracts are drained.
-`chainjump-september-api.service` retains the original `history.sqlite` and
-serves `/september/api/` through loopback port 8788. The September view uses
-`v05-mainnet-deployment.json` for every history, receipt and refund check and
-rejects new-intent simulations. Its existing `chainjump.pending.v1` browser
-records remain intact; current-deployment records use a contract-specific key.
-New swaps remain paused, with the existing 2 XMR website limit unchanged.
-
-The earlier v0.4-to-September migration was approved without v0.4 frontend
-access on 2026-09-07. That historical choice does not apply to the current
-September history/refund view. A read-only check at Ethereum block `25,926,036` found one
-unbid, already-refundable intent on
-[`0xf4990379eb483325373b8fa21c9c82f3aaafa56e`](https://etherscan.io/address/0xf4990379eb483325373b8fa21c9c82f3aaafa56e):
-`0x19249909bbfa14e50eb708ac97227ea864a8d723b83328ed0845cb556de0bc87`,
-with `0.001 ETH` principal. Publishing this frontend does not submit that refund
-or modify the previous contract; its on-chain refund mechanism remains unchanged.
+The event index uses `/var/lib/chainjump-api/history-sp1-6.10.0-20261118.sqlite`.
 
 ## Repository layout
 
@@ -486,7 +458,6 @@ recording wallet-query associations, and upstream error messages are sanitized.
 
 Persistent UTC-day request caps default to **10,000 live requests per IP**,
 **500,000 live requests globally**, and **100,000 background-index requests**.
-Each deployment API maintains its own counters; the Nginx outer limit is shared.
 Every upstream attempt—including failover and failure—is counted before it is
 sent. Client and global counters advance atomically; rejected calls consume
 neither daily budget. Invalid requests still consume the short-term allowance.

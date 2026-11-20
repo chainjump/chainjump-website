@@ -11,16 +11,6 @@ function memoryStorage(): Storage {
 const refund: PendingTransaction = { hash: toHex(1n, { size: 32 }), account: "0x1111111111111111111111111111111111111111",
   fromBlock: CONTRACT_DEPLOYMENT_BLOCK + 1n, submittedAt: Date.UTC(2026, 8, 15), nonce: 7, action: { kind: "refund", swapId: toHex(2n, { size: 32 }) } };
 describe("pending transaction persistence", () => {
-  it("does not overwrite September records when the current deployment changes", () => {
-    const storage = memoryStorage();
-    const september = JSON.stringify({ version: 1, chainId: 1, contract: "0x06e5bea7e937e3b437a1d3009e338191a60c5285", transactions: [] });
-    storage.setItem("chainjump.pending.v1", september);
-    savePendingTransaction(refund, storage);
-    expect(loadPendingTransactions(storage)).toEqual([refund]);
-    expect(storage.getItem("chainjump.pending.v1")).toBe(september);
-    removePendingTransaction(refund.hash, storage);
-    expect(storage.getItem("chainjump.pending.v1")).toBe(september);
-  });
   it("preserves submission age and upgrades older records without losing pending transactions", () => {
     const storage = memoryStorage();
     savePendingTransaction(refund, storage);

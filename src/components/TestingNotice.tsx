@@ -1,6 +1,4 @@
 import { useEffect, useRef } from "react";
-import { formatUnits } from "viem";
-import { MAXIMUM_INTENT_XMR } from "../lib/quote";
 import { DOCS_ORIGIN } from "../lib/site";
 
 export function TestingNotice({ onContinue, onHistory }: {
@@ -27,12 +25,11 @@ export function TestingNotice({ onContinue, onHistory }: {
     >
       <h2 id="testing-title">Mainnet testing</h2>
       <p id="testing-warning" className="testing-warning">
-        <strong>New swaps are paused while the production solver is unavailable.</strong>
+        <strong>DO NOT USE THIS UI YET. IT IS CURRENTLY IN TESTING.</strong>
       </p>
       <p id="testing-description">
-        Chainjump is experimental and uses real ETH and XMR. Bugs may cause loss of
-        funds. You can view history and request eligible refunds while new swaps are paused.
-        {" "}The testing limit is {formatUnits(MAXIMUM_INTENT_XMR, 12)} XMR per swap at market price.
+        Chainjump is still undergoing mainnet testing. Swaps use real ETH and XMR.
+        Bugs may cause failed swaps or loss of funds.
       </p>
       <p id="testing-docs">
         Please <a href={`${DOCS_ORIGIN}/guides/create-swap/`} target="_blank" rel="noreferrer">read the docs</a> before continuing.

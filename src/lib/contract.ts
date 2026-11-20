@@ -1,12 +1,6 @@
 import { parseAbi } from "viem";
-import currentDeployment from "./fixtures/mainnet-deployment.json" with { type: "json" };
-import septemberDeployment from "./fixtures/v05-mainnet-deployment.json" with { type: "json" };
+import deployment from "./fixtures/mainnet-deployment.json" with { type: "json" };
 
-// A full navigation selects one immutable deployment for every module, including
-// receipt validation, pending transaction storage, history and refund signing.
-export const IS_SEPTEMBER_DEPLOYMENT = typeof window !== "undefined" && /^\/september(?:\/|$)/.test(window.location.pathname);
-export const API_PREFIX = IS_SEPTEMBER_DEPLOYMENT ? "/september/api" : "/api";
-const deployment = IS_SEPTEMBER_DEPLOYMENT ? septemberDeployment : currentDeployment;
 export const CONTRACT_ADDRESS = deployment.address as `0x${string}`;
 export const CONTRACT_DEPLOYMENT_BLOCK = BigInt(deployment.deploymentBlock);
 export const EXPECTED_RUNTIME_CODE_HASH = deployment.runtimeCodeHash as `0x${string}`;

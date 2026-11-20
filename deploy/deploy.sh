@@ -16,7 +16,6 @@ readonly kucoin_service_source="${deploy_root}/deploy/systemd/${kucoin_service}"
 readonly kucoin_service_target="/etc/systemd/system/${kucoin_service}"
 readonly kucoin_cache_file="/var/cache/chainjump/kucoin-quote.json"
 readonly api_service="chainjump-api.service"
-readonly september_service="chainjump-september-api.service"
 readonly api_environment="/etc/chainjump-website/rpc.env"
 readonly acme_webroot="/var/lib/letsencrypt"
 readonly org_certificate="/etc/letsencrypt/live/chainjump.org/fullchain.pem"
@@ -186,22 +185,6 @@ for _ in {1..180}; do
 done
 systemctl is-active --quiet "${api_service}" || fail "${api_service} did not remain active"
 [[ "${api_ready}" == true ]] || fail "${api_service} did not synchronize within three minutes"
-
-# Retain the existing database and refund access on a separately bound API.
-install -m 0644 "${deploy_root}/deploy/systemd/${september_service}" "/etc/systemd/system/${september_service}"
-systemctl daemon-reload
-systemctl enable "${september_service}"
-systemctl restart "${september_service}"
-september_ready=false
-for _ in {1..180}; do
-    if curl --silent --fail --max-time 2 http://127.0.0.1:8788/api/health >/dev/null; then
-        september_ready=true
-        break
-    fi
-    sleep 1
-done
-systemctl is-active --quiet "${september_service}" || fail "${september_service} did not remain active"
-[[ "${september_ready}" == true ]] || fail "${september_service} did not synchronize within three minutes"
 
 previous_cache_inode="$(stat -c '%i' "${kucoin_cache_file}" 2>/dev/null || true)"
 install -m 0644 "${kucoin_service_source}" "${kucoin_service_target}"

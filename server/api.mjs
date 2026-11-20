@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { isIP } from "node:net";
 import { EventIndex, syncIndex, verifyDeployment } from "./event-index.mjs";
 import { Admission, ApiError, UpstreamRpc, validateRpc } from "./rpc.mjs";
-import { IS_SEPTEMBER_DEPLOYMENT, isAddress, json } from "./protocol.mjs";
+import { isAddress, json } from "./protocol.mjs";
 import site from "../site.json" with { type: "json" };
 
 const MAX_BODY = 16384;
@@ -32,7 +32,7 @@ async function requestBody(request) {
   catch { throw new ApiError("Invalid JSON.", 400, -32700); }
 }
 
-export function createApi({ index, rpc, swapsEnabled = false, origins = ["https://chainjump.org", ONION_ORIGIN], admission = new Admission(),
+export function createApi({ index, rpc, origins = ["https://chainjump.org", ONION_ORIGIN], admission = new Admission(),
   historyAdmission = new Admission({ perMinute: 120, globalPerMinute: 2400 }) }) {
   return http.createServer({ requestTimeout: 15000, headersTimeout: 10000, maxHeaderSize: 8192 }, async (request, response) => {
     let release; let requestId = null;
@@ -46,8 +46,7 @@ export function createApi({ index, rpc, swapsEnabled = false, origins = ["https:
       if (url.pathname === "/api/health" && request.method === "GET") {
         const state = index.state();
         const healthy = state?.initialized && state.caughtUp && !state.stale && Date.now() - state.indexedAt <= 60000 && Date.now() - state.blockTimestamp * 1000 <= 120000;
-        respond(response, healthy ? 200 : 503, { healthy: Boolean(healthy), indexedBlock: state?.blockNumber ?? null,
-          swapsEnabled: healthy === true && swapsEnabled === true }); return;
+        respond(response, healthy ? 200 : 503, { healthy: Boolean(healthy), swapsEnabled: Boolean(healthy), indexedBlock: state?.blockNumber ?? null }); return;
       }
       if (url.pathname === "/api/history" && request.method === "GET") {
         release = historyAdmission.admit(client);
@@ -85,9 +84,7 @@ function positiveInteger(name, fallback) {
 }
 
 async function run() {
-  const filename = IS_SEPTEMBER_DEPLOYMENT
-    ? process.env.CHAINJUMP_SEPTEMBER_INDEX_PATH || "/var/lib/chainjump-api/history.sqlite"
-    : process.env.CHAINJUMP_INDEX_PATH || "/var/lib/chainjump-api/history-sp1-6.10.0-20261118.sqlite";
+  const filename = process.env.CHAINJUMP_INDEX_PATH || "/var/lib/chainjump-api/history-sp1-6.10.0-20261118.sqlite";
   await mkdir(path.dirname(filename), { recursive: true, mode: 0o700 });
   const index = new EventIndex(filename);
   const urls = [process.env.CHAINJUMP_WEB_RPC_PRIMARY, process.env.CHAINJUMP_WEB_RPC_SECONDARY].filter(Boolean);
@@ -103,9 +100,9 @@ async function run() {
     perMinute: positiveInteger("CHAINJUMP_WEB_RPC_CLIENT_REQUESTS_PER_MINUTE", 120),
     globalPerMinute: positiveInteger("CHAINJUMP_WEB_RPC_GLOBAL_REQUESTS_PER_MINUTE", 1200),
   });
-  const server = createApi({ index, rpc, admission, swapsEnabled: !IS_SEPTEMBER_DEPLOYMENT && process.env.CHAINJUMP_SWAPS_ENABLED === "true",
+  const server = createApi({ index, rpc, admission,
     origins: [...(process.env.CHAINJUMP_WEB_ORIGINS || "https://chainjump.org").split(","), ONION_ORIGIN] });
-  const port = IS_SEPTEMBER_DEPLOYMENT ? positiveInteger("CHAINJUMP_SEPTEMBER_API_PORT", 8788) : positiveInteger("CHAINJUMP_API_PORT", 8787);
+  const port = positiveInteger("CHAINJUMP_API_PORT", 8787);
   server.listen(port, "127.0.0.1");
   let stopped = false;
   const stop = () => { stopped = true; server.close(); };

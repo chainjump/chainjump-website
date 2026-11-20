@@ -1,10 +1,5 @@
 import { parseAbi } from "viem";
-import currentDeployment from "../src/lib/fixtures/mainnet-deployment.json" with { type: "json" };
-import septemberDeployment from "../src/lib/fixtures/v05-mainnet-deployment.json" with { type: "json" };
-
-if (![undefined, "current", "september"].includes(process.env.CHAINJUMP_DEPLOYMENT)) throw new Error("Unknown deployment selection.");
-export const IS_SEPTEMBER_DEPLOYMENT = process.env.CHAINJUMP_DEPLOYMENT === "september";
-const deployment = IS_SEPTEMBER_DEPLOYMENT ? septemberDeployment : currentDeployment;
+import deployment from "../src/lib/fixtures/mainnet-deployment.json" with { type: "json" };
 
 // The server and browser are bound to the same reviewed, immutable deployment.
 export const DEPLOYMENT = deployment;
