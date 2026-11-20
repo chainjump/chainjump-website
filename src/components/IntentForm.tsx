@@ -25,6 +25,7 @@ import {
   calculatePreviewXmr,
   FIXED_XMR_DEDUCTION,
   formatKucoinRate,
+  INTENT_LIMIT_MESSAGE,
   parseSlippageBps,
   quoteIsFresh,
   requireIntentWithinLimit,
@@ -58,6 +59,7 @@ const SLIPPAGE_OPTIONS = [
 ] as const;
 const DIFFICULTY_OPTIONS = [1, 2, EXPECTED_DEPLOYMENT.maximumDifficultyMultiplier] as const;
 const CONFIRMATION_UI_TIMEOUT_MS = 180_000;
+const INSUFFICIENT_BALANCE_MESSAGE = "Amount exceeds the connected ETH balance.";
 const MINIMUM_ABOVE_PREVIEW_WARNING = "Your minimum exceeds the estimated solver bid. This intent may receive no bids; consider increasing slippage.";
 
 interface ReviewSnapshot extends IntentTerms {
@@ -443,6 +445,11 @@ export function IntentForm({
   const amountLimitError = parsedEth !== null && quote !== null
     ? validationError(() => requireIntentWithinLimit(parsedEth, quote))
     : null;
+  const amountFeedback = [
+    amountQuoteError,
+    amountLimitError,
+    ethError ?? (insufficientBalance ? INSUFFICIENT_BALANCE_MESSAGE : maximumError),
+  ].filter(Boolean).join("\n");
   const formValid = Boolean(
     parsedEth &&
       previewXmr &&
@@ -696,6 +703,7 @@ export function IntentForm({
             }}
             aria-label="ETH to swap"
             aria-invalid={Boolean(ethError || insufficientBalance || amountLimitError)}
+            aria-describedby="eth-amount-feedback"
           />
           <strong><EthereumIcon className="token-symbol" /> ETH</strong>
         </span>
@@ -719,8 +727,6 @@ export function IntentForm({
         <small className="minimum-received">Includes {formatXmrAmount(FIXED_XMR_DEDUCTION)} XMR fixed deduction</small>
       </div>
 
-      {amountQuoteError ? <p className="inline-error" role="alert">{amountQuoteError}</p> : null}
-      {amountLimitError ? <p className="inline-error" role="alert">{amountLimitError}</p> : null}
       {minimumXmr !== null && previewXmr !== null && minimumXmr > previewXmr ? (
         <p className="form-message warning" role="alert">{MINIMUM_ABOVE_PREVIEW_WARNING}</p>
       ) : null}
@@ -739,11 +745,9 @@ export function IntentForm({
         </button>
       </div>
 
-      {(ethError || insufficientBalance || maximumError) ? (
-        <p className="inline-error">
-          {ethError ?? (insufficientBalance ? "Amount exceeds the connected ETH balance." : maximumError)}
-        </p>
-      ) : null}
+      <div className="inline-error amount-feedback" data-sizing-text={`${INTENT_LIMIT_MESSAGE}\n${INSUFFICIENT_BALANCE_MESSAGE}`}>
+        <div id="eth-amount-feedback" aria-live="polite" aria-atomic="true">{amountFeedback}</div>
+      </div>
 
       <label className={`address-input ${addressResult.error ? "field-error" : ""}`}>
         <span>Monero recipient</span>

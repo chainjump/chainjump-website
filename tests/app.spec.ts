@@ -582,14 +582,68 @@ test("blocks amounts that cannot cover the fixed deduction and recovers when inc
   await page.getByRole("textbox", { name: "Monero recipient" }).fill(
     "8AW7SotwFrqfAKnibspuuhfowW4g3asvpQvdrTmPcpNr2GmXPtBBSxUPZQATAt8Vw2hiX9GDyxB4tMNgHjwt8qYsCeFDVvn",
   );
-  await page.getByLabel("ETH to swap").fill("0.0006"); // 0.003 XMR before discounts/deduction.
-  await expect(page.getByRole("alert")).toHaveText("Amount is too small after the 0.003 XMR fixed deduction.");
+  const amount = page.getByLabel("ETH to swap");
+  const deductionError = "Amount is too small after the 0.003 XMR fixed deduction.";
+  await amount.fill("0.0006"); // 0.003 XMR before discounts/deduction.
+  await expect(page.getByText(deductionError, { exact: true })).toBeVisible();
+  await expect(amount).toHaveAccessibleDescription(deductionError);
   await expect(page.getByRole("button", { name: "Review swap", exact: true })).toBeDisabled();
   await expect(page.getByLabel("XMR received preview")).toHaveText("0");
   await expect(page.getByLabel("Minimum XMR received")).toHaveText("0");
-  await page.getByLabel("ETH to swap").fill("0.02");
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await amount.fill("0.02");
+  await expect(amount).toHaveAccessibleDescription("");
+  await expect(page.getByText(deductionError, { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Review swap", exact: true })).toBeEnabled();
+});
+
+for (const viewport of [
+  { width: 1280, height: 800 }, { width: 1440, height: 1200 },
+  { width: 390, height: 844 }, { width: 320, height: 700 },
+]) test(`keeps the swap form in place as amount warnings change at ${viewport.width}px`, async ({ page }) => {
+  await page.setViewportSize(viewport);
+  await blockExternalRequests(page);
+  await installMetaMaskStub(page);
+  await mockEthereumForMaximumBalance(page);
+  let ethPrice = "2500";
+  await mockKucoinMarket(page, [], () => ethPrice);
+  await mockMoneroNetwork(page);
+  await openSwap(page);
+  await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
+  await expect(page.getByRole("button", { name: "Use maximum balance" })).toHaveText("Balance 1");
+  await page.getByRole("textbox", { name: "Monero recipient" }).fill(
+    "8AW7SotwFrqfAKnibspuuhfowW4g3asvpQvdrTmPcpNr2GmXPtBBSxUPZQATAt8Vw2hiX9GDyxB4tMNgHjwt8qYsCeFDVvn",
+  );
+  const amount = page.getByLabel("ETH to swap");
+  const review = page.getByRole("button", { name: "Review swap", exact: true });
+  await amount.fill("0.05");
+  await expect(review).toBeEnabled();
+  await expect(amount).toHaveAccessibleDescription("");
+
+  const elements = page.locator(".intent-card, .quote-line, .address-input, .intent-submit, .benefits");
+  const readLayout = () => elements.evaluateAll((nodes) => nodes.map((node) => {
+    const { left, top, width, height } = node.getBoundingClientRect();
+    return { left: left + window.scrollX, top: top + window.scrollY, width, height };
+  }));
+  const initialLayout = await readLayout();
+  const limitWarning = "Swaps are limited to 2 XMR at market price during testing. Reduce the ETH amount.";
+  const balanceWarning = "Amount exceeds the connected ETH balance.";
+  async function checkFeedback(message: string) {
+    await expect(page.locator("#eth-amount-feedback")).toHaveText(message);
+    await expect(amount).toHaveAccessibleDescription(message);
+    if (message) await expect(review).toBeDisabled();
+    else await expect(review).toBeEnabled();
+    expect(await readLayout()).toEqual(initialLayout);
+  }
+
+  await amount.fill("0.5");
+  await checkFeedback(limitWarning);
+  await amount.fill("2");
+  await checkFeedback(`${limitWarning} ${balanceWarning}`);
+  ethPrice = "500"; // At 1 XMR/ETH, the same amount exceeds only the wallet balance.
+  await page.getByRole("button", { name: "Refresh KuCoin quote" }).click();
+  await checkFeedback(balanceWarning);
+  await amount.fill("0.05");
+  await checkFeedback("");
 });
 
 test("connects an injected wallet without a hosted account service", async ({ page }) => {

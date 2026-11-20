@@ -588,6 +588,25 @@ summary:focus-visible {
   line-height: 1.4;
 }
 
+.amount-feedback {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 6px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.amount-feedback::before,
+.amount-feedback > div {
+  grid-area: 1 / 1;
+}
+
+/* Reserve the height of both warnings as they wrap at the current width. */
+.amount-feedback::before {
+  content: attr(data-sizing-text);
+  visibility: hidden;
+}
+
 .primary-button,
 .secondary-button {
   display: inline-flex;
