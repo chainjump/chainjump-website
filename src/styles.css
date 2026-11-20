@@ -205,10 +205,11 @@ summary:focus-visible {
 }
 
 .main-content {
+  --section-gap: 48px;
   display: grid;
   justify-items: center;
   width: 100%;
-  gap: 48px;
+  gap: var(--section-gap);
 }
 
 .widget-frame {
@@ -226,6 +227,8 @@ summary:focus-visible {
   gap: 38px;
   align-items: start;
   width: min(100%, 960px);
+  /* The swap layout already reserves the space its warnings can use. */
+  margin-top: calc(16px - var(--section-gap));
 }
 
 .benefit {
@@ -282,8 +285,25 @@ summary:focus-visible {
   box-shadow: var(--shadow);
 }
 
+.intent-layout {
+  --card-padding: 28px;
+  --card-inset: calc(var(--card-padding) + 1px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* The card ends after the visible feedback. The last row holds the unused space. */
+  grid-template-rows: auto max-content minmax(0, 1fr);
+}
+
 .intent-card {
-  padding: 28px;
+  display: grid;
+  grid-area: 1 / 1 / 3 / 2;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  padding: var(--card-padding);
+}
+
+.intent-fields {
+  min-width: 0;
 }
 
 .card-heading,
@@ -581,29 +601,29 @@ summary:focus-visible {
   background: #fffafa;
 }
 
-.inline-error {
+.inline-error,
+.intent-layout::after {
   margin: 8px 6px 0;
   color: var(--danger);
   font-size: 11px;
   line-height: 1.4;
 }
 
-.amount-feedback {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin-top: 6px;
+.amount-feedback,
+.intent-layout::after {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-.amount-feedback::before,
-.amount-feedback > div {
-  grid-area: 1 / 1;
+.amount-feedback:empty {
+  margin: 0;
 }
 
-/* Reserve the height of both warnings as they wrap at the current width. */
-.amount-feedback::before {
+/* Measure both warnings at the same width as the live text inside the card. */
+.intent-layout::after {
   content: attr(data-sizing-text);
+  grid-area: 2 / 1 / 4 / 2;
+  padding: 0 var(--card-inset) var(--card-inset);
   visibility: hidden;
 }
 
@@ -1407,12 +1427,13 @@ summary:focus-visible {
   .site-tabs { padding: 3px; }
   .site-tabs button, .site-tabs a { height: 32px; padding: 0 10px; font-size: 12px; }
   .app-main { padding: 36px 12px 48px; }
-  .main-content { gap: 40px; }
+  .main-content { --section-gap: 40px; }
   .benefits { grid-template-columns: 1fr; gap: 28px; width: min(100%, 560px); padding: 0 5px; }
   .benefit { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: start; text-align: left; }
   .benefit > div { margin-top: 0; }
   .intent-card, .history-panel { border-radius: 20px; }
-  .intent-card, .history-panel { padding: 20px; }
+  .intent-layout { --card-padding: 20px; }
+  .history-panel { padding: 20px; }
   .card-heading { margin-bottom: 19px; }
   .token-value-row input, .token-value-row output { font-size: 29px; }
   .dialog-backdrop { padding: 10px; }
@@ -1433,7 +1454,8 @@ summary:focus-visible {
 
 @media (max-width: 400px) {
   .site-tabs button, .site-tabs a { padding: 0 6px; }
-  .intent-card, .history-panel { padding: 17px; }
+  .intent-layout { --card-padding: 17px; }
+  .history-panel { padding: 17px; }
   .card-heading h1, .history-heading h1 { font-size: 23px; }
   .token-field { padding: 14px; }
   .token-value-row input, .token-value-row output { font-size: 26px; }

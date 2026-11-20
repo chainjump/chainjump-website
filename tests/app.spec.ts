@@ -599,7 +599,7 @@ test("blocks amounts that cannot cover the fixed deduction and recovers when inc
 for (const viewport of [
   { width: 1280, height: 800 }, { width: 1440, height: 1200 },
   { width: 390, height: 844 }, { width: 320, height: 700 },
-]) test(`keeps the swap form in place as amount warnings change at ${viewport.width}px`, async ({ page }) => {
+]) test(`expands below Review swap without moving the fields or lower widgets at ${viewport.width}px`, async ({ page }) => {
   await page.setViewportSize(viewport);
   await blockExternalRequests(page);
   await installMetaMaskStub(page);
@@ -619,29 +619,61 @@ for (const viewport of [
   await expect(review).toBeEnabled();
   await expect(amount).toHaveAccessibleDescription("");
 
-  const elements = page.locator(".intent-card, .quote-line, .address-input, .intent-submit, .benefits");
-  const readLayout = () => elements.evaluateAll((nodes) => nodes.map((node) => {
-    const { left, top, width, height } = node.getBoundingClientRect();
-    return { left: left + window.scrollX, top: top + window.scrollY, width, height };
-  }));
+  const readLayout = () => page.evaluate(() => {
+    const box = (selector: string) => {
+      const { left, top, width, height } = document.querySelector(selector)!.getBoundingClientRect();
+      return { left: left + window.scrollX, top: top + window.scrollY, width, height };
+    };
+    const { height: cardHeight, ...card } = box(".intent-card");
+    return {
+      cardHeight,
+      feedback: box("#eth-amount-feedback"),
+      fixed: {
+        card,
+        amount: box("#eth-amount"),
+        quote: box(".quote-line"),
+        recipient: box(".address-input"),
+        review: box(".intent-submit"),
+        benefits: box(".benefits"),
+      },
+    };
+  });
   const initialLayout = await readLayout();
+  expect(initialLayout.feedback.height).toBe(0);
+  const { quote, recipient, review: reviewBox, card, benefits } = initialLayout.fixed;
+  expect(recipient.top - (quote.top + quote.height)).toBeLessThanOrEqual(16);
   const limitWarning = "Swaps are limited to 2 XMR at market price during testing. Reduce the ETH amount.";
   const balanceWarning = "Amount exceeds the connected ETH balance.";
   async function checkFeedback(message: string) {
     await expect(page.locator("#eth-amount-feedback")).toHaveText(message);
     await expect(amount).toHaveAccessibleDescription(message);
-    if (message) await expect(review).toBeDisabled();
-    else await expect(review).toBeEnabled();
-    expect(await readLayout()).toEqual(initialLayout);
+    await expect(page.getByText(/^KuCoin market · 1 ETH = /)).toBeVisible();
+    const { cardHeight, feedback, fixed } = await readLayout();
+    expect(fixed).toEqual(initialLayout.fixed);
+    expect(benefits.top - (card.top + cardHeight)).toBeGreaterThanOrEqual(16);
+    if (message) {
+      await expect(review).toBeDisabled();
+      await expect(amount).toHaveAttribute("aria-invalid", "true");
+      expect(feedback.height).toBeGreaterThan(0);
+      expect(feedback.top).toBeGreaterThanOrEqual(reviewBox.top + reviewBox.height);
+      expect(feedback.top + feedback.height).toBeLessThanOrEqual(card.top + cardHeight);
+      expect(cardHeight - initialLayout.cardHeight).toBeGreaterThanOrEqual(feedback.height);
+    } else {
+      await expect(review).toBeEnabled();
+      expect(cardHeight).toBe(initialLayout.cardHeight);
+      expect(feedback.height).toBe(0);
+    }
+    return cardHeight;
   }
 
   await amount.fill("0.5");
-  await checkFeedback(limitWarning);
+  const limitHeight = await checkFeedback(limitWarning);
   await amount.fill("2");
-  await checkFeedback(`${limitWarning} ${balanceWarning}`);
+  const bothHeight = await checkFeedback(`${limitWarning} ${balanceWarning}`);
+  expect(bothHeight).toBeGreaterThan(limitHeight);
   ethPrice = "500"; // At 1 XMR/ETH, the same amount exceeds only the wallet balance.
   await page.getByRole("button", { name: "Refresh KuCoin quote" }).click();
-  await checkFeedback(balanceWarning);
+  expect(await checkFeedback(balanceWarning)).toBeLessThan(bothHeight);
   await amount.fill("0.05");
   await checkFeedback("");
 });

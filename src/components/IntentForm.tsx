@@ -662,8 +662,8 @@ export function IntentForm({
           ? "Refreshing quote…"
           : "Review swap";
 
-  return (
-    <section className="intent-card" aria-labelledby="intent-title">
+  const formBody = (
+    <div className="intent-fields">
       <div className="card-heading">
         <div>
           <h1 id="intent-title">Swap</h1>
@@ -745,10 +745,6 @@ export function IntentForm({
         </button>
       </div>
 
-      <div className="inline-error amount-feedback" data-sizing-text={`${INTENT_LIMIT_MESSAGE}\n${INSUFFICIENT_BALANCE_MESSAGE}`}>
-        <div id="eth-amount-feedback" aria-live="polite" aria-atomic="true">{amountFeedback}</div>
-      </div>
-
       <label className={`address-input ${addressResult.error ? "field-error" : ""}`}>
         <span>Monero recipient</span>
         <textarea
@@ -812,6 +808,17 @@ export function IntentForm({
           onSubmit={() => void submitIntent()}
         />
       ) : null}
-    </section>
+    </div>
+  );
+
+  return (
+    <div className="intent-layout" data-sizing-text={`${INTENT_LIMIT_MESSAGE}\n${INSUFFICIENT_BALANCE_MESSAGE}`}>
+      <section className="intent-card" aria-labelledby="intent-title">
+        {formBody}
+        <div id="eth-amount-feedback" className="inline-error amount-feedback" aria-live="polite" aria-atomic="true">
+          {amountFeedback}
+        </div>
+      </section>
+    </div>
   );
 }
