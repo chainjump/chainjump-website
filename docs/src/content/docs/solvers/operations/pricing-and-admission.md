@@ -29,6 +29,8 @@ Before bidding, the solver validates guest-compatible recipients, rejects its ow
 - Up to three maximum-cost proof requests per outstanding obligation, plus requester cushion.
 - Provider health, storage, concurrency, and timing.
 
+The solver checks the SP1 gateway for a registered, unfrozen verifier before it persists a signed bid and again before broadcasting it.
+
 The optional estimated ETH profitability gate is disabled in the example. Mandatory caps remain enforced.
 
 ## Timing and qualification probability
@@ -57,9 +59,10 @@ Payment reservation, nonce allocation, signing, persistence, and initial broadca
 
 ## Sources
 
-- [chainjump-solver · src/pricing.rs](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/src/pricing.rs)
-- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/src/preflight.rs)
-- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/src/config.rs)
-- [chainjump-solver · src/admission.rs](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/src/admission.rs)
-- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/src/runner.rs)
-- [chainjump-solver · docs/BID_PIPELINING.md](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/docs/BID_PIPELINING.md)
+- [chainjump-solver · src/pricing.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/pricing.rs)
+- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/preflight.rs)
+- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/config.rs)
+- [chainjump-solver · src/admission.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/admission.rs)
+- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/runner.rs)
+- [chainjump-solver · docs/BID_PIPELINING.md](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/docs/BID_PIPELINING.md)
+- [chainjump-solver · src/workflow.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/workflow.rs)

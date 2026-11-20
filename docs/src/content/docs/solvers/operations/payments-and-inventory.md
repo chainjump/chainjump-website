@@ -15,13 +15,13 @@ One output must cover the full quote. Each swap needs a distinct payment transac
 
 ## Relay after the award
 
-First relay requires a confirmed post-auction award, unchanged winner/terms, and the configured remaining payment time—**600 seconds** in the example. The solver rechecks immediately before `relay_tx`; the wallet uses its own configured daemon.
+First relay requires a confirmed post-auction award, unchanged winner/terms, and the configured remaining payment time—**600 seconds** in the example. The solver checks the award, remaining time and SP1 verifier route immediately before `relay_tx`. The wallet uses its configured daemon.
 
 An ambiguous response may mean the payment escaped. Recover the same transaction. Once relay is possible, the first-payment cutoff no longer permits abandonment; the settlement deadline governs recovery.
 
 ## Propagation and witness readiness
 
-If the payment remains unconfirmed after the trusted pre-relay tip advances by **two blocks**, the solver restores the stored transaction to the trusted daemon if absent and propagates it through fallback daemons.
+If the payment remains unconfirmed after the trusted pre-relay tip advances by **two blocks**, the solver restores the stored transaction to the trusted daemon if absent and propagates it through fallback daemons. It checks the verifier route and settlement deadline again before each outbound rebroadcast.
 
 One-block inclusion and wallet/daemon consistency establish payment confirmation. The solver then collects inclusion data and an existing qualifying work block within 64 links. It does no mining.
 
@@ -35,8 +35,8 @@ Only one unresolved split is allowed, and payment obligations take priority. Kee
 
 ## Sources
 
-- [chainjump-solver · src/monero.rs](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/src/monero.rs)
-- [chainjump-solver · src/workflow.rs](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/src/workflow.rs)
-- [chainjump-solver · src/rebalance.rs](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/src/rebalance.rs)
-- [chainjump-solver · src/state.rs](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/src/state.rs)
-- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/docs/OPERATIONS.md)
+- [chainjump-solver · src/monero.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/monero.rs)
+- [chainjump-solver · src/workflow.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/workflow.rs)
+- [chainjump-solver · src/rebalance.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/rebalance.rs)
+- [chainjump-solver · src/state.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/state.rs)
+- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/docs/OPERATIONS.md)

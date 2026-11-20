@@ -25,10 +25,11 @@ Use Rust **1.97.1** and adjacent checkouts:
 ```sh
 git clone git@github.com:chainjump/chainjump.git
 git clone git@github.com:chainjump/chainjump-solver.git
-cd chainjump
-git checkout f6625ded8455d65d8df9c01ab6d5cb9934bb4e3f
-cd ../chainjump-solver
-git checkout c8c6f1f7b0128ff00db473cd5c03ebcd52b78857
+git clone git@github.com:chainjump/randomx-sp1.git
+git -C chainjump checkout fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50
+git -C chainjump-solver checkout 46a5e1f9b154494a62f5d8f767b1631a41686ad9
+git -C randomx-sp1 checkout af41b2c51b19d7a540ecbae781ad24ed569900d8
+cd chainjump-solver
 cargo build --release --locked -p chainjump-solver-sp1 --bins
 ```
 
@@ -64,10 +65,10 @@ Drain and retire the old state domain before changing deployment or guest. Earli
 
 ## Sources
 
-- [chainjump-solver · README.md](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/README.md)
-- [chainjump-solver · Cargo.toml](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/Cargo.toml)
-- [chainjump-solver · rust-toolchain.toml](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/rust-toolchain.toml)
-- [chainjump-solver · crates/sp1/src/main.rs](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/crates/sp1/src/main.rs)
-- [chainjump-solver · crates/sp1/src/bin/prover.rs](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/crates/sp1/src/bin/prover.rs)
-- [chainjump-solver · docs/ASSUMPTIONS.md](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/docs/ASSUMPTIONS.md)
-- [chainjump-solver · docs/DEPLOYMENT_CHECKLIST.md](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/docs/DEPLOYMENT_CHECKLIST.md)
+- [chainjump-solver · README.md](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/README.md)
+- [chainjump-solver · Cargo.toml](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/Cargo.toml)
+- [chainjump-solver · rust-toolchain.toml](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/rust-toolchain.toml)
+- [chainjump-solver · crates/sp1/src/main.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/crates/sp1/src/main.rs)
+- [chainjump-solver · crates/sp1/src/bin/prover.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/crates/sp1/src/bin/prover.rs)
+- [chainjump-solver · docs/ASSUMPTIONS.md](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/docs/ASSUMPTIONS.md)
+- [chainjump-solver · docs/DEPLOYMENT_CHECKLIST.md](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/docs/DEPLOYMENT_CHECKLIST.md)

@@ -43,8 +43,8 @@ required.
 - [chainjump · SPECIFICATION.md](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/SPECIFICATION.md)
 - [chainjump · crates/protocol/src/lib.rs](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/crates/protocol/src/lib.rs)
 - [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/contracts/src/EthXmrIntentSwap.sol)
-- [chainjump-solver · README.md](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/README.md)
+- [chainjump-solver · README.md](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/README.md)
 - [chainjump · crates/protocol/src/monero.rs](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/crates/protocol/src/monero.rs)
 
-- [chainjump-solver · docs/DEPLOYMENT_CHECKLIST.md](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/docs/DEPLOYMENT_CHECKLIST.md)
-- [chainjump-solver · SECURITY.md](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/SECURITY.md)
+- [chainjump-solver · docs/DEPLOYMENT_CHECKLIST.md](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/docs/DEPLOYMENT_CHECKLIST.md)
+- [chainjump-solver · SECURITY.md](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/SECURITY.md)

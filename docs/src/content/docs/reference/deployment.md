@@ -1,16 +1,16 @@
 ---
 title: "Mainnet deployment"
-description: "The SP1 6.10 mainnet deployment, immutable settings, verification evidence and retained September history."
+description: "The SP1 6.10 mainnet deployment, immutable settings and verification evidence."
 sidebar:
   order: 1
 ---
 
-The current Ethereum mainnet contract binds the **SP1 6.10.0 guest**. It was deployed on 2026-11-18 after the current-guest proof gate and full release preparation. New public swaps remain paused until matching funded solver capacity is available.
+The current Ethereum mainnet contract binds the **SP1 6.10.0 guest**. It was deployed for mainnet testing on 2026-11-18 after proof verification and release preparation.
 
-The website keeps the 2 XMR testing limit. The bounded deployment rehearsal has a separate 0.002 XMR solver ceiling and four concurrent workers; it does not establish liquidity for public 2 XMR swaps.
+The website keeps the 2 XMR testing limit. The November 18 rehearsal used a separate 0.002 XMR solver ceiling and four concurrent workers; it does not establish liquidity for public 2 XMR swaps.
 
-The [current release record](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/docs/RELEASE_STATUS.md)
-contains the complete suite result, proof receipts and remaining launch work. This
+The [November 18 rehearsal record](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/docs/RELEASE_STATUS.md)
+contains the suite result, proof receipts and launch work identified at the time. This
 page records the immutable deployment binding.
 
 ## Contract and transaction
@@ -44,27 +44,22 @@ The website offers 2–24 hour windows and defaults to 24 hours. The contract ac
 
 On **2026-11-18T01:51:10Z**, a separate readback through both configured endpoints matched chain ID, canonical deployment receipt and creation input, runtime, and all seven immutable getters. Runtime bytes matched the non-broadcast constructor simulation exactly. Reads were anchored at block **26438765**, hash `0x0dbe672cbdfe178cc53dc8a99c264a430520fe3c5b35d7facbd03d5a9c0e346c`, rechecked afterwards. Both endpoints use Chainstack; this is not evidence from independent infrastructure or an outside audit.
 
-## September history and refunds
-
-The previous contract at `0x06e5bea7e937e3b437a1d3009e338191a60c5285` retains its SP1 6.3.1 program key. Updating software cannot change that immutable identity. Its separate database, browser pending records and [history/refund view](https://chainjump.org/september/#history) are retained. Existing intents and replay markers do not migrate to the current contract.
-
 ## Integrating safely
 
 Bind clients to the chain ID, contract address, runtime hash, deployment scan start, verifier, and parent program key. Changing parameters or guest requires a new deployment with separate IDs and replay markers; existing intents do not migrate.
 
-Give a replacement deployment a separate API index database and retain the old database as historical evidence. Update the contract fixture, frontend binding, backend binding and scan start together after independent runtime/getter verification. Keep creation disabled until the matching solver and index are ready.
+Give a replacement deployment a separate API index database and retain the old database as historical evidence. Update the contract fixture, frontend binding, backend binding and scan start together after independent runtime/getter verification.
 
 Use the pinned deployment guide below for release construction. Solver operators should follow [upgrade requirements](/solvers/setup/installation/#upgrades). Never substitute example placeholder addresses or deployment block `1`.
 
 ## Sources
 
-- [chainjump-website · src/lib/fixtures/v05-mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/src/lib/fixtures/v05-mainnet-deployment.json)
 - [chainjump · artifacts/MANIFEST.json](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/artifacts/MANIFEST.json)
 - [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/contracts/src/EthXmrIntentSwap.sol)
 - [chainjump · docs/DEPLOYMENT.md](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/docs/DEPLOYMENT.md)
 
-- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/README.md)
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/README.md)
 
-- [chainjump-website · src/lib/fixtures/mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/src/lib/fixtures/mainnet-deployment.json)
+- [chainjump-website · src/lib/fixtures/mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/src/lib/fixtures/mainnet-deployment.json)
 
-- [chainjump-website · docs/RELEASE_STATUS.md](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/docs/RELEASE_STATUS.md)
+- [chainjump-website · docs/RELEASE_STATUS.md](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/docs/RELEASE_STATUS.md)

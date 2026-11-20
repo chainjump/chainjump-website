@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-These tables cover the pinned example and selected optional settings. Replace placeholders before use. Unknown fields are rejected; relative paths use the process working directory. The general example is separate from the deployment rehearsal's operator settings and the website's pricing policy. The website's 2 XMR ceiling and zero fixed deduction are described in [quotes and settings](/guides/quotes-and-settings/).
+These tables cover the pinned example and selected optional settings. Replace placeholders before use. Unknown fields are rejected; relative paths use the process working directory. The general example is separate from the deployment rehearsal's operator settings and the website's pricing policy. The website's 2 XMR ceiling and 0.003 XMR fixed deduction are described in [quotes and settings](/guides/quotes-and-settings/).
 
 Token amounts are **quoted nominal decimals**: ETH/PROVE allow 18 fractional digits, XMR 12, and gwei nine. One ETH or PROVE is `10^18` base units; one XMR is `10^12` piconero; one gwei is `10^9` wei. The per-billion-PGU price has at most nine decimal places so each PGU resolves to whole base units.
 
@@ -121,6 +121,6 @@ Stop the runner before edits; signed transactions and proof requests keep their 
 
 ## Sources
 
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/config/example.toml)
-- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/src/config.rs)
-- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/6467eb3fccef9e37f6aed6e28578ae30788e92ba/src/preflight.rs)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/config/example.toml)
+- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/config.rs)
+- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/preflight.rs)

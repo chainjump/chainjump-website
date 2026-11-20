@@ -57,7 +57,7 @@ Rejection becomes `ProofVerificationFailed`. Use the adapter's validated EVM con
 
 These hashes identify different objects/representations. The SDK/guest version is **6.10.0**; the verifier route is **6.1.0**. Derive the program key from the complete parent ELF. See [deployment](/reference/deployment/) and [build instructions](/developers/build-and-test/).
 
-The current guest has a fulfilled proof with local, gateway and production-settlement fork verification recorded on 2026-11-12. September proofs cover a different guest and cannot satisfy this release gate.
+On 2026-11-12, the current guest’s proof was verified locally, through the gateway and in a settlement test on an Ethereum fork.
 
 ## Sources
 

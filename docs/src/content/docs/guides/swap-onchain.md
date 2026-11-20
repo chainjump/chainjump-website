@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-New swaps are paused while matching funded solver capacity is unavailable. The [current Ethereum mainnet contract](https://etherscan.io/address/0x73f27b7eec07f16ffd2919509093f57a0178d6fa) binds the SP1 6.10.0 guest. Directly creating an intent does not supply a solver. [September history and refunds](https://chainjump.org/september/#history) remain available on the previous contract.
+The [current Ethereum mainnet contract](https://etherscan.io/address/0x73f27b7eec07f16ffd2919509093f57a0178d6fa) binds the SP1 6.10.0 guest. Directly creating an intent does not supply a solver.
 
 To create an intent, call `createIntent`. Set the transaction's **ETH value** to the amount you want to swap, with additional ETH in your wallet for gas.
 
@@ -34,8 +34,8 @@ You can submit the signed transaction through Etherscan's [Broadcast Transaction
 ## Sources
 
 - [Contract implementation](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/contracts/src/EthXmrIntentSwap.sol)
-- [Mainnet deployment](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/src/lib/fixtures/mainnet-deployment.json)
-- [Monero address format](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/src/lib/monero.ts)
-- [Height and difficulty selection](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/src/lib/monero-network.ts)
+- [Mainnet deployment](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/src/lib/fixtures/mainnet-deployment.json)
+- [Monero address format](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/src/lib/monero.ts)
+- [Height and difficulty selection](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/src/lib/monero-network.ts)
 
-- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/README.md)
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/README.md)

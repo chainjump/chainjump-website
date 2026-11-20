@@ -18,7 +18,7 @@ The browser validates recipients, refreshes Monero/market observations, and comp
 | `GET /api/history?user=ADDRESS` | Deployment history; `limit` 1–100 (default 50), optional snapshot cursor |
 | `POST /api/rpc` | One allowlisted Ethereum JSON-RPC request; no query parameters, batches, or transaction submission |
 | `GET /api/kucoin/quote` | Cached combined ETH/USDT and XMR/USDT quote |
-| `GET /api/health` | Uncached index health and explicit new-swap availability; exposes no endpoint credentials |
+| `GET /api/health` | Uncached index health and last indexed block. The compatibility field `swapsEnabled` mirrors `healthy`. |
 
 A changed history snapshot returns 409; restart pagination. RPC methods cover chain/block/gas information, balances/nonces, transaction/receipt lookup, bounded blocks, and supported contract simulation/estimation. Bodies are limited to **16 KiB**, upstream responses to **4 MiB**, and simulation to **500,000 gas**.
 
@@ -26,17 +26,9 @@ A changed history snapshot returns 409; restart pagination. RPC methods cover ch
 
 Live RPC reads use no caching, deduplication, batches, or Multicall. The event index and quote cache are intentional separate stores.
 
-The index attests chain ID, runtime, and deployment block, backfills, and polls every **three seconds**. It supports tip replacement and fails closed on deeper reorganizations. Health requires a caught-up index updated within **60 seconds** and a block no older than **120 seconds**. Staleness disables refunds; expiry uses indexed chain time. New intents additionally require `CHAINJUMP_SWAPS_ENABLED=true`, which defaults to false. The browser polls this status and rechecks it before review and signing; existing transaction monitoring and eligible refunds do not require the new-swap flag.
+The index attests chain ID, runtime, and deployment block, backfills, and polls every **three seconds**. It supports tip replacement and fails closed on deeper reorganizations. Health requires a caught-up index updated within **60 seconds** and a block no older than **120 seconds**. Staleness disables refunds; expiry uses indexed chain time. Selecting **Continue** on the testing notice opens the form for that page visit. The form refreshes the market quote before review and signing.
 
-Each immutable deployment requires its own database path. The index rejects a
-database bound to a different address, runtime or first block. Preserve the prior
-database and use a fresh `CHAINJUMP_INDEX_PATH` when switching releases. The
-September deployment retains its original database and a separately bound API
-on loopback port 8788. `/september/#history` exposes its history and refunds;
-`/september/api/` routes to that API. It rejects new-intent simulations even if
-the current deployment is enabled. Each view validates its own contract,
-deployment block, runtime and receipts. September's existing browser pending
-records retain their original storage key; current records use a contract-specific key.
+The index rejects a database bound to a different contract address, runtime or first block. The browser stores pending records under a contract-specific key.
 
 ## Capacity limits
 
@@ -47,8 +39,7 @@ records retain their original storage key; current records use a contract-specif
 | Nginx request rate | 10/second, burst 20 |
 | Daily upstream budget | 500,000 live reads; 100,000 index reads |
 
-Failed attempts and failover consume budget. Each deployment API maintains its
-own counters; Nginx's outer rate limit is shared. Private endpoint URLs remain
+Failed attempts and failover consume budget. Private endpoint URLs remain
 in the server environment.
 
 ## Documentation architecture
@@ -57,13 +48,11 @@ Starlight provides Markdown pages, sidebar hierarchy, and local Pagefind search.
 
 ## Sources
 
-- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/README.md)
-- [chainjump-website · server/api.mjs](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/server/api.mjs)
-- [chainjump-website · server/rpc.mjs](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/server/rpc.mjs)
-- [chainjump-website · server/event-index.mjs](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/server/event-index.mjs)
-- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/src/lib/transaction-tracker.ts)
-- [chainjump-website · deploy/nginx/chainjump.conf](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/deploy/nginx/chainjump.conf)
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/README.md)
+- [chainjump-website · server/api.mjs](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/server/api.mjs)
+- [chainjump-website · server/rpc.mjs](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/server/rpc.mjs)
+- [chainjump-website · server/event-index.mjs](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/server/event-index.mjs)
+- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/src/lib/transaction-tracker.ts)
+- [chainjump-website · deploy/nginx/chainjump.conf](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/deploy/nginx/chainjump.conf)
 
-- [chainjump-website · src/lib/availability.ts](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/src/lib/availability.ts)
-
-- [chainjump-website · src/App.tsx](https://github.com/chainjump/chainjump-website/blob/78b64c5f44396ae5f7910ff1618b4e51b7538b6d/src/App.tsx)
+- [chainjump-website · src/App.tsx](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/src/App.tsx)
