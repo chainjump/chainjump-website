@@ -650,7 +650,7 @@ for (const viewport of [
     await expect(page.getByText(/^KuCoin market · 1 ETH = /)).toBeVisible();
     const { cardHeight, feedback, fixed } = await readLayout();
     expect(fixed).toEqual(initialLayout.fixed);
-    expect(benefits.top - (card.top + cardHeight)).toBeGreaterThanOrEqual(16);
+    expect(benefits.top - (card.top + cardHeight)).toBeGreaterThanOrEqual(24);
     if (message) {
       await expect(review).toBeDisabled();
       await expect(amount).toHaveAttribute("aria-invalid", "true");

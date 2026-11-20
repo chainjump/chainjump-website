@@ -227,8 +227,8 @@ summary:focus-visible {
   gap: 38px;
   align-items: start;
   width: min(100%, 960px);
-  /* The swap layout already reserves the space its warnings can use. */
-  margin-top: calc(16px - var(--section-gap));
+  /* Take 8px from below the widgets so the centered swap card stays in place. */
+  margin-block: calc(24px - var(--section-gap)) -8px;
 }
 
 .benefit {
