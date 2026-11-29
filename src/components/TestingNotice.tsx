@@ -25,10 +25,10 @@ export function TestingNotice({ onContinue, onHistory }: {
     >
       <h2 id="testing-title">Mainnet testing</h2>
       <p id="testing-warning" className="testing-warning">
-        <strong>DO NOT USE THIS UI YET. IT IS CURRENTLY IN TESTING.</strong>
+        <strong>Chainjump is undergoing mainnet testing.</strong>
       </p>
       <p id="testing-description">
-        Chainjump is still undergoing mainnet testing. Swaps use real ETH and XMR.
+        Swaps use real ETH and XMR.
         Bugs may cause failed swaps or loss of funds.
       </p>
       <p id="testing-docs">
