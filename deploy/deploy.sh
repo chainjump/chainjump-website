@@ -11,10 +11,10 @@ readonly legacy_links=(
 )
 readonly production_config="${deploy_root}/deploy/nginx/chainjump.conf"
 readonly bootstrap_config="${deploy_root}/deploy/nginx/bootstrap.conf"
-readonly kucoin_service="chainjump-kucoin-cache.service"
-readonly kucoin_service_source="${deploy_root}/deploy/systemd/${kucoin_service}"
-readonly kucoin_service_target="/etc/systemd/system/${kucoin_service}"
-readonly kucoin_cache_file="/var/cache/chainjump/kucoin-quote.json"
+readonly kraken_service="chainjump-kraken-cache.service"
+readonly kraken_service_source="${deploy_root}/deploy/systemd/${kraken_service}"
+readonly kraken_service_target="/etc/systemd/system/${kraken_service}"
+readonly kraken_cache_file="/var/cache/chainjump/kraken-quote.json"
 readonly api_service="chainjump-api.service"
 readonly api_environment="/etc/chainjump-website/rpc.env"
 readonly acme_webroot="/var/lib/letsencrypt"
@@ -186,16 +186,16 @@ done
 systemctl is-active --quiet "${api_service}" || fail "${api_service} did not remain active"
 [[ "${api_ready}" == true ]] || fail "${api_service} did not synchronize within three minutes"
 
-previous_cache_inode="$(stat -c '%i' "${kucoin_cache_file}" 2>/dev/null || true)"
-install -m 0644 "${kucoin_service_source}" "${kucoin_service_target}"
+previous_cache_inode="$(stat -c '%i' "${kraken_cache_file}" 2>/dev/null || true)"
+install -m 0644 "${kraken_service_source}" "${kraken_service_target}"
 systemctl daemon-reload
-systemctl enable "${kucoin_service}"
-systemctl restart "${kucoin_service}"
+systemctl enable "${kraken_service}"
+systemctl restart "${kraken_service}"
 
 cache_refreshed=false
 for _ in {1..80}; do
-    current_cache_inode="$(stat -c '%i' "${kucoin_cache_file}" 2>/dev/null || true)"
-    if [[ -s "${kucoin_cache_file}" \
+    current_cache_inode="$(stat -c '%i' "${kraken_cache_file}" 2>/dev/null || true)"
+    if [[ -s "${kraken_cache_file}" \
         && -n "${current_cache_inode}" \
         && "${current_cache_inode}" != "${previous_cache_inode}" ]]; then
         cache_refreshed=true
@@ -203,10 +203,10 @@ for _ in {1..80}; do
     fi
     sleep 0.25
 done
-systemctl is-active --quiet "${kucoin_service}" \
-    || fail "${kucoin_service} did not remain active"
+systemctl is-active --quiet "${kraken_service}" \
+    || fail "${kraken_service} did not remain active"
 if [[ "${cache_refreshed}" != true ]]; then
-    fail "${kucoin_service} did not publish a fresh quote within 20 seconds"
+    fail "${kraken_service} did not publish a fresh quote within 20 seconds"
 fi
 
 docs_dns_ready=false
@@ -287,6 +287,15 @@ systemctl reload nginx
 install -d -o root -g root -m 0755 "${deploy_root}/dist" "${deploy_root}/build"
 rsync --archive --delete-delay --delay-updates --chown=root:root "${staging_root}/dist/" "${deploy_root}/dist/"
 rsync --archive --delete-delay --delay-updates --chown=root:root "${staging_root}/build/" "${deploy_root}/build/"
+
+# Retire the previous website feed after the Kraken cache and the new UI are live.
+if [[ -f /etc/systemd/system/chainjump-kucoin-cache.service ]]; then
+    systemctl disable --now chainjump-kucoin-cache.service
+    rm -f -- /etc/systemd/system/chainjump-kucoin-cache.service
+    systemctl daemon-reload
+fi
+rm -f -- /var/cache/chainjump/kucoin-quote.json
+
 # Directory hooks also apply to certificates obtained before this deployment;
 # certonly/webroot does not install Nginx's automatic renewal integration.
 install -d -o root -g root -m 0755 "${renewal_hook_directory}"

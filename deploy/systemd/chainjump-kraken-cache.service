@@ -1,5 +1,5 @@
 [Unit]
-Description=Chainjump KuCoin quote cache
+Description=Chainjump Kraken quote cache
 Wants=network-online.target
 After=network-online.target
 
@@ -9,9 +9,9 @@ User=www-data
 Group=www-data
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
 Environment=NODE_OPTIONS=--use-openssl-ca
-Environment=KUCOIN_CACHE_PATH=/var/cache/chainjump/kucoin-quote.json
+Environment=KRAKEN_CACHE_PATH=/var/cache/chainjump/kraken-quote.json
 ExecStartPre=/usr/bin/env node /srv/chainjump-website/deploy/check-node.mjs
-ExecStart=/usr/bin/env node /srv/chainjump-website/server/kucoin-quote-cache.mjs
+ExecStart=/usr/bin/env node /srv/chainjump-website/server/kraken-quote-cache.mjs
 Restart=always
 RestartSec=3s
 CacheDirectory=chainjump

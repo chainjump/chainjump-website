@@ -16,8 +16,9 @@ It has no hosted wallet or user-account service. A small backend indexes all
 events from this deployment into persistent SQLite storage and exposes a
 restricted, mainnet-only Ethereum read gateway. The browser uses same-origin
 `/api/history` and `/api/rpc` routes. Wallet signing/submission and independent
-Monero observations remain in the browser. The existing KuCoin service continues
-to publish its combined quote every 25 seconds.
+Monero observations remain in the browser. Every 25 seconds the quote service
+fetches Kraken's ETH/USD and XMR/USD spot tickers together and publishes their
+last-trade prices at `/api/kraken/quote`.
 
 The Swap view requires users to continue through a mainnet-testing notice on
 each page load. The notice explains the risk to real funds and links to the
@@ -38,12 +39,12 @@ accepted requests, concurrent or sequential, each make an upstream request.
 JSON-RPC batches and Multicall are disabled on this path; viem value caches and
 in-flight deduplication are explicitly disabled too. API responses use
 `Cache-Control: no-store`, and Nginx proxy caching is off. The persistent event
-index and existing KuCoin cache are separate, intentional data stores.
+index and Kraken quote cache are separate data stores.
 
 ## Protocol mapping
 
-- The intent form derives XMR amounts from fresh KuCoin ETH/USDT and XMR/USDT
-  tickers. The preview is `floor(market XMR × 0.99) − 0.003 XMR`; independently,
+- The intent form converts ETH to XMR by dividing Kraken's ETH/USD last-trade
+  price by its XMR/USD last-trade price. The preview is `floor(market XMR × 0.99) − 0.003 XMR`; independently,
   the contract minimum is `floor(market XMR × (1 − selected slippage)) − 0.003 XMR`,
   using piconero integer arithmetic. Slippage defaults to 1.5% and user choices
   are never widened automatically. Both amounts include the solver's default
@@ -63,7 +64,7 @@ index and existing KuCoin cache are separate, intentional data stores.
   more than three blocks or if the highest difficulty exceeds the lowest by more
   than 10%. The difficulty tolerance is a frontend safety policy, not a consensus
   rule.
-- Monero observations and the browser's 30-second KuCoin quote polling start on
+- Monero observations and the browser's 30-second Kraken quote polling start on
   entering Swap and stop scheduling reads on History. Returning to Swap refreshes
   both, and every new intent review independently refreshes Monero state, the
   quote, and the wallet balance before creating the reviewed snapshot.
@@ -170,15 +171,15 @@ The event index uses `/var/lib/chainjump-api/history-sp1-6.10.0-20261118.sqlite`
 ## Repository layout
 
 - `src/` contains the React application, protocol adapters, and unit tests.
-- `server/` contains the Ethereum index/gateway, tests, and existing KuCoin poller.
+- `server/` contains the Ethereum index/gateway, tests, and Kraken quote poller.
 - `docs/` contains the Starlight configuration and small brand/theme overrides.
 - `docs/src/content/docs/` contains authored Markdown and MDX documentation.
 - `src/theme.css` defines the fonts, colors, and logo styling shared by the app
   and docs.
 - `deploy/nginx/chainjump.conf` serves the Vite bundle and cached quote, routes the
   two read APIs through the loopback backend, and serves the docs hostname.
-- `deploy/systemd/chainjump-kucoin-cache.service` keeps the market cache warm and
-  forces its outbound KuCoin connections over IPv4.
+- `deploy/systemd/chainjump-kraken-cache.service` keeps the market cache warm and
+  forces its outbound Kraken connections over IPv4.
 - `deploy/systemd/chainjump-api.service` runs the read API as a sandboxed dynamic
   user with persistent storage under `/var/lib/chainjump-api`.
 - `deploy/renewal-hooks/reload-nginx.sh` checks and reloads Nginx after Certbot
@@ -391,7 +392,7 @@ live in the deployment-test repository's ignored `config/deployment.toml` and
 generated solver configuration; updating them does not update this website.
 
 The script installs an exact staged copy and locked production dependencies under
-`/srv/chainjump-website`, verifies backend synchronization and the KuCoin service,
+`/srv/chainjump-website`, verifies backend synchronization and the Kraken service,
 tests Nginx, and reloads it. Both Node services prefer `/usr/local/bin` before
 `/usr/bin`, reject runtimes below the security minimum at startup, and use the
 OS CA store through `--use-openssl-ca`. Deployment also checks SQLite support.

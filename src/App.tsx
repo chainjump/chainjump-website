@@ -24,7 +24,7 @@ import {
 } from "./lib/ethereum";
 import { loadSwapHistory, type SwapHistory, type SwapHistorySnapshot } from "./lib/history";
 import { observeMoneroNetwork, type MoneroNetworkObservation } from "./lib/monero-network";
-import { observeKucoinQuote, type KucoinQuote } from "./lib/quote";
+import { observeKrakenQuote, type KrakenQuote } from "./lib/quote";
 import type { PendingTransaction } from "./lib/pending-transactions";
 import { rpcRetryAt } from "./lib/rpc-rate-limit";
 import { DOCS_ORIGIN, MATRIX_CHAT_URL, TOR_ORIGIN } from "./lib/site";
@@ -48,7 +48,7 @@ export default function App() {
   const [network, setNetwork] = useState<MoneroNetworkObservation | null>(null);
   const [networkLoading, setNetworkLoading] = useState(true);
   const [networkError, setNetworkError] = useState<string | null>(null);
-  const [quote, setQuote] = useState<KucoinQuote | null>(null);
+  const [quote, setQuote] = useState<KrakenQuote | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(true);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [balance, setBalance] = useState<bigint | null>(null);
@@ -93,11 +93,11 @@ export default function App() {
     setQuoteLoading(true);
     setQuoteError(null);
     try {
-      const observation = await observeKucoinQuote();
+      const observation = await observeKrakenQuote();
       setQuote(observation);
       return observation;
     } catch (error) {
-      const message = error instanceof Error ? error.message : "KuCoin quote failed.";
+      const message = error instanceof Error ? error.message : "Kraken quote failed.";
       setQuote(null);
       setQuoteError(message);
       throw error;

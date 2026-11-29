@@ -24,12 +24,12 @@ import {
   calculateMinimumXmr,
   calculatePreviewXmr,
   FIXED_XMR_DEDUCTION,
-  formatKucoinRate,
+  formatKrakenRate,
   INTENT_LIMIT_MESSAGE,
   parseSlippageBps,
   quoteIsFresh,
   requireIntentWithinLimit,
-  type KucoinQuote,
+  type KrakenQuote,
 } from "../lib/quote";
 import { requireIntentCreated, type IntentTerms } from "../lib/receipts";
 import type { TransactionTracker } from "../lib/transaction-tracker";
@@ -66,7 +66,7 @@ interface ReviewSnapshot extends IntentTerms {
   difficultyMultiplier: number;
   slippageBps: number;
   networkObservedAt: number;
-  quote: KucoinQuote;
+  quote: KrakenQuote;
 }
 
 interface IntentFormProps {
@@ -78,12 +78,12 @@ interface IntentFormProps {
   network: MoneroNetworkObservation | null;
   networkLoading: boolean;
   networkError: string | null;
-  quote: KucoinQuote | null;
+  quote: KrakenQuote | null;
   quoteLoading: boolean;
   quoteError: string | null;
   refreshBalance: () => Promise<bigint>;
   refreshNetwork: () => Promise<MoneroNetworkObservation>;
-  refreshQuote: () => Promise<KucoinQuote>;
+  refreshQuote: () => Promise<KrakenQuote>;
   connectWallet: () => Promise<Address | null>;
   switchNetwork: () => Promise<boolean>;
   onSubmitted: (record: PendingTransactionSubmission) => TransactionTracker;
@@ -308,8 +308,8 @@ function ReviewDialog({
         </div>
 
         <div className="review-quote">
-          <span>KuCoin fair market</span>
-          <strong>1 ETH = {formatKucoinRate(snapshot.quote)} XMR</strong>
+          <span>Kraken fair market</span>
+          <strong>1 ETH = {formatKrakenRate(snapshot.quote)} XMR</strong>
           <span>
             {formatSlippage(snapshot.slippageBps)} slippage applied<br />
             {formatXmrAmount(FIXED_XMR_DEDUCTION)} XMR fixed deduction
@@ -735,12 +735,12 @@ export function IntentForm({
         <span className={quote && !quoteError ? "status-dot connected" : "status-dot"} />
         <span>
           {quote
-            ? `KuCoin market · 1 ETH = ${formatKucoinRate(quote)} XMR`
+            ? `Kraken market · 1 ETH = ${formatKrakenRate(quote)} XMR`
             : quoteLoading
-              ? "Loading KuCoin market…"
-              : "KuCoin market unavailable"}
+              ? "Loading Kraken market…"
+              : "Kraken market unavailable"}
         </span>
-        <button type="button" onClick={() => void refreshQuote()} disabled={quoteLoading} aria-label="Refresh KuCoin quote">
+        <button type="button" onClick={() => void refreshQuote()} disabled={quoteLoading} aria-label="Refresh Kraken quote">
           <RefreshIcon className={quoteLoading ? "spinning" : ""} />
         </button>
       </div>

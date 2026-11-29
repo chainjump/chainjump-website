@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
 const apiProxy = {
-  "/api/kucoin/quote": {
+  "/api/kraken/quote": {
     target: "https://chainjump.org",
     changeOrigin: true,
   },

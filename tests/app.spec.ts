@@ -19,7 +19,7 @@ async function openSwap(page: Page) {
 
 async function blockExternalRequests(page: Page) {
   await page.route(/^https:\/\//, (route) => route.abort("blockedbyclient"));
-  await page.route("**/api/kucoin/**", (route) => route.abort("blockedbyclient"));
+  await page.route("**/api/kraken/**", (route) => route.abort("blockedbyclient"));
   await page.route("**/api/rpc", (route) => route.abort("blockedbyclient"));
   await page.route("**/api/history?*", (route) => route.abort("blockedbyclient"));
 }
@@ -92,17 +92,16 @@ async function mockIndexedHistory(page: Page, onRead: () => void | Promise<void>
   });
 }
 
-async function mockKucoinMarket(page: Page, requests: string[] = [], ethUsdt = () => "2500") {
-  await page.route("**/api/kucoin/**", async (route) => {
+async function mockKrakenMarket(page: Page, requests: string[] = [], ethUsd = () => "2500") {
+  await page.route("**/api/kraken/**", async (route) => {
     requests.push(new URL(route.request().url()).pathname);
     const now = await page.evaluate(() => Date.now());
     await route.fulfill({
       contentType: "application/json",
       body: JSON.stringify({
-        source: "KuCoin",
-        ethUsdt: ethUsdt(),
-        xmrUsdt: "500",
-        marketTimestamp: now,
+        source: "Kraken",
+        ethUsd: ethUsd(),
+        xmrUsd: "500",
         cachedAt: now,
       }),
     });
@@ -212,7 +211,7 @@ for (const gatewayAvailable of [true, false]) test(
     });
     await installMetaMaskStub(page);
     await mockEthereumForMaximumBalance(page);
-    await mockKucoinMarket(page);
+    await mockKrakenMarket(page);
     await mockMoneroNetwork(page);
     if (!gatewayAvailable) await page.route("**/api/rpc", (route) => route.fulfill({ status: 503, body: "Unavailable" }));
     await openSwap(page);
@@ -477,12 +476,12 @@ test("renders only the tabbed swap widget and docs prompt when upstreams are una
 });
 
 test("deducts the fixed XMR amount from preview and minimum without changing selected slippage", async ({ page }) => {
-  const kucoinRequests: string[] = [];
-  await mockKucoinMarket(page, kucoinRequests);
+  const krakenRequests: string[] = [];
+  await mockKrakenMarket(page, krakenRequests);
   await openSwap(page);
 
-  await expect(page.getByText("KuCoin market · 1 ETH = 5 XMR")).toBeVisible();
-  expect(kucoinRequests).toEqual(["/api/kucoin/quote"]);
+  await expect(page.getByText("Kraken market · 1 ETH = 5 XMR")).toBeVisible();
+  expect(krakenRequests).toEqual(["/api/kraken/quote"]);
   await page.getByLabel("ETH to swap").fill(".5");
   await expect(page.getByLabel("XMR received preview")).toHaveText("2.472");
   await expect(page.getByLabel("Minimum XMR received")).toHaveText("2.4595");
@@ -520,7 +519,7 @@ for (const tightSlippage of [false, true]) test(
     await blockExternalRequests(page);
     await installMetaMaskStub(page);
     await mockEthereumForMaximumBalance(page);
-    await mockKucoinMarket(page);
+    await mockKrakenMarket(page);
     await mockMoneroNetwork(page);
     let simulations = 0;
     const minimum = tightSlippage ? 96_500_000_000n : 95_500_000_000n;
@@ -575,7 +574,7 @@ test("blocks amounts that cannot cover the fixed deduction and recovers when inc
   await blockExternalRequests(page);
   await installMetaMaskStub(page);
   await mockEthereumForMaximumBalance(page);
-  await mockKucoinMarket(page);
+  await mockKrakenMarket(page);
   await mockMoneroNetwork(page);
   await openSwap(page);
   await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
@@ -605,7 +604,7 @@ for (const viewport of [
   await installMetaMaskStub(page);
   await mockEthereumForMaximumBalance(page);
   let ethPrice = "2500";
-  await mockKucoinMarket(page, [], () => ethPrice);
+  await mockKrakenMarket(page, [], () => ethPrice);
   await mockMoneroNetwork(page);
   await openSwap(page);
   await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
@@ -647,7 +646,7 @@ for (const viewport of [
   async function checkFeedback(message: string) {
     await expect(page.locator("#eth-amount-feedback")).toHaveText(message);
     await expect(amount).toHaveAccessibleDescription(message);
-    await expect(page.getByText(/^KuCoin market · 1 ETH = /)).toBeVisible();
+    await expect(page.getByText(/^Kraken market · 1 ETH = /)).toBeVisible();
     const { cardHeight, feedback, fixed } = await readLayout();
     expect(fixed).toEqual(initialLayout.fixed);
     expect(benefits.top - (card.top + cardHeight)).toBeGreaterThanOrEqual(24);
@@ -672,7 +671,7 @@ for (const viewport of [
   const bothHeight = await checkFeedback(`${limitWarning} ${balanceWarning}`);
   expect(bothHeight).toBeGreaterThan(limitHeight);
   ethPrice = "250"; // At 0.5 XMR/ETH, the same amount exceeds only the wallet balance.
-  await page.getByRole("button", { name: "Refresh KuCoin quote" }).click();
+  await page.getByRole("button", { name: "Refresh Kraken quote" }).click();
   expect(await checkFeedback(balanceWarning)).toBeLessThan(bothHeight);
   await amount.fill("0.05");
   await checkFeedback("");
@@ -703,7 +702,7 @@ test("enforces the 1 XMR market-value limit before fees and slippage", async ({ 
   await blockExternalRequests(page);
   await installMetaMaskStub(page);
   await mockEthereumForMaximumBalance(page);
-  await mockKucoinMarket(page);
+  await mockKrakenMarket(page);
   await mockMoneroNetwork(page);
   await openSwap(page);
   await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
@@ -743,7 +742,7 @@ for (const phase of ["review", "signing"]) test(`rechecks the 1 XMR limit agains
   await installMetaMaskStub(page);
   await mockEthereumForMaximumBalance(page);
   let ethPrice = "2500";
-  await mockKucoinMarket(page, [], () => ethPrice);
+  await mockKrakenMarket(page, [], () => ethPrice);
   await mockMoneroNetwork(page);
   await openSwap(page);
   await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
@@ -766,7 +765,7 @@ for (const phase of ["review", "signing"]) test(`rechecks the 1 XMR limit agains
 test("uses the connected balance minus twice the create-intent gas estimate", async ({ page }) => {
   await installMetaMaskStub(page);
   await mockEthereumForMaximumBalance(page);
-  await mockKucoinMarket(page, [], () => "500"); // Keep all three balances below the market cap.
+  await mockKrakenMarket(page, [], () => "500"); // Keep all three balances below the market cap.
   let balance = 10n ** 17n;
   let balanceReads = 0;
   await page.route("**/api/rpc", async (route) => {
@@ -795,7 +794,7 @@ test("caps the balance button at 1 XMR market value independently of slippage", 
   await blockExternalRequests(page);
   await installMetaMaskStub(page);
   await mockEthereumForMaximumBalance(page);
-  await mockKucoinMarket(page);
+  await mockKrakenMarket(page);
   await openSwap(page);
   await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
   await page.getByRole("button", { name: "Use maximum balance" }).click();
@@ -916,7 +915,7 @@ test("Monero observations and quote polling run only on Swap, with fresh reads f
   await mockEthereumForMaximumBalance(page);
   const quoteRequests: string[] = [];
   let moneroRequests = 0;
-  await mockKucoinMarket(page, quoteRequests);
+  await mockKrakenMarket(page, quoteRequests);
   await mockMoneroNetwork(page, () => { moneroRequests++; });
   await page.goto("/#history");
   await page.getByRole("banner").getByRole("button", { name: "Connect wallet" }).click();
@@ -928,7 +927,7 @@ test("Monero observations and quote polling run only on Swap, with fresh reads f
   const navigation = page.getByRole("navigation");
   await navigation.getByRole("button", { name: "Swap", exact: true }).click();
   await continueThroughTestingNotice(page);
-  await expect(page.getByText("KuCoin market · 1 ETH = 5 XMR")).toBeVisible();
+  await expect(page.getByText("Kraken market · 1 ETH = 5 XMR")).toBeVisible();
   await expect.poll(() => moneroRequests).toBe(MONERO_NODES.length);
   expect(quoteRequests).toHaveLength(1);
   await page.clock.runFor(30_001);

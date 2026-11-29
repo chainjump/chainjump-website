@@ -7,7 +7,7 @@ readonly repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 node "${repository_root}/deploy/check-node.mjs"
 bash -n "${repository_root}/deploy/deploy.sh"
 bash -n "${repository_root}/deploy/renewal-hooks/reload-nginx.sh"
-node --check "${repository_root}/server/kucoin-quote-cache.mjs"
+node --check "${repository_root}/server/kraken-quote-cache.mjs"
 for script in api event-index protocol rpc; do
     node --check "${repository_root}/server/${script}.mjs"
 done
@@ -48,13 +48,12 @@ if grep -Eq 'mainnet\.gateway\.tenderly\.co|eth\.drpc\.org|rpc\.mevblocker\.io' 
     exit 1
 fi
 
-grep -Fq 'location = /api/kucoin/quote {' \
+grep -Fq 'location = /api/kraken/quote {' \
     "${repository_root}/deploy/nginx/chainjump.conf"
-grep -Fq 'alias /var/cache/chainjump/kucoin-quote.json;' \
+grep -Fq 'alias /var/cache/chainjump/kraken-quote.json;' \
     "${repository_root}/deploy/nginx/chainjump.conf"
-if grep -Fq '/api/kucoin/eth-usdt' "${repository_root}/deploy/nginx/chainjump.conf" \
-    || grep -Fq '/api/kucoin/xmr-usdt' "${repository_root}/deploy/nginx/chainjump.conf"; then
-    echo "Legacy per-ticker KuCoin routes must not be present" >&2
+if grep -Fq '/api/kucoin/' "${repository_root}/deploy/nginx/chainjump.conf"; then
+    echo "Retired KuCoin quote routes must not be present" >&2
     exit 1
 fi
 if grep -Fiq 'coingecko' "${repository_root}/deploy/nginx/chainjump.conf"; then
@@ -62,12 +61,12 @@ if grep -Fiq 'coingecko' "${repository_root}/deploy/nginx/chainjump.conf"; then
     exit 1
 fi
 
-grep -Fq 'ExecStart=/usr/bin/env node /srv/chainjump-website/server/kucoin-quote-cache.mjs' \
-    "${repository_root}/deploy/systemd/chainjump-kucoin-cache.service"
+grep -Fq 'ExecStart=/usr/bin/env node /srv/chainjump-website/server/kraken-quote-cache.mjs' \
+    "${repository_root}/deploy/systemd/chainjump-kraken-cache.service"
 grep -Fq 'RestrictAddressFamilies=AF_INET AF_UNIX' \
-    "${repository_root}/deploy/systemd/chainjump-kucoin-cache.service"
+    "${repository_root}/deploy/systemd/chainjump-kraken-cache.service"
 
-for service in chainjump-api chainjump-kucoin-cache; do
+for service in chainjump-api chainjump-kraken-cache; do
     grep -Fxq 'Environment=PATH=/usr/local/bin:/usr/bin:/bin' \
         "${repository_root}/deploy/systemd/${service}.service"
     grep -Fxq 'Environment=NODE_OPTIONS=--use-openssl-ca' \

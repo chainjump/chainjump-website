@@ -7,96 +7,87 @@ import { pathToFileURL } from "node:url";
 
 export const POLL_INTERVAL_MS = 25_000;
 export const RETRY_INTERVAL_MS = 5_000;
-export const KUCOIN_REQUEST_FAMILY = 4;
+export const KRAKEN_REQUEST_FAMILY = 4;
 
 const REQUEST_TIMEOUT_MS = 8_000;
 const MAXIMUM_RESPONSE_BYTES = 64 * 1024;
-const DEFAULT_CACHE_PATH = "/var/cache/chainjump/kucoin-quote.json";
+const DEFAULT_CACHE_PATH = "/var/cache/chainjump/kraken-quote.json";
 const PRICE_PATTERN = /^(?:0|[1-9]\d*)(?:\.\d+)?$/;
 
-export function parseTicker(payload, symbol) {
-  const price = payload?.data?.price;
-  const timestamp = payload?.data?.time;
+function lastTradePrice(result, pair) {
+  const lastTrade = result?.[pair]?.c;
+  const price = Array.isArray(lastTrade) ? lastTrade[0] : undefined;
   const numericPrice = typeof price === "string" ? Number(price) : Number.NaN;
   if (
-    payload?.code !== "200000" ||
     typeof price !== "string" ||
     !PRICE_PATTERN.test(price) ||
     !Number.isFinite(numericPrice) ||
-    numericPrice <= 0 ||
-    typeof timestamp !== "number" ||
-    !Number.isSafeInteger(timestamp)
+    numericPrice <= 0
   ) {
-    throw new Error(`KuCoin ${symbol} ticker is malformed.`);
+    throw new Error(`Kraken ${pair} last-trade price is missing or invalid.`);
   }
-  return { price, timestamp };
+  return price;
 }
 
-export function buildCachedQuote(ethPayload, xmrPayload, cachedAt = Date.now()) {
-  const eth = parseTicker(ethPayload, "ETH/USDT");
-  const xmr = parseTicker(xmrPayload, "XMR/USDT");
+export function buildCachedQuote(payload, cachedAt = Date.now()) {
+  if (!Array.isArray(payload?.error) || payload.error.length !== 0) {
+    throw new Error("Kraken did not return a successful ticker response.");
+  }
   return {
-    source: "KuCoin",
-    ethUsdt: eth.price,
-    xmrUsdt: xmr.price,
-    // KuCoin reports the last trade time here, which may be old in a quiet market.
-    // Consumers use cachedAt, recorded after both responses arrive, for freshness.
-    marketTimestamp: Math.min(eth.timestamp, xmr.timestamp),
+    source: "Kraken",
+    ethUsd: lastTradePrice(payload.result, "ETH/USD"),
+    xmrUsd: lastTradePrice(payload.result, "XMR/USD"),
     cachedAt,
   };
 }
 
-export function fetchTicker(symbol) {
+function fetchTickers() {
   return new Promise((resolve, reject) => {
     const request = https.get(
       {
-        hostname: "api.kucoin.com",
+        hostname: "api.kraken.com",
         port: 443,
-        path: `/api/v1/market/orderbook/level1?symbol=${encodeURIComponent(symbol)}`,
-        family: KUCOIN_REQUEST_FAMILY,
+        path: "/0/public/Ticker?pair=ETHUSD%2CXMRUSD&assetVersion=1",
+        family: KRAKEN_REQUEST_FAMILY,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         headers: {
           Accept: "application/json",
-          "User-Agent": "chainjump-kucoin-cache/1.0",
+          "User-Agent": "chainjump-kraken-cache/1.0",
         },
       },
       (response) => {
         if (response.statusCode !== 200) {
           response.resume();
-          reject(new Error(`KuCoin ${symbol} returned HTTP ${response.statusCode ?? "unknown"}.`));
+          reject(new Error(`Kraken ticker request returned HTTP ${response.statusCode ?? "unknown"}.`));
           return;
         }
 
-        response.setEncoding("utf8");
-        let body = "";
+        const chunks = [];
+        let bytes = 0;
         response.on("data", (chunk) => {
-          body += chunk;
-          if (body.length > MAXIMUM_RESPONSE_BYTES) {
-            response.destroy(new Error(`KuCoin ${symbol} response is too large.`));
+          bytes += chunk.length;
+          if (bytes > MAXIMUM_RESPONSE_BYTES) {
+            response.destroy(new Error("Kraken ticker response is too large."));
+            return;
           }
+          chunks.push(chunk);
         });
         response.on("error", reject);
         response.on("end", () => {
           try {
-            resolve(JSON.parse(body));
+            resolve(JSON.parse(Buffer.concat(chunks).toString("utf8")));
           } catch {
-            reject(new Error(`KuCoin ${symbol} returned invalid JSON.`));
+            reject(new Error("Kraken ticker response is invalid JSON."));
           }
         });
       },
     );
-    request.setTimeout(REQUEST_TIMEOUT_MS, () => {
-      request.destroy(new Error(`KuCoin ${symbol} request timed out.`));
-    });
     request.on("error", reject);
   });
 }
 
 export async function refreshCache(cachePath = DEFAULT_CACHE_PATH) {
-  const [ethPayload, xmrPayload] = await Promise.all([
-    fetchTicker("ETH-USDT"),
-    fetchTicker("XMR-USDT"),
-  ]);
-  const quote = buildCachedQuote(ethPayload, xmrPayload);
+  const quote = buildCachedQuote(await fetchTickers());
   const temporaryPath = `${cachePath}.${process.pid}.tmp`;
   await fs.mkdir(path.dirname(cachePath), { recursive: true, mode: 0o755 });
   try {
@@ -113,7 +104,7 @@ function wait(milliseconds) {
 }
 
 async function run() {
-  const cachePath = process.env.KUCOIN_CACHE_PATH || DEFAULT_CACHE_PATH;
+  const cachePath = process.env.KRAKEN_CACHE_PATH || DEFAULT_CACHE_PATH;
   let healthy = false;
   let lastError = "";
   for (;;) {
@@ -121,12 +112,12 @@ async function run() {
     try {
       const quote = await refreshCache(cachePath);
       if (!healthy) {
-        console.log(`KuCoin quote cache ready at ${new Date(quote.cachedAt).toISOString()}.`);
+        console.log(`Kraken quote cache ready at ${new Date(quote.cachedAt).toISOString()}.`);
       }
       healthy = true;
       lastError = "";
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Unknown KuCoin cache error.";
+      const message = error instanceof Error ? error.message : "Unknown Kraken cache error.";
       if (message !== lastError) console.error(message);
       healthy = false;
       lastError = message;
