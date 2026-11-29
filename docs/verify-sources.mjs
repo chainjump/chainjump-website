@@ -83,9 +83,13 @@ for (const [event] of contract.matchAll(/event\s+\w+\([\s\S]*?\);/g)) {
 const configExample = sources.get("chainjump-solver:config/example.toml");
 const configDocs = documents.get("solvers/setup/configuration");
 const installation = documents.get("solvers/setup/installation");
+const solverBuild = JSON.parse(await readFile(new URL(snapshot.solverBuildEvidence, import.meta.url), "utf8"));
+assert.equal(solverBuild.result, "verified");
 for (const repo of ["chainjump", "chainjump-solver", "randomx-sp1"]) {
-  assert(installation.includes(`git -C ${repo} checkout ${snapshot.repositories[repo].revision}`),
-    `Installation must check out the reviewed ${repo} revision`);
+  const revision = solverBuild.revisions[repo.replaceAll("-", "_")];
+  assert.match(revision, /^[a-f0-9]{40}$/);
+  assert(installation.includes(`git -C ${repo} checkout --detach ${revision}`),
+    `Installation must check out the verified ${repo} build revision`);
 }
 let section;
 let fields = 0;

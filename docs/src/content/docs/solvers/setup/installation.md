@@ -20,15 +20,16 @@ Provide:
 
 ## Build the pinned workspace
 
-Use Rust **1.97.1** and adjacent checkouts:
+Run the setup as root. Use Rust **1.97.1** and adjacent checkouts at the revisions
+from the November 29 mainnet run.
 
 ```sh
 git clone git@github.com:chainjump/chainjump.git
 git clone git@github.com:chainjump/chainjump-solver.git
 git clone git@github.com:chainjump/randomx-sp1.git
-git -C chainjump checkout fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50
-git -C chainjump-solver checkout 46a5e1f9b154494a62f5d8f767b1631a41686ad9
-git -C randomx-sp1 checkout af41b2c51b19d7a540ecbae781ad24ed569900d8
+git -C chainjump checkout --detach f15a5a5b7409d968e8c10b6382ae7f2ced364870
+git -C chainjump-solver checkout --detach 9371e74ffcd9f387ec0f19c655a4b66cfa88e531
+git -C randomx-sp1 checkout --detach af41b2c51b19d7a540ecbae781ad24ed569900d8
 cd chainjump-solver
 cargo build --release --locked -p chainjump-solver-sp1 --bins
 ```
@@ -37,17 +38,24 @@ The SP1 adapter builds both executables and embeds the reviewed program-key arti
 
 ## Configure and start
 
+For the systemd service installation, follow `docs/FRESH_DEPLOYMENT.md` on the solver repository’s
+default branch. It includes the shared contract binding, Monero wallet RPC configuration
+and systemd startup instructions. [Solver repository documentation](https://github.com/chainjump/chainjump-solver#documentation)
+
 ```sh
 umask 077
 mkdir -p state
 cp config/example.toml config/solver.toml
 ```
 
-Replace all placeholders using the [deployment reference](/reference/deployment/). Review [configuration](/solvers/setup/configuration/) budgets and paths. Secret files must be regular owner-only files, such as `0600`; use a private state directory such as `0700`. Relative paths use the process working directory.
+Fill in the shared contract values and your own RPCs, credentials and budgets.
+Relative paths use the solver working directory. [Deployment reference](/reference/deployment/) · [Configuration](/solvers/setup/configuration/)
+
+For a foreground installation, use the following commands.
 
 ```sh
-./target/release/chainjump-solver --config config/solver.toml init-state
 ./target/release/chainjump-solver --config config/solver.toml check-config
+./target/release/chainjump-solver --config config/solver.toml init-state
 ./target/release/chainjump-prover --config config/solver.toml account
 ./target/release/chainjump-solver --config config/solver.toml run
 ```
@@ -71,4 +79,4 @@ Drain and retire the old state domain before changing deployment or guest. Earli
 - [chainjump-solver · crates/sp1/src/main.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/crates/sp1/src/main.rs)
 - [chainjump-solver · crates/sp1/src/bin/prover.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/crates/sp1/src/bin/prover.rs)
 - [chainjump-solver · docs/ASSUMPTIONS.md](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/docs/ASSUMPTIONS.md)
-- [chainjump-solver · docs/DEPLOYMENT_CHECKLIST.md](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/docs/DEPLOYMENT_CHECKLIST.md)
+- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/docs/OPERATIONS.md)

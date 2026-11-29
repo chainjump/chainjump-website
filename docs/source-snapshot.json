@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "reviewedAt": "2026-11-29",
+  "solverBuildEvidence": "release-evidence/2026-11-29/solver-rerun.json",
   "repositories": {
     "chainjump-website": {
       "revision": "23a223dc3c9e26213496a2a1e9bd5a11871b8327",
@@ -280,7 +281,7 @@
         "chainjump-solver:crates/sp1/src/main.rs",
         "chainjump-solver:crates/sp1/src/bin/prover.rs",
         "chainjump-solver:docs/ASSUMPTIONS.md",
-        "chainjump-solver:docs/DEPLOYMENT_CHECKLIST.md"
+        "chainjump-solver:docs/OPERATIONS.md"
       ]
     },
     "solvers/setup/rpc-requirements": {
