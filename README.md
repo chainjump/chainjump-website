@@ -26,8 +26,8 @@ history, refunds, and pending transaction monitoring remain accessible without
 acknowledging the notice.
 
 During testing, the frontend limits each intent's undiscounted market value to
-**2 XMR**, before fees or slippage. At that limit the estimated receipt is
-**1.977 XMR**, and the default minimum is **1.967 XMR**. Review and signing refresh
+**1 XMR**, before fees or slippage. At that limit the estimated receipt is
+**0.987 XMR**, and the default minimum is **0.982 XMR**. Review and signing refresh
 the market quote before checking the cap, and the balance button limits the ETH
 amount using that quote while retaining the gas reserve. The policy is defined
 by `MAXIMUM_INTENT_XMR` in `src/lib/quote.ts`; it is a website limit, not a contract

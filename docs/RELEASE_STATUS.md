@@ -6,7 +6,7 @@ and website. The reusable installation and validation guides describe procedures
 older attempts and development notes do not establish current launch blockers.
 
 **Public creation remains paused.** The installed rehearsal solver retains its
-bidding halt. The website limit is **2 XMR**; the rehearsal solver limit is
+bidding halt. The website limit is **1 XMR**; the rehearsal solver limit is
 **0.002 XMR**, with four workers. Those are separate policies.
 
 ## Verified deployment and release

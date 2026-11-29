@@ -15,7 +15,7 @@ export const KUCOIN_QUOTE_PATH = "/api/kucoin/quote";
 // Matches the solver's default per-intent deduction, in piconero; not a protocol fee.
 export const FIXED_XMR_DEDUCTION = 3_000_000_000n;
 // Temporary per-intent market-value limit before discounts/deduction, in piconero.
-export const MAXIMUM_INTENT_XMR = 2_000_000_000_000n;
+export const MAXIMUM_INTENT_XMR = 1_000_000_000_000n;
 export const INTENT_LIMIT_MESSAGE = `Swaps are limited to ${formatUnits(MAXIMUM_INTENT_XMR, 12)} XMR at market price during testing. Reduce the ETH amount.`;
 
 interface CachedKucoinQuoteResponse {
@@ -130,7 +130,7 @@ export function requireIntentWithinLimit(
   }
 }
 
-/** Largest principal worth at most 2 XMR before discounts, slippage, or deduction. */
+/** Largest principal worth at most 1 XMR before discounts, slippage, or deduction. */
 export function calculateMaximumIntentEth(
   quote: Pick<KucoinQuote, "ethUsdt" | "xmrUsdt">,
 ): bigint {
