@@ -1,0 +1,83 @@
+{
+  "baseline_intents": 7,
+  "contract": "0x73f27b7eec07f16ffd2919509093f57a0178d6fa",
+  "expirations": {
+    "no_bid_expiry": "0xcff1684e90aed37b9c38f3c13d62bfd31d475a8f11fb322478111f37c6669107",
+    "winning_bid_expiry": "0xa859bd3bdc44c5d7c5a4c4be92aac2fb4883ee28e768e8b09e80935be27a8e40"
+  },
+  "fees": {
+    "ethereum_gas_eth": "0.000673116532671774",
+    "ethereum_receipt_count": 16,
+    "monero_payments_xmr": "0.000888080000",
+    "monero_preparation_merge_xmr": "0.000342240000",
+    "monero_split_xmr": "0.000495440000",
+    "proofs_prove": "15.620513991680000000"
+  },
+  "final_contract_intents": 14,
+  "full_verification_report_sha256": "bfba3c01f1c68827441028b1885142973fd61bda45cf68c0261fd4d7eb4e3136",
+  "monero_failover": "complete",
+  "new_intents": 7,
+  "output_conditioning_restart": true,
+  "output_count_created_by_split": 16,
+  "protocol_redeployed": false,
+  "result": "verified",
+  "revisions": {
+    "chainjump": "f15a5a5b7409d968e8c10b6382ae7f2ced364870",
+    "chainjump_deployment_test": "ba4de39be1bb0ab4949a3d7c91200e8f4ee2d9ed",
+    "chainjump_solver": "9371e74ffcd9f387ec0f19c655a4b66cfa88e531",
+    "randomx_sp1": "af41b2c51b19d7a540ecbae781ad24ed569900d8"
+  },
+  "run_duration_seconds": 9307,
+  "run_id": "20261129-live-ratios-9371e74-r2",
+  "settlements": {
+    "clean_success": {
+      "bid_price_source_divergence_percent": "0.1124",
+      "proof_request": "0xf01da7fa6690adfaa13db3532818b7c60a4c24b6e12a6d2adc4fa1640242a728",
+      "proof_seconds": 159,
+      "settlement_transaction": "0x8a6d183162ea1c0d88670ca253e10f4dc5ef88ac8dc518c8301ab865813eeb76"
+    },
+    "parallel_success_1": {
+      "bid_price_source_divergence_percent": "0.0178",
+      "proof_request": "0xfc0e8a8a40c01ab97c35ac7ea8a4f4a9dc44cdff794896ae83eddf6b8f4e5a8e",
+      "proof_seconds": 200,
+      "settlement_transaction": "0x5afe934e0d5c85ccbe3bbcf6877189c875c0ab13ac70c8b68881dafb41d327a4"
+    },
+    "parallel_success_2": {
+      "bid_price_source_divergence_percent": "0.0178",
+      "proof_request": "0x5ee3146ab67883a6a51788aa940e4011394bfe86b54611db153384df26939ccc",
+      "proof_seconds": 197,
+      "settlement_transaction": "0x8e951036c6564d72bd06c9f36e279796e8a65fabfc0899129cc794de86a99aa9"
+    },
+    "parallel_success_3": {
+      "bid_price_source_divergence_percent": "0.0178",
+      "proof_request": "0x1a079aea2ed5061defaaace145c13a3e788eea3ac2e2ea8f1f2f3a05241a2620",
+      "proof_seconds": 216,
+      "settlement_transaction": "0x1d6cd09a11a917391e43a3595ecd946f4bad926eceeb66dedfd850336dc081fc"
+    },
+    "parallel_success_4": {
+      "bid_price_source_divergence_percent": "0.0178",
+      "proof_request": "0x40839e32c6951a0b3b0912f3464a58015fe6226f6eff612a2742c36c736913b3",
+      "proof_seconds": 204,
+      "settlement_transaction": "0xba980017c82e8d51a221b962f0a7922ff3a02e979a151a414ea745f58a8c5208"
+    }
+  },
+  "started_at": "2026-11-29T04:09:43Z",
+  "swap_restarts": [
+    "bid_transaction_persisted",
+    "award_confirmation_completed",
+    "payment_confirmation_completed",
+    "sp1_proof_request_signed",
+    "sp1_verified_candidate_persisted",
+    "settlement_transaction_persisted"
+  ],
+  "terminal": {
+    "contract_balance_wei": 0,
+    "new_bidding_halted": true,
+    "output_rebalance_empty": true,
+    "rehearsal_service": "active",
+    "shared_confirmed_nonce": 119,
+    "swaps_empty": true,
+    "test_helper_withdrawn": true
+  },
+  "verified_at": "2026-11-29T06:45:23Z"
+}

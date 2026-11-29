@@ -1,8 +1,8 @@
 # Chainjump website
 
-The [November 18 rehearsal record](docs/RELEASE_STATUS.md) lists the tested
-revisions, results and launch work identified at the time. This README
-describes the current website.
+This README describes the current website. The deployment rehearsal records list
+the tested revisions, results and launch work identified at the time.
+[Release and launch status](docs/RELEASE_STATUS.md)
 
 This private repository is the source of truth for the application at
 [`chainjump.org`](https://chainjump.org) and the Astro Starlight documentation

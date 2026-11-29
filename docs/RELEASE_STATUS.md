@@ -1,5 +1,24 @@
 # Current release and launch status
 
+## November 29 solver rehearsal
+
+Solver `9371e74` and harness `ba4de39` passed independent mainnet verification
+on **2026-11-29 at 06:45:23 UTC** using the November 18 contract. One isolated
+swap and four parallel swaps settled. The no-bid and winning-bid expiry cases
+also passed, bringing the contract from seven intents to fourteen. The solver
+completed six swap restarts, an output-split restart and the primary Monero
+outage test. A transient Ethereum block read interrupted the expiry wait. The
+harness resumed from its saved checkpoint.
+
+The two price ratios differed by **0.1124%** for the isolated bid and
+**0.0178%** for each parallel bid, within the configured 2% limit. The five
+proofs cost **15.62051399168 PROVE**. After the helper withdrawal, contract
+escrow was zero and the solver had no pending swaps. The installed rehearsal
+service resumed at confirmed Ethereum nonce 119 with new bidding halted.
+[Verified results, fees and transaction references](release-evidence/2026-11-29/solver-rerun.json)
+
+## November 18 launch status
+
 The unchanged full mainnet suite passed final verification on **2026-11-18 at
 04:18:29 UTC**. This is the shared status record for the protocol, solver, harness
 and website. The reusable installation and validation guides describe procedures;
