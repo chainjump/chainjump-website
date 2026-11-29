@@ -121,6 +121,6 @@ Stop the runner before edits; signed transactions and proof requests keep their 
 
 ## Sources
 
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/config/example.toml)
-- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/src/config.rs)
-- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/src/preflight.rs)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/config/example.toml)
+- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/config.rs)
+- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/preflight.rs)

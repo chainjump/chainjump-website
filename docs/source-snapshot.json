@@ -52,27 +52,27 @@
       }
     },
     "chainjump-solver": {
-      "revision": "2afa3d70efc062eda276a4b0d49ade611a851c23",
+      "revision": "9371e74ffcd9f387ec0f19c655a4b66cfa88e531",
       "files": {
-        "src/pricing.rs": "8be03718150954d85a5d531d990161825edadaebed3d36a7ac85f036dcf91250",
-        "src/preflight.rs": "768263cdffd6458d94a4e69b8f9053cc3485c25a94e427391dbfb1db666db768",
+        "src/pricing.rs": "885d964bc2f7a23cdc5837920e110b9ece84c4bd07b644984c01d7ec3b193437",
+        "src/preflight.rs": "0441f495b21d50e7346e8cdf8d1e5cd7b5355869df3f29e120bab4b71161de8f",
         "README.md": "cb2da35cdcb7f40c24e64346a21622d8074687d6d9b4f889704ff57500c501d1",
         "src/logging.rs": "1401d46daa22e19f4bfcdb486449d9ea914738a28a31e7e2de2de5a33d62cdbf",
-        "config/example.toml": "b8fc25727754d3246089ed20665d5883970976db56abb87395f019531aeb3b18",
+        "config/example.toml": "62deb8c608c91c6a1c03b9a8837b988c57ec0f4f666ace211d27e93913af5cfe",
         "src/artifacts.rs": "2672f17dadb1a69396cfe447c38e08d5281380ffa4c76512ea1869ab7e59fe7d",
-        "src/config.rs": "5f1ae6cf6a4fece8dc5cbabc2280ed0e73eadedf23a1a90e3a98c21649a309f0",
+        "src/config.rs": "2bb1b970f8e85f25e93dfef11c645ccc1c0ac10a94e96e40c8e5d05b53c02f06",
         "Cargo.toml": "d0d677a4c1c4bb4d45f03a44e39557a031d64734aaeeaf6fe780077611efaf30",
         "rust-toolchain.toml": "279d77167cec5426fa80f457cd066dc74a360fbe4e2816f4f3fa01487a918fdc",
         "crates/sp1/src/main.rs": "9ad5904b37d9e5a477e05189cf48089a0390aeeed2f883f48d71a803614f172f",
         "crates/sp1/src/bin/prover.rs": "6cc03e22c9e34b5dcdd0e1566b4c0794cd26a431e847c079bada08185ab209ae",
         "docs/ASSUMPTIONS.md": "9b8071962461251a76b20b9b2ca8774dc4e429ef22c960e5e2b5de459cf3507a",
         "src/ethereum.rs": "c778d8156dd1a0cba9287e79255a618603ffe970b47c7694db2e9ab189beebf7",
-        "src/runner.rs": "23c11b88ebdc8356e28691eb74eb5c283ce2812d619d977e085fac796a54cb7c",
+        "src/runner.rs": "1f172d1e8cec3ab8dadaceb4c919d9c4d14c743f86cd5284b6bea1f7944f1dd7",
         "src/monero.rs": "abfb9427719b3ea577da56dd824f651cdd351c66fcd02f7ec924a5b84527c909",
         "docs/OPERATIONS.md": "a617d404eefc4b1b8f23a5535dc846f07c96f67adcda8c622173ee729bf92a8c",
         "docs/BID_PIPELINING.md": "e8fabf548204620ae814e34e221a34df410f0215c17907c18a27265fd2bcc981",
         "src/admission.rs": "9b1f10d0d4bf167e34ad41f5804670e3e8c7668f1294779a1aae1d9bce1daf1d",
-        "src/workflow.rs": "28525853b0bdcb17aefecdd70aa174e22ce3acc053aed885cbeaff7e7ca5a369",
+        "src/workflow.rs": "0b70f50fa407ff72a25198dc52c555b424d6305803702b988362e16987139bb9",
         "src/rebalance.rs": "709a7e66dfde0b6497dbaa8da8762f42bb90a334de5d3648af6121e5109b6230",
         "src/state.rs": "4635c852da8b26c96625f7f06e9ce6509f89e3fe1a51e5ef66f0897403fbc18d",
         "crates/sp1/src/prover.rs": "f668a28a697ee1e8d2fc3bc97cb0a30c1c4c5e4f7b367b301a43b6c58541f448",
@@ -82,7 +82,7 @@
         "docs/VALIDATION.md": "12d25081a67d6d82f5abcd463b1cca0016d19729db637e0f9f89633755103905",
         "docs/DEPLOYMENT_CHECKLIST.md": "1d8b81face9ee7541f6ed1f413730d0d99aa3835de3ca7085f37ace63576156c",
         "src/monero_rpc.rs": "ac66689ffdc0c2d230906edd0e7a0967d6da96b4a5f7cea8a2e902dbfc16cd76",
-        "SECURITY.md": "cd821abec58ba9c0033a5ee9a436e806481706df6880427c0c249545b21e5fa8"
+        "SECURITY.md": "35a849fcf76f9fcfae8920ce7733785956522f8cc684be092e94bc715098fc26"
       }
     },
     "randomx-sp1": {

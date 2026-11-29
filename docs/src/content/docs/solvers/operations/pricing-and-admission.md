@@ -10,17 +10,17 @@ The solver bids only when pricing, payment preparation, funds, infrastructure, a
 ## Pricing
 
 ```text
-R_K = KuCoin ETH/USDT bid ÷ KuCoin XMR/USDT ask
-R_R = Kraken ETH/USD bid ÷ Kraken XMR/USD ask
-R   = (4 × R_K + R_R) ÷ 5
+USDT ratio = Binance ETH/USDT best bid ÷ Bitfinex XMR/USDT best ask
+USD ratio  = Kraken ETH/USD best bid ÷ Kraken XMR/USD best ask
+R          = (USDT ratio + USD ratio) ÷ 2
 bid = floor(principal × R × multiplier) − fixed XMR subtraction
 ```
 
 Ratios use checked rational arithmetic with eight-decimal market-price precision. Floor once into piconero before subtracting. The example uses **0.99** and **0.003 XMR**; these are operator terms, not protocol fees.
 
-The website uses Kraken last-trade prices for its preview and the user's minimum. The solver fetches its own quotes and requires fresh tickers and candles from both exchanges. Once KuCoin’s XMR/USDT data becomes unavailable or stale, this solver stops placing new bids. It continues processing bids it already signed. KuCoin scheduled the spot delisting for November 30, 2026 at 08:00 UTC. [KuCoin announcement](https://www.kucoin.com/announcement/en-kucoin-will-delist-xmr-on-2026-11-30)
+The website uses Kraken last-trade prices for its preview and the user's minimum. The solver uses the current best bids and asks and gives each ratio **50%** weight. Their difference may be at most **2% of the lower ratio**. Exactly 2% passes. A minute with no trades can still supply a valid bid or ask.
 
-Prices and exchange ratios must remain within **10%** of a one-hour TWAP from 60 completed minute candles. Current exchange ratios must differ by at most **2%** of the lower. Tickers and quotes expire after **60 seconds**; future ticker skew is limited to **30 seconds**.
+If either ratio is unavailable or the difference exceeds 2%, new bids pause until both ratios pass again. The solver continues processing signed bids. Binance and Bitfinex ticker timestamps may be at most **60 seconds** old or **30 seconds** ahead. The solver also checks the age of its combined quote before committing a bid.
 
 ## Admission and reserves
 
@@ -61,10 +61,10 @@ Payment reservation, nonce allocation, signing, persistence, and initial broadca
 
 ## Sources
 
-- [chainjump-solver · src/pricing.rs](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/src/pricing.rs)
-- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/src/preflight.rs)
-- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/src/config.rs)
-- [chainjump-solver · src/admission.rs](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/src/admission.rs)
-- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/src/runner.rs)
-- [chainjump-solver · docs/BID_PIPELINING.md](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/docs/BID_PIPELINING.md)
-- [chainjump-solver · src/workflow.rs](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/src/workflow.rs)
+- [chainjump-solver · src/pricing.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/pricing.rs)
+- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/preflight.rs)
+- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/config.rs)
+- [chainjump-solver · src/admission.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/admission.rs)
+- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/runner.rs)
+- [chainjump-solver · docs/BID_PIPELINING.md](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/docs/BID_PIPELINING.md)
+- [chainjump-solver · src/workflow.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/workflow.rs)
