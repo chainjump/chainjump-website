@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-The React/Vite app prepares `createIntent` and `expire`; the user's wallet signs and submits. Node.js provides restricted reads, a SQLite event index, and a KuCoin quote cache. Starlight builds documentation separately.
+The React/Vite app prepares `createIntent` and `expire`; the user's wallet signs and submits. Node.js provides restricted reads, a SQLite event index, and a Kraken quote cache. Starlight builds documentation separately.
 
 ## Application responsibilities
 
@@ -17,7 +17,7 @@ The browser validates recipients, refreshes Monero/market observations, and comp
 | --- | --- |
 | `GET /api/history?user=ADDRESS` | Deployment history; `limit` 1–100 (default 50), optional snapshot cursor |
 | `POST /api/rpc` | One allowlisted Ethereum JSON-RPC request; no query parameters, batches, or transaction submission |
-| `GET /api/kucoin/quote` | Cached combined ETH/USDT and XMR/USDT quote |
+| `GET /api/kraken/quote` | Kraken ETH/USD and XMR/USD last-trade prices as decimal strings (`ethUsd`, `xmrUsd`), with `source` and the successful fetch time (`cachedAt`, Unix milliseconds) |
 | `GET /api/health` | Uncached index health and last indexed block. The compatibility field `swapsEnabled` mirrors `healthy`. |
 
 A changed history snapshot returns 409; restart pagination. RPC methods cover chain/block/gas information, balances/nonces, transaction/receipt lookup, bounded blocks, and supported contract simulation/estimation. Bodies are limited to **16 KiB**, upstream responses to **4 MiB**, and simulation to **500,000 gas**.
@@ -48,11 +48,11 @@ Starlight provides Markdown pages, sidebar hierarchy, and local Pagefind search.
 
 ## Sources
 
-- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/README.md)
-- [chainjump-website · server/api.mjs](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/server/api.mjs)
-- [chainjump-website · server/rpc.mjs](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/server/rpc.mjs)
-- [chainjump-website · server/event-index.mjs](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/server/event-index.mjs)
-- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/src/lib/transaction-tracker.ts)
-- [chainjump-website · deploy/nginx/chainjump.conf](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/deploy/nginx/chainjump.conf)
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/README.md)
+- [chainjump-website · server/api.mjs](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/server/api.mjs)
+- [chainjump-website · server/rpc.mjs](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/server/rpc.mjs)
+- [chainjump-website · server/event-index.mjs](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/server/event-index.mjs)
+- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/src/lib/transaction-tracker.ts)
+- [chainjump-website · deploy/nginx/chainjump.conf](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/deploy/nginx/chainjump.conf)
 
-- [chainjump-website · src/App.tsx](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/src/App.tsx)
+- [chainjump-website · src/App.tsx](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/src/App.tsx)

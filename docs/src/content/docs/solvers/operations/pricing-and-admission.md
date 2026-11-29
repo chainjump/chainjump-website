@@ -18,6 +18,8 @@ bid = floor(principal × R × multiplier) − fixed XMR subtraction
 
 Ratios use checked rational arithmetic with eight-decimal market-price precision. Floor once into piconero before subtracting. The example uses **0.99** and **0.003 XMR**; these are operator terms, not protocol fees.
 
+The website uses Kraken last-trade prices for its preview and the user's minimum. The solver fetches its own quotes and requires fresh tickers and candles from both exchanges. Once KuCoin’s XMR/USDT data becomes unavailable or stale, this solver stops placing new bids. It continues processing bids it already signed. KuCoin scheduled the spot delisting for November 30, 2026 at 08:00 UTC. [KuCoin announcement](https://www.kucoin.com/announcement/en-kucoin-will-delist-xmr-on-2026-11-30)
+
 Prices and exchange ratios must remain within **10%** of a one-hour TWAP from 60 completed minute candles. Current exchange ratios must differ by at most **2%** of the lower. Tickers and quotes expire after **60 seconds**; future ticker skew is limited to **30 seconds**.
 
 ## Admission and reserves

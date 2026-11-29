@@ -3,27 +3,27 @@
   "reviewedAt": "2026-11-29",
   "repositories": {
     "chainjump-website": {
-      "revision": "fdeb1bad20bcb75ae611d9b7d3e49fd113949352",
+      "revision": "23a223dc3c9e26213496a2a1e9bd5a11871b8327",
       "files": {
-        "src/components/IntentForm.tsx": "88ca9f1fa8e531dd707a9ff88baf056fb75b0c51ca4ef21091bdccc59327f3cf",
+        "src/components/IntentForm.tsx": "a8729b281992f1e8d4b1f416810f3b2563e4acd5ec933848e8e2c677be7fcb69",
         "src/lib/monero.ts": "c37057dd118bb7f3a67f1e65f9b3f6193efe7aea7e274440ede8bbee89b8e504",
         "src/lib/transaction-tracker.ts": "f440ceccc5f1d80bbb75057a9c3e4a4947772f1e315915ccbe010ae40816caf8",
-        "src/lib/quote.ts": "24dcabcc5bc613057f5a4c5263ed3fd5af3939ecf94b0a0e428fda8c229c5ce9",
+        "src/lib/quote.ts": "27f74eb64e55cde26d5bc415a046329e5b00c209f7aa8623cc46e6b6bf74291a",
         "src/lib/monero-network.ts": "89a011281d7bb120e86d262d6c1dcbcf10edbe09c1e411b7956cb156ce9fe815",
-        "server/kucoin-quote-cache.mjs": "87a26ef6ff45b297321d2a01e714e90810920de44eaedfd99443547c5543b2b9",
+        "server/kraken-quote-cache.mjs": "7291bc926b80922e61dc674c5503ddf89918f901888d82ade78744ba432fdfc7",
         "src/lib/history.ts": "1307237a39b99d42274540363dfd270f096b10a8b488b597f8a54b78c1dab60b",
         "src/lib/receipts.ts": "1bb1425013a9813f52a7ad0e1f92e37b9ae9b28dfcc3ded727d44149d9a8c851",
         "server/event-index.mjs": "e633e7f8d926fbd58cd0f60833a6d093558cbcc259a3592415c80a346d0a9bb6",
-        "README.md": "b57ea0df3095f734eaffef85d0c138d76d905437d3fbfe5cf610322b37a4e775",
+        "README.md": "6c280de3392d1834adc78ec6f41897de7c0db810628fba6b674bc9f82f721b95",
         "src/lib/pending-transactions.ts": "03089902a7ba92fc35265e1710fc78af1cbcfb12502d83df8ada1d6e24d3823e",
         "src/lib/amounts.ts": "49611871e014b9c267c19f7092c2a08841ec420960c615d8954129d2dd659a50",
         "package.json": "c6ee64d07484eae10299facd441d56a9c3defb93466ff5722cca8432f033250b",
-        "deploy/deploy.sh": "a1ac6d0f51ec767bea78f90e368a66033f820154b33a8c1c63e934a077a9749d",
+        "deploy/deploy.sh": "c78d28ff5bc44c1aea1ee22bca71c599647bd62629bc9a1cc5542f9e771c3042",
         "server/api.mjs": "97622fd09b2bc0d9c49f50fb6b5e8d6914a5ed54f94e580d16f4202a02eb06ee",
         "server/rpc.mjs": "048a011bf3e9837b5f666005eb3c65941c633eaac5c2c7d085515c2504d9d900",
-        "deploy/nginx/chainjump.conf": "56938571aefa1db04dc6a14d1d1ef3af6ef9ca24c7e4a3ce081f67888a1a1222",
-        "src/components/TestingNotice.tsx": "dc7a144dd315c66cf773c8fb0fc9e173388284d24799b2c9b5a72806285f69eb",
-        "src/App.tsx": "a9977fed57fb7e68a933ae56029783dcc4a02e0e6ea899f6d00abacec5268faf",
+        "deploy/nginx/chainjump.conf": "91e0756e1efee6c8dd4cda7ca98bd40717afb44ccc9a126124e46063ea615b93",
+        "src/components/TestingNotice.tsx": "dac091bb4e46efda5ed8db7e105ce8ed67fd03ecb8cd02131ba56bda0afef5db",
+        "src/App.tsx": "2470a0822d3558844e325c7c8960bf9dd43f8a0f20580552a9e65459831122a1",
         "src/lib/fixtures/mainnet-deployment.json": "c7ec0fdd88bb98c6c483b4a3bfd5a0ee023c420269aa80f310768f3bd5e86230",
         "docs/RELEASE_STATUS.md": "f0e96637ee7deaae804aefef923fa754fe73111c5a4a9d44998647ff2b42c1b7"
       }
@@ -130,7 +130,7 @@
         "chainjump-website:src/lib/quote.ts",
         "chainjump-website:src/lib/monero-network.ts",
         "chainjump-website:src/components/IntentForm.tsx",
-        "chainjump-website:server/kucoin-quote-cache.mjs",
+        "chainjump-website:server/kraken-quote-cache.mjs",
         "chainjump-solver:src/pricing.rs",
         "chainjump-website:src/lib/amounts.ts"
       ]

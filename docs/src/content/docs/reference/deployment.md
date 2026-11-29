@@ -9,7 +9,7 @@ The current Ethereum mainnet contract binds the **SP1 6.10.0 guest**. It was dep
 
 The website keeps the 1 XMR testing limit. The November 18 rehearsal used a separate 0.002 XMR solver ceiling and four concurrent workers; it does not establish liquidity for public 1 XMR swaps.
 
-The [November 18 rehearsal record](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/docs/RELEASE_STATUS.md)
+The [November 18 rehearsal record](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/docs/RELEASE_STATUS.md)
 contains the suite result, proof receipts and launch work identified at the time. This
 page records the immutable deployment binding.
 
@@ -58,8 +58,8 @@ Use the pinned deployment guide below for release construction. Solver operators
 - [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/contracts/src/EthXmrIntentSwap.sol)
 - [chainjump · docs/DEPLOYMENT.md](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/docs/DEPLOYMENT.md)
 
-- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/README.md)
+- [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/README.md)
 
-- [chainjump-website · src/lib/fixtures/mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/src/lib/fixtures/mainnet-deployment.json)
+- [chainjump-website · src/lib/fixtures/mainnet-deployment.json](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/src/lib/fixtures/mainnet-deployment.json)
 
-- [chainjump-website · docs/RELEASE_STATUS.md](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/docs/RELEASE_STATUS.md)
+- [chainjump-website · docs/RELEASE_STATUS.md](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/docs/RELEASE_STATUS.md)
