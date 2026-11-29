@@ -45,12 +45,12 @@ Primary failure creates a durable bidding halt that survives process restart. Qu
 
 ## Sources
 
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/config/example.toml)
-- [chainjump-solver · src/ethereum.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/ethereum.rs)
-- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/runner.rs)
-- [chainjump-solver · src/monero.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/monero.rs)
-- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/docs/OPERATIONS.md)
-- [chainjump-solver · docs/BID_PIPELINING.md](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/docs/BID_PIPELINING.md)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/config/example.toml)
+- [chainjump-solver · src/ethereum.rs](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/src/ethereum.rs)
+- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/src/runner.rs)
+- [chainjump-solver · src/monero.rs](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/src/monero.rs)
+- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/docs/OPERATIONS.md)
+- [chainjump-solver · docs/BID_PIPELINING.md](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/docs/BID_PIPELINING.md)
 
-- [chainjump-solver · src/monero_rpc.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/monero_rpc.rs)
+- [chainjump-solver · src/monero_rpc.rs](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/src/monero_rpc.rs)
 - [chainjump-deployment-test · docs/evidence/PROVIDER-QUALIFICATION-2026-11-12.md](https://github.com/chainjump/chainjump-deployment-test/blob/85ba14ade7f999de5512552210888e048a91fa1a/docs/evidence/PROVIDER-QUALIFICATION-2026-11-12.md)

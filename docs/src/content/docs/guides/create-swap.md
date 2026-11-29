@@ -7,7 +7,7 @@ sidebar:
 
 Swap native ETH for XMR through [Chainjump](https://chainjump.org). For direct contract interaction, see [Swap on-chain](/guides/swap-onchain/).
 
-The website is in mainnet testing and uses real ETH and XMR. Select **Continue** on the testing notice to open the form. You can open **History** and request an eligible refund directly from the notice. Each intent is limited to 2 XMR of undiscounted market value. Creating an intent does not guarantee a bid.
+The website is in mainnet testing and uses real ETH and XMR. Select **Continue** on the testing notice to open the form. You can open **History** and request an eligible refund directly from the notice. Each intent is limited to 1 XMR of undiscounted market value. Creating an intent does not guarantee a bid.
 
 ## Create the intent
 
@@ -27,10 +27,10 @@ Check the payment in your Monero wallet. If there is no bid or the winner misses
 
 ## Sources
 
-- [chainjump-website · src/components/IntentForm.tsx](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/src/components/IntentForm.tsx)
-- [chainjump-website · src/lib/monero.ts](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/src/lib/monero.ts)
-- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/src/lib/transaction-tracker.ts)
+- [chainjump-website · src/components/IntentForm.tsx](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/src/components/IntentForm.tsx)
+- [chainjump-website · src/lib/monero.ts](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/src/lib/monero.ts)
+- [chainjump-website · src/lib/transaction-tracker.ts](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/src/lib/transaction-tracker.ts)
 - [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/contracts/src/EthXmrIntentSwap.sol)
 - [chainjump · SECURITY.md](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/SECURITY.md)
 
-- [chainjump-website · src/components/TestingNotice.tsx](https://github.com/chainjump/chainjump-website/blob/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f/src/components/TestingNotice.tsx)
+- [chainjump-website · src/components/TestingNotice.tsx](https://github.com/chainjump/chainjump-website/blob/fdeb1bad20bcb75ae611d9b7d3e49fd113949352/src/components/TestingNotice.tsx)

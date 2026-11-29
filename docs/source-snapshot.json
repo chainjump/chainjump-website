@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-11-20",
+  "reviewedAt": "2026-11-29",
   "repositories": {
     "chainjump-website": {
-      "revision": "c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f",
+      "revision": "fdeb1bad20bcb75ae611d9b7d3e49fd113949352",
       "files": {
-        "src/components/IntentForm.tsx": "99cd92f38329c60cd554263f9404cae8ec83f51600245c78b52bc9b12faaaaf9",
+        "src/components/IntentForm.tsx": "88ca9f1fa8e531dd707a9ff88baf056fb75b0c51ca4ef21091bdccc59327f3cf",
         "src/lib/monero.ts": "c37057dd118bb7f3a67f1e65f9b3f6193efe7aea7e274440ede8bbee89b8e504",
         "src/lib/transaction-tracker.ts": "f440ceccc5f1d80bbb75057a9c3e4a4947772f1e315915ccbe010ae40816caf8",
-        "src/lib/quote.ts": "d3e1dac9a32aa40087ced315075e0b5a5ee6a60c7595d03eae48a8c42f73219d",
+        "src/lib/quote.ts": "24dcabcc5bc613057f5a4c5263ed3fd5af3939ecf94b0a0e428fda8c229c5ce9",
         "src/lib/monero-network.ts": "89a011281d7bb120e86d262d6c1dcbcf10edbe09c1e411b7956cb156ce9fe815",
         "server/kucoin-quote-cache.mjs": "87a26ef6ff45b297321d2a01e714e90810920de44eaedfd99443547c5543b2b9",
         "src/lib/history.ts": "1307237a39b99d42274540363dfd270f096b10a8b488b597f8a54b78c1dab60b",
         "src/lib/receipts.ts": "1bb1425013a9813f52a7ad0e1f92e37b9ae9b28dfcc3ded727d44149d9a8c851",
         "server/event-index.mjs": "e633e7f8d926fbd58cd0f60833a6d093558cbcc259a3592415c80a346d0a9bb6",
-        "README.md": "33c64a544d41cad356ef32f559cf6db7160d174e356092f6516fab1cac06ed96",
+        "README.md": "b57ea0df3095f734eaffef85d0c138d76d905437d3fbfe5cf610322b37a4e775",
         "src/lib/pending-transactions.ts": "03089902a7ba92fc35265e1710fc78af1cbcfb12502d83df8ada1d6e24d3823e",
         "src/lib/amounts.ts": "49611871e014b9c267c19f7092c2a08841ec420960c615d8954129d2dd659a50",
         "package.json": "c6ee64d07484eae10299facd441d56a9c3defb93466ff5722cca8432f033250b",
@@ -25,7 +25,7 @@
         "src/components/TestingNotice.tsx": "dc7a144dd315c66cf773c8fb0fc9e173388284d24799b2c9b5a72806285f69eb",
         "src/App.tsx": "a9977fed57fb7e68a933ae56029783dcc4a02e0e6ea899f6d00abacec5268faf",
         "src/lib/fixtures/mainnet-deployment.json": "c7ec0fdd88bb98c6c483b4a3bfd5a0ee023c420269aa80f310768f3bd5e86230",
-        "docs/RELEASE_STATUS.md": "90a0d6d2673e8f1c273f1502064d09fa995837f28164d0d4a913e2ef67fe8e8e"
+        "docs/RELEASE_STATUS.md": "f0e96637ee7deaae804aefef923fa754fe73111c5a4a9d44998647ff2b42c1b7"
       }
     },
     "chainjump": {
@@ -52,15 +52,15 @@
       }
     },
     "chainjump-solver": {
-      "revision": "46a5e1f9b154494a62f5d8f767b1631a41686ad9",
+      "revision": "2afa3d70efc062eda276a4b0d49ade611a851c23",
       "files": {
         "src/pricing.rs": "8be03718150954d85a5d531d990161825edadaebed3d36a7ac85f036dcf91250",
         "src/preflight.rs": "768263cdffd6458d94a4e69b8f9053cc3485c25a94e427391dbfb1db666db768",
         "README.md": "cb2da35cdcb7f40c24e64346a21622d8074687d6d9b4f889704ff57500c501d1",
         "src/logging.rs": "1401d46daa22e19f4bfcdb486449d9ea914738a28a31e7e2de2de5a33d62cdbf",
-        "config/example.toml": "693946cc5afc6b223e1da75c2a1de2a6a36a197c12fd4b3e53f0b7d3f5c8e0dd",
+        "config/example.toml": "b8fc25727754d3246089ed20665d5883970976db56abb87395f019531aeb3b18",
         "src/artifacts.rs": "2672f17dadb1a69396cfe447c38e08d5281380ffa4c76512ea1869ab7e59fe7d",
-        "src/config.rs": "87bfde258e23d09192998321c6ee7a5ec4479f25fe0096ea676dc21ad407a31c",
+        "src/config.rs": "5f1ae6cf6a4fece8dc5cbabc2280ed0e73eadedf23a1a90e3a98c21649a309f0",
         "Cargo.toml": "d0d677a4c1c4bb4d45f03a44e39557a031d64734aaeeaf6fe780077611efaf30",
         "rust-toolchain.toml": "279d77167cec5426fa80f457cd066dc74a360fbe4e2816f4f3fa01487a918fdc",
         "crates/sp1/src/main.rs": "9ad5904b37d9e5a477e05189cf48089a0390aeeed2f883f48d71a803614f172f",

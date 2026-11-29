@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-These tables cover the pinned example and selected optional settings. Replace placeholders before use. Unknown fields are rejected; relative paths use the process working directory. The general example is separate from the deployment rehearsal's operator settings and the website's pricing policy. The website's 2 XMR ceiling and 0.003 XMR fixed deduction are described in [quotes and settings](/guides/quotes-and-settings/).
+These tables cover the pinned example and selected optional settings. Replace placeholders before use. Unknown fields are rejected; relative paths use the process working directory. The general example is separate from the deployment rehearsal's operator settings and the website's pricing policy. The website's 1 XMR ceiling and 0.003 XMR fixed deduction are described in [quotes and settings](/guides/quotes-and-settings/).
 
 Token amounts are **quoted nominal decimals**: ETH/PROVE allow 18 fractional digits, XMR 12, and gwei nine. One ETH or PROVE is `10^18` base units; one XMR is `10^12` piconero; one gwei is `10^9` wei. The per-billion-PGU price has at most nine decimal places so each PGU resolves to whole base units.
 
@@ -74,7 +74,7 @@ Validate with `check-config`, and separately qualify [RPC behavior](/solvers/set
 | Field | Checked-in example | Meaning |
 | --- | --- | --- |
 | `maximum_concurrent_swaps` | `4` | Simultaneous obligations; hard maximum 16; affects timing and funds reserves. |
-| `maximum_xmr` | `"2"` | Maximum nominal XMR per admitted swap. |
+| `maximum_xmr` | `"1"` | Maximum nominal XMR per admitted swap. |
 | `maximum_bond_eth` | `"0.1"` | Maximum nominal ETH bond per admitted swap. |
 | `enable_eth_profitability_check` | `false` | Enable the optional estimated ETH profit gate; mandatory caps remain active regardless. |
 | `minimum_profit_eth` | `"0"` | Required estimated ETH profit when the optional gate is enabled. |
@@ -121,6 +121,6 @@ Stop the runner before edits; signed transactions and proof requests keep their 
 
 ## Sources
 
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/config/example.toml)
-- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/config.rs)
-- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/46a5e1f9b154494a62f5d8f767b1631a41686ad9/src/preflight.rs)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/config/example.toml)
+- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/src/config.rs)
+- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/2afa3d70efc062eda276a4b0d49ade611a851c23/src/preflight.rs)
