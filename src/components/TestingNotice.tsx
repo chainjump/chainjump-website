@@ -30,6 +30,7 @@ export function TestingNotice({ onContinue, onHistory }: {
       <p id="testing-description">
         Swaps use real ETH and XMR.
         Bugs may cause failed swaps or loss of funds.
+        Audits are pending.
       </p>
       <p id="testing-docs">
         <a href={`${DOCS_ORIGIN}/guides/create-swap/`} target="_blank" rel="noreferrer">Read the docs</a> for more information.

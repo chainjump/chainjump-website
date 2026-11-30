@@ -145,7 +145,7 @@ for (const width of [1280, 320]) test(`mainnet testing notice gates new swaps wi
   const notice = page.getByRole("dialog", { name: "Mainnet testing" });
   await expect(notice).toBeVisible();
   await expect(notice).toContainText("Swaps use real ETH and XMR.");
-  await expect(notice).toContainText("Bugs may cause failed swaps or loss of funds.");
+  await expect(notice).toContainText("Bugs may cause failed swaps or loss of funds. Audits are pending.");
   await expect(notice.locator("#testing-docs")).toHaveText("Read the docs for more information.");
   const docsLink = notice.getByRole("link", { name: "Read the docs", exact: true });
   await expect(docsLink).toHaveAttribute("href", "https://docs.chainjump.org/guides/create-swap/");
