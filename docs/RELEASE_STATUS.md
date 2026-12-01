@@ -1,5 +1,15 @@
 # Current release and launch status
 
+## December 1 website status
+
+**Public swap creation is enabled for mainnet testing.** The November 20
+website change restored the swap form on the November 18 contract. On
+December 1, selecting **Continue** on the live site opened the form, and the
+public API reported `swapsEnabled: true`. The website caps each intent at
+**1 XMR of market value** before fees and slippage. Filling an intent requires
+a bid from a funded solver.
+[November 20 website change](https://github.com/chainjump/chainjump-website/commit/c2357f57f1e6e8f5bfa051fa6149aa6959e0f86f) · [Live API health](https://chainjump.org/api/health)
+
 ## November 29 solver rehearsal
 
 Solver `9371e74` and harness `ba4de39` passed independent mainnet verification
@@ -24,9 +34,9 @@ The unchanged full mainnet suite passed final verification on **2026-11-18 at
 and website. The reusable installation and validation guides describe procedures;
 older attempts and development notes do not establish current launch blockers.
 
-**Public creation remains paused.** The installed rehearsal solver retains its
-bidding halt. The website limit is **1 XMR**; the rehearsal solver limit is
-**0.002 XMR**, with four workers. Those are separate policies.
+At the November 18 publication check, the website had paused public swap
+creation. The rehearsal solver had bidding halted, a **0.002 XMR** limit, and
+four workers. [November 18 publication check](release-evidence/2026-11-18/website-publication.json)
 
 ## Verified deployment and release
 
@@ -117,11 +127,10 @@ The agreed monitoring model is local logs/status, durable bidding halts and
 systemd restarts. **No external notifications are required or configured.**
 Restored connectivity or a service restart does not acknowledge a bidding halt.
 
-Remaining work is the separately deferred dedicated, funded production solver,
-its production economics/capacity configuration, alignment of public limits and
-quotes with that capacity, and the launch cutover to enable bidding and website
-creation. The rehearsal's disabled ETH profitability check and test budgets must
-not be mistaken for a production configuration.
+The November rehearsals left the dedicated production solver for a separate
+rollout. That rollout includes funding the solver, configuring its pricing and
+capacity for the website's quotes and size limit, and enabling bidding. The
+rehearsal used test budgets with the ETH profitability check disabled.
 
 Independent outside review remains deferred. It is strongly recommended before
 large amounts of real funds are risked, not required before real-fund deployment.
