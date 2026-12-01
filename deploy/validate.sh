@@ -6,6 +6,7 @@ readonly repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 
 node "${repository_root}/deploy/check-node.mjs"
 bash -n "${repository_root}/deploy/deploy.sh"
+bash -n "${repository_root}/deploy/package-release.sh"
 bash -n "${repository_root}/deploy/renewal-hooks/reload-nginx.sh"
 node --check "${repository_root}/server/kraken-quote-cache.mjs"
 for script in api event-index protocol rpc; do

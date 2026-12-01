@@ -26,6 +26,14 @@ readonly renewal_hook_target="${renewal_hook_directory}/chainjump-reload-nginx"
 
 staging_root=""
 
+prebuilt=false
+if [[ $# == 1 && $1 == --prebuilt ]]; then
+    prebuilt=true
+elif [[ $# != 0 ]]; then
+    echo "Usage: $0 [--prebuilt]" >&2
+    exit 2
+fi
+
 fail() {
     echo "Deployment failed: $*" >&2
     exit 1
@@ -88,11 +96,11 @@ if [[ "${EUID}" -ne 0 ]]; then
     fail "run this script as root"
 fi
 if [[ "${source_root}" == "${deploy_root}" ]]; then
-    fail "run this script from a source checkout, not ${deploy_root}"
+    fail "run this script from a separate staging directory or source checkout"
 fi
 
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-for required_command in certbot curl getent nginx node npm openssl rsync runuser stat systemctl tor; do
+for required_command in certbot curl getent nginx node openssl rsync runuser stat systemctl tor; do
     command -v "${required_command}" >/dev/null \
         || fail "required command not found: ${required_command}"
 done
@@ -121,42 +129,49 @@ for link in "${nginx_link}" "${legacy_links[@]}"; do
     fi
 done
 
-(
-    cd "${source_root}"
-    npm ci --no-audit --no-fund
-    npm run validate
-)
+if [[ "${prebuilt}" == true ]]; then
+    [[ ! -e "${source_root}/.git" ]] || fail "extract the release into its own directory"
+    for path in dist/index.html build/index.html server/api.mjs node_modules/viem/package.json; do
+        [[ -s "${source_root}/${path}" ]] || fail "incomplete prebuilt release: ${path}"
+    done
+    staging_root="${source_root}"
+    node --input-type=module -e 'await import(process.argv[2])' check-release "${staging_root}/server/api.mjs"
+else
+    command -v npm >/dev/null || fail "npm is required to build from source"
+    (
+        cd "${source_root}"
+        npm ci --no-audit --no-fund
+        npm run validate
+    )
 
-staging_root="$(mktemp -d /tmp/chainjump-deploy.XXXXXX)"
-trap cleanup EXIT
+    staging_root="$(mktemp -d /tmp/chainjump-deploy.XXXXXX)"
+    trap cleanup EXIT
 
-rsync --archive --delete \
-    --exclude='.git/' \
-    --exclude='node_modules/' \
-    --exclude='dist/' \
-    --exclude='build/' \
-    --exclude='.astro/' \
-    --exclude='test-results/' \
-    --exclude='playwright-report/' \
-    --exclude='.playwright/' \
-    --exclude='*.log' \
-    --exclude='.env*' \
-    --exclude='*.sqlite*' \
-    --exclude='hs_ed25519_*' \
-    --exclude='private_key' \
-    --exclude='.DS_Store' \
-    "${source_root}/" "${staging_root}/"
+    rsync --archive --delete \
+        --exclude='.git/' \
+        --exclude='node_modules/' \
+        --exclude='dist/' \
+        --exclude='build/' \
+        --exclude='.astro/' \
+        --exclude='test-results/' \
+        --exclude='playwright-report/' \
+        --exclude='.playwright/' \
+        --exclude='*.log' \
+        --exclude='.env*' \
+        --exclude='*.sqlite*' \
+        --exclude='hs_ed25519_*' \
+        --exclude='private_key' \
+        --exclude='.DS_Store' \
+        "${source_root}/" "${staging_root}/"
 
-# The backend uses only the exact locked production dependencies. No endpoint
-# credentials, databases, or development dependencies enter the release tree.
-(
-    cd "${staging_root}"
-    npm ci --omit=dev --ignore-scripts --no-audit --no-fund
-)
-
-install -d -m 0755 "${staging_root}/dist" "${staging_root}/build"
-rsync --archive --delete "${source_root}/dist/" "${staging_root}/dist/"
-rsync --archive --delete "${source_root}/build/" "${staging_root}/build/"
+    (
+        cd "${staging_root}"
+        npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+    )
+    install -d -m 0755 "${staging_root}/dist" "${staging_root}/build"
+    rsync --archive --delete "${source_root}/dist/" "${staging_root}/dist/"
+    rsync --archive --delete "${source_root}/build/" "${staging_root}/build/"
+fi
 
 install -d -o root -g root -m 0755 \
     "${deploy_root}" \
@@ -165,6 +180,8 @@ install -d -o root -g root -m 0755 \
 # the index is ready and Nginx has enabled the API routes.
 rsync --archive --delete --chown=root:root --exclude='/dist/' --exclude='/build/' \
     "${staging_root}/" "${deploy_root}/"
+# An extracted release may be staged in a private directory.
+chmod 0755 "${deploy_root}"
 # Import from the installed release, not the source tree: dependency packages
 # can have their own dist/build directories and must survive the copy intact.
 /usr/bin/env PATH=/usr/local/bin:/usr/bin:/bin node --input-type=module \

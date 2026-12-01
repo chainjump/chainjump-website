@@ -363,16 +363,33 @@ Deployment activates the site at `/etc/nginx/conf.d/chainjump-website.conf`,
 which both package layouts load. [NGINX package instructions](https://nginx.org/en/linux_packages.html#Ubuntu)
 and [release notes](https://nginx.org/2026.html).
 
-On this host, keep the removed Ubuntu `nginx-common` package in its residual
-configuration state. Purging it deletes the active `/etc/nginx` directory and
-the Nginx logs.
+On the former development-machine origin, the removed Ubuntu `nginx-common`
+package owns residual configuration. Purging that package deletes the active
+`/etc/nginx` directory and the Nginx logs.
 
 Create `/etc/chainjump-website/rpc.env` from `deploy/rpc.env.example`, root-owned
 with mode 0600. Prefer website-specific endpoints; shared endpoints also share
 the provider's account quotas with the solver.
 One endpoint is sufficient; a second HTTPS endpoint is optional failover. Neither
 URLs nor credentials belong in Git, `VITE_` variables, or the frontend bundle.
-Then run:
+Build on a trusted Linux builder with the same architecture and Node.js version
+as the origin. Run this from the source checkout.
+
+```sh
+./deploy/package-release.sh /tmp/chainjump-website.tar.gz
+```
+
+Transfer the archive over SSH to the web server and extract it in a fresh
+root-owned staging directory. From that directory, run the installer to publish
+the tested app, docs, backend, and locked production dependencies.
+
+```sh
+sudo ./deploy/deploy.sh --prebuilt
+```
+
+The origin needs the Node.js runtime. npm, development dependencies and Git
+credentials stay on the builder. The installer also supports building directly
+from a source checkout on the target.
 
 ```sh
 sudo ./deploy/deploy.sh
