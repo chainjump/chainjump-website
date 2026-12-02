@@ -170,6 +170,22 @@ test("the docs homepage serves the protocol introduction", async ({ page }) => {
   await expect(article.locator("pre code")).toHaveText(publicKey, { useInnerText: true });
 });
 
+test("the swap comparison extends beyond the prose and scrolls on small screens", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const comparison = page.getByRole("region", { name: "Swap comparison" });
+  const paragraph = page.locator(".sl-markdown-content > p").first();
+  const proseWidth = await paragraph.evaluate((p) => p.clientWidth);
+  const visibleWidth = await comparison.evaluate((region) => region.clientWidth);
+  expect(visibleWidth).toBeGreaterThan(proseWidth);
+  expect(await comparison.evaluate((region) => region.scrollWidth)).toBe(visibleWidth);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await comparison.press("ArrowRight");
+  await expect.poll(() => comparison.evaluate((region) => region.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 test("every substantive page is attributed and fits a narrow viewport", async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [slug, metadata] of Object.entries(snapshot.pages) as [string, { title: string; authorship?: string }][]) {

@@ -13,7 +13,7 @@ Summary: user interacts with the Ethereum contract to create an intent. Intent c
 
 Readers: you know there are many ways to exchange Monero. Comparison:
 
-<div class="swap-comparison">
+<div class="swap-comparison" role="region" aria-label="Swap comparison" tabindex="0">
 
 |   |Chainjump| Atomic swap (Eigenwallet etc)|Multisig-based P2P exchanges (Haveno/Bisq etc)| Centralised swappers (FixedFloat etc)| Centralised exchanges (KuCoin etc) | Centralised bridges (Wagyu etc) |
 |---|---|---|---|---|---|---|
