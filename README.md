@@ -22,7 +22,7 @@ last-trade prices at `/api/kraken/quote`.
 
 The Swap view requires users to continue through a mainnet-testing notice on
 each page load. The notice explains the risk to real funds and links to the
-swap guide. Its single Continue button unlocks the form for that page visit;
+docs Introduction. Its single Continue button unlocks the form for that page visit;
 history, refunds, and pending transaction monitoring remain accessible without
 acknowledging the notice.
 
@@ -273,10 +273,10 @@ Its **PGP KEY** link points to `https://chainjump.org/security-pgp-key.txt`.
 `public/security-pgp-key.txt` is an exact copy of the supplied `security.asc`;
 update both files together when rotating the public key. Both site builds publish
 the text file, and validation checks its contents against the original.
-The introduction (`index.md`) contains exactly **Coming soon**, without attribution,
-body text, or previous/next links. Static validation checks these requirements,
-internal links and anchors, assets, and CSP; browser checks cover every page at
-a narrow viewport as well as search, hierarchy, and the introduction exception.
+The Introduction (`index.md`) publishes the supplied `description.md` at
+the docs root. Static validation checks the introduction, internal links and
+anchors, assets, and CSP. Browser checks cover the comparison table, the public
+key, narrow viewports, search, and navigation.
 
 Every AI-generated article includes source links pinned to reviewed Git revisions.
 `docs/source-snapshot.json` records reviewed source-file hashes across five repositories

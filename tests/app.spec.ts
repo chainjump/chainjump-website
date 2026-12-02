@@ -148,7 +148,7 @@ for (const width of [1280, 320]) test(`mainnet testing notice gates new swaps wi
   await expect(notice).toContainText("Bugs may cause failed swaps or loss of funds. Audits are pending.");
   await expect(notice.locator("#testing-docs")).toHaveText("Read the docs for more information.");
   const docsLink = notice.getByRole("link", { name: "Read the docs", exact: true });
-  await expect(docsLink).toHaveAttribute("href", "https://docs.chainjump.org/guides/create-swap/");
+  await expect(docsLink).toHaveAttribute("href", "https://docs.chainjump.org");
   await expect(docsLink).toHaveAttribute("target", "_blank");
   await expect(notice.getByRole("checkbox")).toHaveCount(0);
   await expect(notice.getByRole("button")).toHaveCount(1);

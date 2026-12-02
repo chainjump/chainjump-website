@@ -33,7 +33,7 @@ export function TestingNotice({ onContinue, onHistory }: {
         Audits are pending.
       </p>
       <p id="testing-docs">
-        <a href={`${DOCS_ORIGIN}/guides/create-swap/`} target="_blank" rel="noreferrer">Read the docs</a> for more information.
+        <a href={DOCS_ORIGIN} target="_blank" rel="noreferrer">Read the docs</a> for more information.
       </p>
       <button ref={continueRef} className="primary-button" type="button" onClick={onContinue}>Continue</button>
       <p className="testing-history">

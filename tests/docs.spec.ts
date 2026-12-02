@@ -56,7 +56,7 @@ for (const width of [320, 390, 768]) {
   test(`mobile navigation works at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: "Coming soon" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Chainjump", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Chainjump documentation home" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     const menu = page.getByRole("button", { name: "Menu", exact: true });
@@ -84,7 +84,7 @@ for (const width of [320, 390, 768]) {
     await menu.click();
     await page.getByRole("link", { name: "Introduction", exact: true }).click();
     await expect(page.locator("#starlight__sidebar:popover-open")).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 1, name: "Coming soon" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Chainjump", exact: true })).toBeVisible();
   });
 }
 
@@ -114,7 +114,7 @@ test("unknown docs routes return a branded 404", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
   await expect(page.locator("main [data-docs-ai-label]")).toHaveText("AI-generated");
   await page.getByRole("link", { name: "Chainjump documentation home" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Coming soon" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Chainjump", exact: true })).toBeVisible();
 });
 
 test.describe("without JavaScript", () => {
@@ -122,7 +122,7 @@ test.describe("without JavaScript", () => {
 
   test("documentation remains readable and navigable", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: "Coming soon" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Chainjump", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Introduction", exact: true })).toBeVisible();
     await expect(page.locator(".docs-app-link")).toHaveAttribute("href", "https://chainjump.org");
     await expect(page.locator("body")).toHaveCSS("color", "rgb(20, 32, 28)");
@@ -158,10 +158,16 @@ test("search finds consolidated security content at its current route", async ({
   await expect(page.getByRole("heading", { level: 1, name: "Security from Monero work" })).toBeVisible();
 });
 
-test("the introduction contains only Coming soon and has no attribution", async ({ page }) => {
+test("the docs homepage serves the protocol introduction", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("main")).toHaveText("Coming soon");
-  await expect(page.locator("[data-docs-ai-label]")).toHaveCount(0);
+  const article = page.getByRole("main");
+  await expect(article).toContainText("Chainjump is an intent-based swap protocol for Ethereum to Monero swaps.");
+  await expect(article.getByRole("columnheader", { name: "Chainjump", exact: true })).toBeVisible();
+  await expect(article.getByRole("heading", { name: "Architecture", exact: true })).toBeVisible();
+  await expect(article.getByRole("link", { name: "bug bounty", exact: true }))
+    .toHaveAttribute("href", "https://docs.chainjump.org/bug-bounty/");
+  const publicKey = readFileSync(new URL("../security.asc", import.meta.url), "utf8").trim();
+  await expect(article.locator("pre code")).toHaveText(publicKey, { useInnerText: true });
 });
 
 test("every substantive page is attributed and fits a narrow viewport", async ({ page, request }) => {

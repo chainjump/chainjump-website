@@ -79,7 +79,8 @@ for (const page of pages) {
     `${page}: unexpected Human-generated attribution`);
   if (page === "index.html") {
     assert.equal(labels.length, 0, "The introduction must not have an AI-generated label");
-    assert.equal(plainText(main), "Coming soon", "The introduction must contain only Coming soon");
+    assert(plainText(main).includes("Chainjump is an intent-based swap protocol for Ethereum to Monero swaps."),
+      "The docs homepage must publish the protocol introduction");
   } else if (humanPages.has(page)) {
     assert.equal(labels.length, 0, `${page}: a human-generated page must not have an AI-generated label`);
     assert(/data-docs-human-label[^>]*>Human-generated<\//.test(main), `${page}: attribution text changed`);
@@ -117,4 +118,4 @@ for (const page of pages) {
   }
 }
 
-console.log(`Validated ${pages.length - redirectFiles.size} documentation pages, ${redirectFiles.size} redirects, authorship labels, blank introduction, links, CSP, built assets, and the security public key.`);
+console.log(`Validated ${pages.length - redirectFiles.size} documentation pages, ${redirectFiles.size} redirects, authorship labels, introduction, links, CSP, built assets, and the security public key.`);

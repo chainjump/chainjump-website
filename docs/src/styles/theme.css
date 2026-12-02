@@ -186,6 +186,10 @@ site-search dialog {
   overflow-wrap: anywhere;
 }
 
+.swap-comparison td {
+  overflow-wrap: normal;
+}
+
 @media (min-width: 50rem) {
   .docs-header > site-search {
     width: min(100%, 24rem);
