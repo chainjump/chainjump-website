@@ -14,17 +14,88 @@ Summary: user interacts with the Ethereum contract to create an intent. Intent c
 Readers: you know there are many ways to exchange Monero. Comparison:
 
 <div class="swap-comparison" role="region" aria-label="Swap comparison" tabindex="0">
-
-|   |Chainjump| Atomic swap (Eigenwallet etc)|Multisig-based P2P exchanges (Haveno/Bisq etc)| Centralised swappers (FixedFloat etc)| Centralised exchanges (KuCoin etc) | Centralised bridges (Wagyu etc) |
-|---|---|---|---|---|---|---|
-|Trustless?| Yes | Yes | No (arbitrators required) | No | No | No |
-|Download required?| No | Yes | Yes | No | No | No |
-|Swap time| 1-2 minutes | 10-60 minutes | 10+ minutes, worst case hours or days | 5 minutes to hours | Instant | 5-20 minutes
-|Protocol fees| 0 | 0 | 0.8% | 0.5%-5% | ~0.1% | 2% |
-|KYC?| No | No | Possible | Yes | Yes | No |
-|Safety| Good | Good | Bad | Bad | Bad | Bad |
-|Free option problem?| No | Yes | Yes | Yes | No | No |
-
+  <table aria-label="Swap comparison">
+    <caption>
+      <span id="swap-favorable">Favorable</span>
+      <span id="swap-unfavorable">Unfavorable</span>
+    </caption>
+    <thead>
+      <tr>
+        <td></td>
+        <th scope="col">Chainjump</th>
+        <th scope="col">Atomic swap (Eigenwallet etc)</th>
+        <th scope="col">Multisig-based P2P exchanges (Haveno/Bisq etc)</th>
+        <th scope="col">Centralised swappers (FixedFloat etc)</th>
+        <th scope="col">Centralised exchanges (KuCoin etc)</th>
+        <th scope="col">Centralised bridges (Wagyu etc)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Trustless?</th>
+        <td aria-describedby="swap-favorable">Yes</td>
+        <td aria-describedby="swap-favorable">Yes</td>
+        <td aria-describedby="swap-unfavorable">No (arbitrators required)</td>
+        <td aria-describedby="swap-unfavorable">No</td>
+        <td aria-describedby="swap-unfavorable">No</td>
+        <td aria-describedby="swap-unfavorable">No</td>
+      </tr>
+      <tr>
+        <th scope="row">Download required?</th>
+        <td aria-describedby="swap-favorable">No</td>
+        <td aria-describedby="swap-unfavorable">Yes</td>
+        <td aria-describedby="swap-unfavorable">Yes</td>
+        <td aria-describedby="swap-favorable">No</td>
+        <td aria-describedby="swap-favorable">No</td>
+        <td aria-describedby="swap-favorable">No</td>
+      </tr>
+      <tr>
+        <th scope="row">Swap time</th>
+        <td aria-describedby="swap-favorable">1-2 minutes</td>
+        <td aria-describedby="swap-unfavorable">10-60 minutes</td>
+        <td aria-describedby="swap-unfavorable">10+ minutes, worst case hours or days</td>
+        <td aria-describedby="swap-unfavorable">5 minutes to hours</td>
+        <td aria-describedby="swap-favorable">Instant</td>
+        <td aria-describedby="swap-unfavorable">5-20 minutes</td>
+      </tr>
+      <tr>
+        <th scope="row">Protocol fees</th>
+        <td aria-describedby="swap-favorable">0</td>
+        <td aria-describedby="swap-favorable">0</td>
+        <td aria-describedby="swap-unfavorable">0.8%</td>
+        <td aria-describedby="swap-unfavorable">0.5%-5%</td>
+        <td aria-describedby="swap-unfavorable">~0.1%</td>
+        <td aria-describedby="swap-unfavorable">2%</td>
+      </tr>
+      <tr>
+        <th scope="row">KYC?</th>
+        <td aria-describedby="swap-favorable">No</td>
+        <td aria-describedby="swap-favorable">No</td>
+        <td aria-describedby="swap-unfavorable">Possible</td>
+        <td aria-describedby="swap-unfavorable">Yes</td>
+        <td aria-describedby="swap-unfavorable">Yes</td>
+        <td aria-describedby="swap-favorable">No</td>
+      </tr>
+      <tr>
+        <th scope="row">Safety</th>
+        <td aria-describedby="swap-favorable">Good</td>
+        <td aria-describedby="swap-favorable">Good</td>
+        <td aria-describedby="swap-unfavorable">Bad</td>
+        <td aria-describedby="swap-unfavorable">Bad</td>
+        <td aria-describedby="swap-unfavorable">Bad</td>
+        <td aria-describedby="swap-unfavorable">Bad</td>
+      </tr>
+      <tr>
+        <th scope="row">Free option problem?</th>
+        <td aria-describedby="swap-favorable">No</td>
+        <td aria-describedby="swap-unfavorable">Yes</td>
+        <td aria-describedby="swap-unfavorable">Yes</td>
+        <td aria-describedby="swap-unfavorable">Yes</td>
+        <td aria-describedby="swap-favorable">No</td>
+        <td aria-describedby="swap-favorable">No</td>
+      </tr>
+    </tbody>
+  </table>
 </div>
 
 Chainjump delivers CEX-tier experience without KYC, high fees, long waits. Better than all non-CEX options.

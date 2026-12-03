@@ -190,6 +190,40 @@ site-search dialog {
   overflow-wrap: normal;
 }
 
+.swap-comparison caption {
+  padding-block-end: 0.625rem;
+  text-align: start;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.swap-comparison caption span + span {
+  margin-inline-start: 1rem;
+}
+
+.swap-comparison :is(#swap-favorable, [aria-describedby="swap-favorable"]) {
+  --rating-mark: "✓\00a0";
+  --rating-fill: var(--accent-soft);
+  color: var(--accent);
+}
+
+.swap-comparison :is(#swap-unfavorable, [aria-describedby="swap-unfavorable"]) {
+  --rating-mark: "✕\00a0";
+  --rating-fill: var(--danger-soft);
+  color: var(--danger);
+}
+
+.swap-comparison td[aria-describedby] {
+  background-color: var(--rating-fill);
+  box-shadow: inset 1px 0 var(--paper);
+}
+
+.swap-comparison :is(caption span, td[aria-describedby])::before {
+  content: var(--rating-mark);
+  content: var(--rating-mark) / "";
+  font-weight: 700;
+}
+
 @media screen {
   .docs-introduction .sl-container {
     margin-inline: auto;
@@ -223,7 +257,7 @@ site-search dialog {
     }
 
     .swap-comparison :is(th, td) {
-      padding-inline: clamp(0.375rem, 1cqi, 0.875rem);
+      padding-inline: clamp(0.375rem, 0.9cqi, 0.875rem);
     }
   }
 }

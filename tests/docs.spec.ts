@@ -131,6 +131,33 @@ test.describe("without JavaScript", () => {
     await expect(page.getByRole("link", { name: "Introduction", exact: true })).toBeVisible();
   });
 
+  test("each swap comparison value has the highlight for its property", async ({ page }) => {
+    await page.goto("/");
+    const table = page.getByRole("table", { name: "Swap comparison" });
+    const favorableValues = {
+      "Trustless?": ["Yes"],
+      "Download required?": ["No"],
+      "Swap time": ["1-2 minutes", "Instant"],
+      "Protocol fees": ["0"],
+      "KYC?": ["No"],
+      "Safety": ["Good"],
+      "Free option problem?": ["No"],
+    };
+    for (const [property, favorable] of Object.entries(favorableValues)) {
+      const row = table.getByRole("row").filter({ has: page.getByRole("rowheader", { name: property, exact: true }) });
+      const cells = row.getByRole("cell");
+      await expect(cells).toHaveCount(6);
+      for (const cell of await cells.all()) {
+        const rating = favorable.includes(await cell.innerText()) ? "Favorable" : "Unfavorable";
+        await expect(cell).toHaveAccessibleDescription(rating);
+      }
+    }
+    await expect(table.getByRole("cell", { name: "Good", exact: true }).first())
+      .toHaveCSS("background-color", "rgb(229, 241, 235)");
+    await expect(table.getByRole("cell", { name: "Bad", exact: true }).first())
+      .toHaveCSS("background-color", "rgb(252, 235, 234)");
+  });
+
   test("retired articles redirect to retained sections and leave the sidebar", async ({ page }) => {
     for (const [from, to] of Object.entries(redirects)) {
       await page.goto(`${from}#old-section`);
@@ -173,7 +200,7 @@ test("the docs homepage serves the protocol introduction", async ({ page }) => {
 test("the Introduction centers its wide comparison and uses a collapsible section menu", async ({ page }) => {
   await page.goto("/");
   const comparison = page.getByRole("region", { name: "Swap comparison" });
-  for (const width of [1152, 1440, 1920]) {
+  for (const width of [768, 1024, 1152, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     const navRight = await page.locator("#starlight__sidebar").evaluate((el) => el.getBoundingClientRect().right);
     const center = (navRight + width) / 2;
@@ -181,7 +208,7 @@ test("the Introduction centers its wide comparison and uses a collapsible sectio
     const prose = (await page.locator(".sl-markdown-content > p").first().boundingBox())!;
     expect(table.x + table.width / 2, `table center at ${width}px`).toBeCloseTo(center, 0);
     expect(prose.x + prose.width / 2, `prose center at ${width}px`).toBeCloseTo(center, 0);
-    expect(table.width).toBeGreaterThan(prose.width);
+    if (width >= 1152) expect(table.width).toBeGreaterThan(prose.width);
     expect(await comparison.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
   }
 
