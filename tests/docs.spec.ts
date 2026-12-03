@@ -170,17 +170,36 @@ test("the docs homepage serves the protocol introduction", async ({ page }) => {
   await expect(article.locator("pre code")).toHaveText(publicKey, { useInnerText: true });
 });
 
-test("the swap comparison extends beyond the prose and scrolls on small screens", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test("the Introduction centers its wide comparison and uses a collapsible section menu", async ({ page }) => {
   await page.goto("/");
   const comparison = page.getByRole("region", { name: "Swap comparison" });
-  const paragraph = page.locator(".sl-markdown-content > p").first();
-  const proseWidth = await paragraph.evaluate((p) => p.clientWidth);
-  const visibleWidth = await comparison.evaluate((region) => region.clientWidth);
-  expect(visibleWidth).toBeGreaterThan(proseWidth);
-  expect(await comparison.evaluate((region) => region.scrollWidth)).toBe(visibleWidth);
+  for (const width of [1152, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const navRight = await page.locator("#starlight__sidebar").evaluate((el) => el.getBoundingClientRect().right);
+    const center = (navRight + width) / 2;
+    const table = (await comparison.getByRole("table").boundingBox())!;
+    const prose = (await page.locator(".sl-markdown-content > p").first().boundingBox())!;
+    expect(table.x + table.width / 2, `table center at ${width}px`).toBeCloseTo(center, 0);
+    expect(prose.x + prose.width / 2, `prose center at ${width}px`).toBeCloseTo(center, 0);
+    expect(table.width).toBeGreaterThan(prose.width);
+    expect(await comparison.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
 
+  const menu = page.locator("mobile-starlight-toc");
+  await menu.locator("summary").click();
+  await menu.getByRole("link", { name: "Architecture", exact: true }).click();
+  await expect(page).toHaveURL(/\/#architecture$/);
+  await expect(menu.locator("details")).not.toHaveAttribute("open");
+  await expect(page.locator("#architecture")).toBeInViewport();
+
+  await page.goto("/guides/create-swap/");
+  await expect(page.locator(".right-sidebar-panel").getByRole("navigation")).toBeVisible();
+});
+
+test("the swap comparison scrolls independently on small screens", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const comparison = page.getByRole("region", { name: "Swap comparison" });
   await comparison.press("ArrowRight");
   await expect.poll(() => comparison.evaluate((region) => region.scrollLeft)).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);

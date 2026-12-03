@@ -1,0 +1,18 @@
+---
+import MobileTableOfContents from "@astrojs/starlight/components/MobileTableOfContents.astro";
+import TwoColumnContent from "@astrojs/starlight/components/TwoColumnContent.astro";
+
+const isIntroduction = Astro.url.pathname === import.meta.env.BASE_URL;
+---
+
+{isIntroduction ? (
+  <div class="main-pane docs-introduction">
+    <div class="print:hidden"><MobileTableOfContents /></div>
+    <slot />
+  </div>
+) : (
+  <TwoColumnContent>
+    <slot name="right-sidebar" slot="right-sidebar" />
+    <slot />
+  </TwoColumnContent>
+)}
