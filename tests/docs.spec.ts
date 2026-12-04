@@ -138,7 +138,7 @@ test.describe("without JavaScript", () => {
       "Trustless?": ["Yes"],
       "Download required?": ["No"],
       "Swap time": ["1-2 minutes", "Instant"],
-      "Protocol fees": ["0"],
+      "Protocol fees": ["0", "~0.1%"],
       "KYC?": ["No"],
       "Safety": ["Good"],
       "Free option problem?": ["No"],

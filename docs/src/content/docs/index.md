@@ -64,7 +64,7 @@ Readers: you know there are many ways to exchange Monero. Comparison:
         <td aria-describedby="swap-favorable">0</td>
         <td aria-describedby="swap-unfavorable">0.8%</td>
         <td aria-describedby="swap-unfavorable">0.5%-5%</td>
-        <td aria-describedby="swap-unfavorable">~0.1%</td>
+        <td aria-describedby="swap-favorable">~0.1%</td>
         <td aria-describedby="swap-unfavorable">2%</td>
       </tr>
       <tr>
