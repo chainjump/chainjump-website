@@ -31,11 +31,8 @@ One work result can cover several distinct payments. Difficulty targets are not 
 
 Security also depends on SP1 soundness, the verifier and cryptographic implementations. Solver operation requires trusted reads, private transaction delivery, available proving services, and durable state. Its supported reorganization model covers a tip replacement. These services must finish before the immutable deadline; a successful settlement has no reversal or administrator recovery path.
 
-Independent review is not required before real-fund deployment. Protocol,
-cryptographic, solver, economic and operational review is strongly recommended
-before large amounts of real funds are risked. No independent audit report is
-included in the source snapshot; technical proof and deployment checks remain
-required.
+The source snapshot includes no independent audit report. The deployment
+reference records the proof and contract checks. [Deployment](/reference/deployment/)
 
 ## Sources
 

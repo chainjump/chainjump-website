@@ -132,13 +132,9 @@ rollout. That rollout includes funding the solver, configuring its pricing and
 capacity for the website's quotes and size limit, and enabling bidding. The
 rehearsal used test budgets with the ETH profitability check disabled.
 
-Independent outside review remains deferred. It is strongly recommended before
-large amounts of real funds are risked, not required before real-fund deployment.
-Dependency findings belong in the solver's [security reference](https://github.com/chainjump/chainjump-solver/blob/main/SECURITY.md#dependency-advisories); an advisory
-match is distinct from a demonstrated exploit or an operator-imposed launch gate.
-No clean full dependency audit or independent-audit claim is made. The website's
-production-only npm audit was clean; build-tool findings remain visible in the raw
-audit and are not erased by this documentation cleanup.
+Independent review remains deferred. The website's production-only npm audit
+reported no findings. The full audit reported findings in build tools.
+[Solver dependency advisories](https://github.com/chainjump/chainjump-solver/blob/master/SECURITY.md#dependency-advisories)
 
 Public evidence remains under [release-evidence](release-evidence/), including the
 original failed attempts. Older narrative reports remain in Git history. Preserve

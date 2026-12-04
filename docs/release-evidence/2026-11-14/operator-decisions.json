@@ -1,6 +1,6 @@
 {
   "scope": "Small-budget release validation and halted service handoff",
-  "independent_review": "Deferred by operator; strongly recommended before large amounts of real funds are risked",
+  "independent_review": "Deferred by operator",
   "fully_funded_production_solver": "Deferred by operator",
   "public_swaps_enabled": false,
   "website_testing_limit_xmr": "2",
