@@ -152,10 +152,19 @@ test.describe("without JavaScript", () => {
         await expect(cell).toHaveAccessibleDescription(rating);
       }
     }
-    await expect(table.getByRole("cell", { name: "Good", exact: true }).first())
-      .toHaveCSS("background-color", "rgb(229, 241, 235)");
-    await expect(table.getByRole("cell", { name: "Bad", exact: true }).first())
-      .toHaveCSS("background-color", "rgb(252, 235, 234)");
+    for (const [value, rating, fill, ink] of [
+      ["Good", "Favorable", "rgb(189, 245, 215)", "rgb(15, 73, 52)"],
+      ["Bad", "Unfavorable", "rgb(161, 43, 53)", "rgb(255, 255, 255)"],
+    ]) {
+      const cell = table.getByRole("cell", { name: value, exact: true }).first();
+      const legend = table.locator("caption").getByText(rating, { exact: true });
+      for (const sample of [cell, legend]) {
+        await expect(sample).toHaveCSS("background-color", fill);
+        await expect(sample).toHaveCSS("color", ink);
+      }
+    }
+    await page.emulateMedia({ media: "print" });
+    await expect(table.getByRole("cell", { name: "Bad", exact: true }).first()).toHaveCSS("color", "rgb(0, 0, 0)");
   });
 
   test("retired articles redirect to retained sections and leave the sidebar", async ({ page }) => {

@@ -197,24 +197,30 @@ site-search dialog {
   font-weight: 600;
 }
 
-.swap-comparison caption span + span {
-  margin-inline-start: 1rem;
+.swap-comparison caption span {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
 }
 
+.swap-comparison caption span + span {
+  margin-inline-start: 0.5rem;
+}
+
+/* Give the two ratings distinct lightness as well as hue. */
 .swap-comparison :is(#swap-favorable, [aria-describedby="swap-favorable"]) {
   --rating-mark: "✓\00a0";
-  --rating-fill: var(--accent-soft);
-  color: var(--accent);
+  background-color: var(--brand-highlight);
+  color: var(--accent-hover);
 }
 
 .swap-comparison :is(#swap-unfavorable, [aria-describedby="swap-unfavorable"]) {
   --rating-mark: "✕\00a0";
-  --rating-fill: var(--danger-soft);
-  color: var(--danger);
+  background-color: #a12b35;
+  color: var(--paper);
 }
 
 .swap-comparison td[aria-describedby] {
-  background-color: var(--rating-fill);
   box-shadow: inset 1px 0 var(--paper);
 }
 
@@ -222,6 +228,14 @@ site-search dialog {
   content: var(--rating-mark);
   content: var(--rating-mark) / "";
   font-weight: 700;
+}
+
+@media print {
+  /* Dark ink stays legible when the printer omits backgrounds. */
+  .swap-comparison :is(#swap-unfavorable, [aria-describedby="swap-unfavorable"]) {
+    background-color: color-mix(in srgb, var(--danger) 80%, var(--paper));
+    color: black;
+  }
 }
 
 @media screen {
