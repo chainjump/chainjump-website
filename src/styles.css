@@ -945,69 +945,66 @@ summary:focus-visible {
 }
 
 .review-route {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 12px;
-  align-items: center;
   padding: 17px;
   border-radius: 15px;
   background: var(--field);
 }
 
-.review-route > strong {
-  max-width: 100%;
-  font-size: clamp(17px, 5.3vw, 19px);
+.review-amounts {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: clamp(5px, 1.5vw, 12px);
+  font-size: clamp(17px, 5vw, 24px);
+  font-variant-numeric: tabular-nums;
   line-height: 1.2;
   letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
-.review-output {
+.review-amounts strong,
+.review-amounts output {
+  font-weight: 700;
+}
+
+.review-amounts strong {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: baseline;
+  gap: 0.25em;
   min-width: 0;
 }
 
-.review-route svg {
+.review-amounts strong span {
+  /* Full-precision amounts can scroll while both currency symbols stay in view. */
+  overflow-x: auto;
+  text-overflow: ellipsis;
+  scrollbar-width: thin;
+}
+
+.review-amounts svg {
   flex: none;
   width: 17px;
   height: 17px;
   color: var(--muted);
 }
 
-.review-received {
-  margin: 0;
+.review-minimum {
+  margin: 4px 0 0;
   text-align: right;
 }
 
-.review-received dt {
+.review-minimum dt {
+  display: inline;
   color: var(--muted);
   font-size: 12px;
 }
 
-.review-received dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.review-estimate dd {
-  margin: 3px 0 5px;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.15;
-}
-
-.review-minimum dt,
 .review-minimum dd {
   display: inline;
-}
-
-.review-minimum dd {
-  margin-inline-start: 4px;
+  margin: 0 0 0 4px;
   font-size: 13px;
   font-weight: 650;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -1493,8 +1490,7 @@ summary:focus-visible {
 }
 
 @media (max-width: 400px) {
-  .review-route { padding-inline: 14px; }
-  .review-received { text-align: left; }
+  .review-route { padding-inline: 10px; }
   .site-tabs button, .site-tabs a { padding: 0 6px; }
   .intent-layout { --card-padding: 17px; }
   .history-panel { padding: 17px; }

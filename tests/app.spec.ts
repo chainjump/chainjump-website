@@ -557,9 +557,24 @@ for (const tightSlippage of [false, true]) test(
     await page.getByRole("button", { name: "Review swap", exact: true }).click();
     const review = page.getByRole("dialog");
     const summary = review.getByRole("group", { name: "Swap summary" });
-    await expect(summary.getByText("0.02 ETH", { exact: true })).toBeVisible();
-    await expect(summary.getByRole("term")).toHaveText(["Estimated amount received", "Min received"]);
-    await expect(summary.getByRole("definition")).toHaveText(["0.096 XMR", tightSlippage ? "0.0965 XMR" : "0.0955 XMR"]);
+    const principal = summary.getByText("0.02 ETH", { exact: true });
+    const estimate = summary.getByLabel("Estimated XMR received");
+    const minimumReceived = summary.getByRole("definition");
+    await expect(principal).toBeVisible();
+    await expect(estimate).toHaveText("0.096 XMR");
+    await expect(summary.getByText("Estimated amount received", { exact: true })).toHaveCount(0);
+    await expect(summary.getByRole("term")).toHaveText("Min received");
+    await expect(minimumReceived).toHaveText(tightSlippage ? "0.0965 XMR" : "0.0955 XMR");
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(estimate).toHaveCSS("font-size", await principal.evaluate((element) => getComputedStyle(element).fontSize));
+      const [ethBox, xmrBox, minimumBox] = await Promise.all([
+        principal.boundingBox(), estimate.boundingBox(), minimumReceived.boundingBox(),
+      ]);
+      expect(xmrBox!.y).toBeCloseTo(ethBox!.y, 1);
+      expect(xmrBox!.x).toBeGreaterThan(ethBox!.x + ethBox!.width);
+      expect(minimumBox!.y).toBeGreaterThanOrEqual(xmrBox!.y + xmrBox!.height);
+    }
     await expect(review.locator(".review-quote")).toContainText(`${tightSlippage ? "0.5" : "1.5"}% slippage applied`);
     await expect(review.locator(".review-quote")).toContainText("0.003 XMR fixed deduction");
     await expect(review.getByRole("alert")).toHaveCount(tightSlippage ? 1 : 0);

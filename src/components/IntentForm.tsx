@@ -285,6 +285,7 @@ function ReviewDialog({
   onClose: () => void;
   onSubmit: () => void;
 }) {
+  const ethAmount = formatEthAmount(snapshot.ethPrincipal, 18);
   const estimatedXmr = calculatePreviewXmr(snapshot.ethPrincipal, snapshot.quote);
 
   return (
@@ -304,20 +305,15 @@ function ReviewDialog({
         </div>
 
         <div className="review-route" role="group" aria-label="Swap summary">
-          <strong>{formatEthAmount(snapshot.ethPrincipal, 18)} ETH</strong>
-          <div className="review-output">
+          <div className="review-amounts">
+            <strong><span title={ethAmount}>{ethAmount}</span> ETH</strong>
             <ArrowRightIcon />
-            <dl className="review-received">
-              <div className="review-estimate">
-                <dt>Estimated amount received</dt>
-                <dd>{formatXmrAmount(estimatedXmr)} XMR</dd>
-              </div>
-              <div className="review-minimum">
-                <dt>Min received</dt>
-                <dd>{formatXmrAmount(snapshot.minimumXmrAmount)} XMR</dd>
-              </div>
-            </dl>
+            <output aria-label="Estimated XMR received">{formatXmrAmount(estimatedXmr)} XMR</output>
           </div>
+          <dl className="review-minimum">
+            <dt>Min received</dt>
+            <dd>{formatXmrAmount(snapshot.minimumXmrAmount)} XMR</dd>
+          </dl>
         </div>
 
         <div className="review-quote">
@@ -359,7 +355,7 @@ function ReviewDialog({
             ? (transactionHash ? "Confirming on Ethereum…" : "Confirm in wallet…")
             : transactionHash
               ? "Check again"
-              : `Create intent · ${formatEthAmount(snapshot.ethPrincipal, 18)} ETH`}
+              : `Create intent · ${ethAmount} ETH`}
           {!submitting ? <ArrowRightIcon /> : <span className="button-spinner" />}
         </button>
       </section>
