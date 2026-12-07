@@ -556,7 +556,10 @@ for (const tightSlippage of [false, true]) test(
     await expect(page.getByLabel("Minimum XMR received")).toHaveText(tightSlippage ? "0.0965" : "0.0955");
     await page.getByRole("button", { name: "Review swap", exact: true }).click();
     const review = page.getByRole("dialog");
-    await expect(review.getByLabel("Swap summary")).toContainText(`${tightSlippage ? "0.0965" : "0.0955"} XMR`);
+    const summary = review.getByRole("group", { name: "Swap summary" });
+    await expect(summary.getByText("0.02 ETH", { exact: true })).toBeVisible();
+    await expect(summary.getByRole("term")).toHaveText(["Estimated amount received", "Min received"]);
+    await expect(summary.getByRole("definition")).toHaveText(["0.096 XMR", tightSlippage ? "0.0965 XMR" : "0.0955 XMR"]);
     await expect(review.locator(".review-quote")).toContainText(`${tightSlippage ? "0.5" : "1.5"}% slippage applied`);
     await expect(review.locator(".review-quote")).toContainText("0.003 XMR fixed deduction");
     await expect(review.getByRole("alert")).toHaveCount(tightSlippage ? 1 : 0);

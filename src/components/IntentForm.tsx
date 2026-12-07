@@ -285,6 +285,8 @@ function ReviewDialog({
   onClose: () => void;
   onSubmit: () => void;
 }) {
+  const estimatedXmr = calculatePreviewXmr(snapshot.ethPrincipal, snapshot.quote);
+
   return (
     <div className="dialog-backdrop" role="presentation" onMouseDown={submitting ? undefined : onClose}>
       <section
@@ -301,10 +303,21 @@ function ReviewDialog({
           <button className="dialog-close" type="button" onClick={onClose} disabled={submitting} aria-label="Close review">×</button>
         </div>
 
-        <div className="review-route" aria-label="Swap summary">
-          <div><span>You escrow</span><strong>{formatEthAmount(snapshot.ethPrincipal, 18)} ETH</strong></div>
-          <ArrowRightIcon />
-          <div><span>You receive at least</span><strong>{formatXmrAmount(snapshot.minimumXmrAmount)} XMR</strong></div>
+        <div className="review-route" role="group" aria-label="Swap summary">
+          <strong>{formatEthAmount(snapshot.ethPrincipal, 18)} ETH</strong>
+          <div className="review-output">
+            <ArrowRightIcon />
+            <dl className="review-received">
+              <div className="review-estimate">
+                <dt>Estimated amount received</dt>
+                <dd>{formatXmrAmount(estimatedXmr)} XMR</dd>
+              </div>
+              <div className="review-minimum">
+                <dt>Min received</dt>
+                <dd>{formatXmrAmount(snapshot.minimumXmrAmount)} XMR</dd>
+              </div>
+            </dl>
+          </div>
         </div>
 
         <div className="review-quote">
@@ -316,7 +329,7 @@ function ReviewDialog({
           </span>
         </div>
 
-        {snapshot.minimumXmrAmount > calculatePreviewXmr(snapshot.ethPrincipal, snapshot.quote) ? (
+        {snapshot.minimumXmrAmount > estimatedXmr ? (
           <p className="form-message warning" role="alert">{MINIMUM_ABOVE_PREVIEW_WARNING}</p>
         ) : null}
 

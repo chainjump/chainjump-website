@@ -945,37 +945,70 @@ summary:focus-visible {
 }
 
 .review-route {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 12px;
   align-items: center;
   padding: 17px;
   border-radius: 15px;
   background: var(--field);
 }
 
-.review-route > div:last-child {
-  text-align: right;
+.review-route > strong {
+  max-width: 100%;
+  font-size: clamp(17px, 5.3vw, 19px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 
-.review-route span,
-.review-quote span {
-  display: block;
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 650;
-}
-
-.review-route strong {
-  display: block;
-  margin-top: 5px;
-  font-size: 15px;
+.review-output {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 
 .review-route svg {
+  flex: none;
   width: 17px;
   height: 17px;
   color: var(--muted);
+}
+
+.review-received {
+  margin: 0;
+  text-align: right;
+}
+
+.review-received dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.review-received dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-estimate dd {
+  margin: 3px 0 5px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.review-minimum dt,
+.review-minimum dd {
+  display: inline;
+}
+
+.review-minimum dd {
+  margin-inline-start: 4px;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
 }
 
 .review-quote {
@@ -984,6 +1017,13 @@ summary:focus-visible {
   justify-content: space-between;
   padding: 10px 2px 14px;
   border-bottom: 1px solid var(--line);
+}
+
+.review-quote span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 650;
 }
 
 .review-quote strong {
@@ -1453,6 +1493,8 @@ summary:focus-visible {
 }
 
 @media (max-width: 400px) {
+  .review-route { padding-inline: 14px; }
+  .review-received { text-align: left; }
   .site-tabs button, .site-tabs a { padding: 0 6px; }
   .intent-layout { --card-padding: 17px; }
   .history-panel { padding: 17px; }
