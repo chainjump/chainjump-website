@@ -255,7 +255,7 @@ export default function App() {
   return (
     <div className="site-shell" id="top">
       <header className="site-header">
-        <Brand />
+        <Brand onSwap={() => selectTab("swap")} />
         <nav className="site-tabs" aria-label="Primary navigation">
           <button type="button" className={activeTab === "swap" ? "active" : ""} onClick={() => selectTab("swap")}>Swap</button>
           <button type="button" className={activeTab === "history" ? "active" : ""} onClick={() => selectTab("history")}>History</button>

@@ -191,7 +191,11 @@ for (const width of [1280, 320]) test(`mainnet testing notice gates new swaps wi
   await expect(amount).toBeFocused();
   await amount.fill("0.01");
   await navigation.getByRole("button", { name: "History", exact: true }).click();
-  await navigation.getByRole("button", { name: "Swap", exact: true }).click();
+  const home = page.getByRole("link", { name: "Chainjump home" });
+  const brandTarget = width === 320 ? home.locator(".brand-mark") : home.getByText("chainjump", { exact: true });
+  await brandTarget.click();
+  await expect(page).toHaveURL(/#swap$/);
+  await expect(amount).toBeVisible();
   await expect(notice).toHaveCount(0);
   await expect(amount).toHaveValue("0.01");
   await page.reload();
@@ -1077,5 +1081,7 @@ test.describe("without JavaScript", () => {
     );
     const docsLink = page.locator(".noscript-card").getByRole("link", { name: "Read the docs." });
     await expect(docsLink).toHaveAttribute("href", "https://docs.chainjump.org");
+    await page.getByRole("link", { name: "Chainjump home" }).click();
+    await expect(page).toHaveURL(/#swap$/);
   });
 });
