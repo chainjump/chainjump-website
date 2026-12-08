@@ -226,11 +226,9 @@ This process is wholly decentralised: same as Monero upgrades.
 
 ## Further
 
-If you identify a significant problem in description (not known assumptions, already solved in implementation, or complicated output key griefing), a small reward might be given.
+If you identify a significant problem in protocol or code (not known assumptions, already solved in implementation, or complicated output key griefing), there is a [bug bounty](https://docs.chainjump.org/bug-bounty/) with up to $2,000 reward.
 
 The implementation is live at https://chainjump.org. The source code: https://github.com/chainjump/.
-
-There is a [bug bounty](https://docs.chainjump.org/bug-bounty/) with up to $2,000 reward.
 
 If you understand the protocol, you realise: nothing is specific to Monero. Any proof of work coin can be substituted, the security only relies on proof of work.
 
