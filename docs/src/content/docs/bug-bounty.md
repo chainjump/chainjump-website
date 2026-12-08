@@ -19,7 +19,9 @@ A working, executable proof-of-concept is recommended and may be required if the
 
 ## Rewards in scope
 
-### <span id="chainjump"></span>[chainjump](https://github.com/chainjump/chainjump) (at commit [f15a5a5](https://github.com/chainjump/chainjump/commit/f15a5a5b7409d968e8c10b6382ae7f2ced364870))
+### [chainjump](https://etherscan.io/address/0x73f27b7eec07f16ffd2919509093f57a0178d6fa#code "View the Ethereum mainnet contract on Etherscan")
+
+See the [Chainjump repository](https://github.com/chainjump/chainjump) for reference.
 
 This section assumes arbitrary solver behavior and findings must be independent of the chainjump-solver implementation.
 
@@ -36,7 +38,7 @@ $500 reward
 - Solver losing bond
 - Griefing, where one party loses funds while the other party also loses or must spend funds (exceptions apply)
 
-### <span id="chainjump-solver"></span>[chainjump-solver](https://github.com/chainjump/chainjump-solver) (at commit [9371e74](https://github.com/chainjump/chainjump-solver/commit/9371e74ffcd9f387ec0f19c655a4b66cfa88e531))
+### [chainjump-solver](https://github.com/chainjump/chainjump-solver)
 
 This section covers bugs specifically in the solver implementation, even though its scope is similar.
 
@@ -63,7 +65,7 @@ $200 reward
 - Freezing the solver or preventing new requests from being satisfied (e.g. with a malformed intent. If this enables higher scopes, it is valid for those)
 - Wrong default configuration
 
-### <span id="chainjump-website"></span>[chainjump-website](https://github.com/chainjump/chainjump-website) (at commit [f96d46a](https://github.com/chainjump/chainjump-website/commit/f96d46ab519c8cd1a356e08d0be92a712b59e8e3))
+### [chainjump-website](https://github.com/chainjump/chainjump-website)
 
 #### Critical
 

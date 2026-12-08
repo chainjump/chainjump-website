@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdir, readFile, stat } from "node:fs/promises";
 import redirects from "../docs/redirects.mjs";
+import deployment from "../src/lib/fixtures/mainnet-deployment.json" with { type: "json" };
 
 const output = new URL("../build/", import.meta.url);
 const files = await readdir(output, { recursive: true });
@@ -91,6 +92,8 @@ for (const page of pages) {
         "Bug bounty must preserve the human-provided reporting requirements");
       assert(main.includes('<a href="https://chainjump.org/security-pgp-key.txt">PGP KEY</a>'),
         "PGP KEY must link to the public text file on the website");
+      assert(main.includes(`href="https://etherscan.io/address/${deployment.address}#code"`),
+        "The bug bounty must link to the current Chainjump contract on Etherscan");
     }
   } else {
     assert.equal(labels.length, 1, `${page}: exactly one AI-generated label is required`);
