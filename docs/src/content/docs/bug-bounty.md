@@ -19,9 +19,7 @@ A working, executable proof-of-concept is recommended and may be required if the
 
 ## Rewards in scope
 
-### [chainjump](https://etherscan.io/address/0x73f27b7eec07f16ffd2919509093f57a0178d6fa#code "View the Ethereum mainnet contract on Etherscan")
-
-See the [Chainjump repository](https://github.com/chainjump/chainjump) for reference.
+### <span id="chainjump"></span>[chainjump](https://github.com/chainjump/chainjump) (at [0x73f27b7eec07f16ffd2919509093f57a0178d6fa](https://etherscan.io/address/0x73f27b7eec07f16ffd2919509093f57a0178d6fa#code))
 
 This section assumes arbitrary solver behavior and findings must be independent of the chainjump-solver implementation.
 

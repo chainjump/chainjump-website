@@ -92,8 +92,8 @@ for (const page of pages) {
         "Bug bounty must preserve the human-provided reporting requirements");
       assert(main.includes('<a href="https://chainjump.org/security-pgp-key.txt">PGP KEY</a>'),
         "PGP KEY must link to the public text file on the website");
-      assert(main.includes(`href="https://etherscan.io/address/${deployment.address}#code"`),
-        "The bug bounty must link to the current Chainjump contract on Etherscan");
+      assert(main.includes(`<a href="https://etherscan.io/address/${deployment.address}#code">${deployment.address}</a>`),
+        "The bug bounty must display the current Chainjump address and link it to Etherscan");
     }
   } else {
     assert.equal(labels.length, 1, `${page}: exactly one AI-generated label is required`);
