@@ -35,6 +35,6 @@ Continue with the [swap lifecycle](/protocol/lifecycle/) or the [proof specifica
 - [chainjump · SPECIFICATION.md](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/SPECIFICATION.md)
 - [chainjump · contracts/src/EthXmrIntentSwap.sol](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/contracts/src/EthXmrIntentSwap.sol)
 - [chainjump · program/src/main.rs](https://github.com/chainjump/chainjump/blob/fa9ee4cb7c37ffb76eb20be6e1ce6b952c0edc50/program/src/main.rs)
-- [chainjump-solver · README.md](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/README.md)
+- [chainjump-solver · README.md](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/README.md)
 - [chainjump-website · README.md](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/README.md)
-- [chainjump-solver · src/ethereum.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/ethereum.rs)
+- [chainjump-solver · src/ethereum.rs](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/src/ethereum.rs)

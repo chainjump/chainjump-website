@@ -1,6 +1,6 @@
 ---
 title: "Pricing and admission"
-description: "Weighted market pricing, risk limits, timing reserves, and bounded concurrent bidding."
+description: "How the solver compares market rates, calculates XMR bids, and checks funds and deadlines."
 sidebar:
   order: 1
 ---
@@ -12,15 +12,15 @@ The solver bids only when pricing, payment preparation, funds, infrastructure, a
 ```text
 USDT ratio = Binance ETH/USDT best bid ÷ Bitfinex XMR/USDT best ask
 USD ratio  = Kraken ETH/USD best bid ÷ Kraken XMR/USD best ask
-R          = (USDT ratio + USD ratio) ÷ 2
+R          = min(USDT ratio, USD ratio)
 bid = floor(principal × R × multiplier) − fixed XMR subtraction
 ```
 
-Ratios use checked rational arithmetic with eight-decimal market-price precision. Floor once into piconero before subtracting. The example uses **0.99** and **0.003 XMR**; these are operator terms, not protocol fees.
+The solver uses the **lower XMR-per-ETH rate** from the two markets. It compares the ratios without rounding, using market prices with up to eight decimal places. With the example settings it multiplies the principal by that rate and **0.99**, rounds down once to whole piconero, then subtracts **0.003 XMR**.
 
-The website uses Kraken last-trade prices for its preview and the user's minimum. The solver uses the current best bids and asks and gives each ratio **50%** weight. Their difference may be at most **2% of the lower ratio**. Exactly 2% passes. A minute with no trades can still supply a valid bid or ask.
+Both rates must be available. The [`pricing.maximum_divergence_percent` setting](/solvers/setup/configuration/#pricing) limits the difference as a percentage of the lower rate. The default allows a gap of up to and including **8%**. If either rate is unavailable or the gap exceeds the limit, the solver pauses new bids and continues processing signed bids. The pricing check passes again automatically once both rates are available and within the limit.
 
-If either ratio is unavailable or the difference exceeds 2%, new bids pause until both ratios pass again. The solver continues processing signed bids. Binance and Bitfinex ticker timestamps may be at most **60 seconds** old or **30 seconds** ahead. The solver also checks the age of its combined quote before committing a bid.
+The website uses Kraken last-trade prices for its preview and the user's minimum. The solver uses the current best bids and asks, which can remain valid during a minute with no trades. Binance and Bitfinex ticker timestamps may be at most **60 seconds** old or **30 seconds** ahead. The solver also checks the age of its quote before committing a bid.
 
 ## Admission and reserves
 
@@ -61,10 +61,10 @@ Payment reservation, nonce allocation, signing, persistence, and initial broadca
 
 ## Sources
 
-- [chainjump-solver · src/pricing.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/pricing.rs)
-- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/preflight.rs)
-- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/config.rs)
-- [chainjump-solver · src/admission.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/admission.rs)
-- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/runner.rs)
-- [chainjump-solver · docs/BID_PIPELINING.md](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/docs/BID_PIPELINING.md)
-- [chainjump-solver · src/workflow.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/workflow.rs)
+- [chainjump-solver · src/pricing.rs](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/src/pricing.rs)
+- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/src/preflight.rs)
+- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/src/config.rs)
+- [chainjump-solver · src/admission.rs](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/src/admission.rs)
+- [chainjump-solver · src/runner.rs](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/src/runner.rs)
+- [chainjump-solver · docs/BID_PIPELINING.md](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/docs/BID_PIPELINING.md)
+- [chainjump-solver · src/workflow.rs](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/src/workflow.rs)

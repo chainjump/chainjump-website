@@ -43,8 +43,8 @@ Stop the runner before manual inspection or configuration changes. Protect backu
 
 ## Sources
 
-- [chainjump-solver · src/logging.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/logging.rs)
-- [chainjump-solver · src/state.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/state.rs)
-- [chainjump-solver · src/artifacts.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/artifacts.rs)
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/config/example.toml)
-- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/docs/OPERATIONS.md)
+- [chainjump-solver · src/logging.rs](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/src/logging.rs)
+- [chainjump-solver · src/state.rs](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/src/state.rs)
+- [chainjump-solver · src/artifacts.rs](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/src/artifacts.rs)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/config/example.toml)
+- [chainjump-solver · docs/OPERATIONS.md](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/docs/OPERATIONS.md)

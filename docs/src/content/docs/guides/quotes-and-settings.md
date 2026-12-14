@@ -43,5 +43,5 @@ The deadline is the creation block timestamp plus **61 seconds plus the window**
 - [chainjump-website · src/lib/monero-network.ts](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/src/lib/monero-network.ts)
 - [chainjump-website · src/components/IntentForm.tsx](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/src/components/IntentForm.tsx)
 - [chainjump-website · server/kraken-quote-cache.mjs](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/server/kraken-quote-cache.mjs)
-- [chainjump-solver · src/pricing.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/pricing.rs)
+- [chainjump-solver · src/pricing.rs](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/src/pricing.rs)
 - [chainjump-website · src/lib/amounts.ts](https://github.com/chainjump/chainjump-website/blob/23a223dc3c9e26213496a2a1e9bd5a11871b8327/src/lib/amounts.ts)

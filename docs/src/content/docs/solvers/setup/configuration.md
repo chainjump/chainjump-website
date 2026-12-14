@@ -66,7 +66,8 @@ Validate with `check-config`, and separately qualify [RPC behavior](/solvers/set
 | `poll_seconds` | `2` | Candidate discovery and retry polling cadence. |
 | `refresh_seconds` | `5` | Separate refresh interval for successfully cached market prices. |
 | `request_timeout_seconds` | `10` | Market HTTP request timeout. |
-| `bid_price_multiplier` | `"0.99"` | Exact multiplier applied to the weighted ETH/XMR ratio. |
+| `maximum_divergence_percent` | `8` | Largest allowed gap between the two XMR-per-ETH rates, as a whole percent of the lower rate. Accepts 0 through 100 inclusive. Defaults to 8 if omitted. |
+| `bid_price_multiplier` | `"0.99"` | Required multiplier applied to the lower XMR-per-ETH rate. |
 | `bid_fixed_subtraction_xmr` | `"0.003"` | Nominal XMR deduction after the final piconero floor; not a protocol fee. |
 
 ## Policy
@@ -121,6 +122,6 @@ Stop the runner before edits; signed transactions and proof requests keep their 
 
 ## Sources
 
-- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/config/example.toml)
-- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/config.rs)
-- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/9371e74ffcd9f387ec0f19c655a4b66cfa88e531/src/preflight.rs)
+- [chainjump-solver · config/example.toml](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/config/example.toml)
+- [chainjump-solver · src/config.rs](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/src/config.rs)
+- [chainjump-solver · src/preflight.rs](https://github.com/chainjump/chainjump-solver/blob/49542033274110bbb7086557ef820d3cf86b9741/src/preflight.rs)

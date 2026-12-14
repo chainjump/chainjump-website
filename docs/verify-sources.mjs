@@ -85,11 +85,19 @@ const configDocs = documents.get("solvers/setup/configuration");
 const installation = documents.get("solvers/setup/installation");
 const solverBuild = JSON.parse(await readFile(new URL(snapshot.solverBuildEvidence, import.meta.url), "utf8"));
 assert.equal(solverBuild.result, "verified");
-for (const repo of ["chainjump", "chainjump-solver", "randomx-sp1"]) {
-  const revision = solverBuild.revisions[repo.replaceAll("-", "_")];
-  assert.match(revision, /^[a-f0-9]{40}$/);
-  assert(installation.includes(`git -C ${repo} checkout --detach ${revision}`),
-    `Installation must check out the verified ${repo} build revision`);
+assert.match(solverBuild.revisions.chainjump_solver, /^[a-f0-9]{40}$/);
+const deploymentGuide = sources.get("chainjump-solver:docs/FRESH_DEPLOYMENT.md");
+for (const guide of [installation, deploymentGuide]) {
+  assert(guide.includes(solverBuild.revisions.chainjump_solver.slice(0, 7)), "Identify the historical solver build");
+  assert(guide.includes("git clone --branch main git@github.com:chainjump/chainjump-solver.git"));
+  assert(!guide.includes("git -C chainjump-solver checkout --detach"), "Keep the solver on main");
+  assert(guide.includes("git switch main &&\ngit pull --ff-only origin main"), "Update existing checkouts on main");
+  for (const repo of ["chainjump", "randomx-sp1"]) {
+    const revision = solverBuild.revisions[repo.replaceAll("-", "_")];
+    assert.match(revision, /^[a-f0-9]{40}$/);
+    assert(guide.includes(`git -C ${repo} checkout --detach ${revision}`),
+      `Installation must check out the verified ${repo} build revision`);
+  }
 }
 let section;
 let fields = 0;
