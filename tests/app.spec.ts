@@ -229,7 +229,6 @@ for (const gatewayAvailable of [true, false]) test(
     if (gatewayAvailable) {
       const review = page.getByRole("dialog");
       await expect(review).toBeVisible();
-      await review.getByRole("checkbox").check();
       await emitWalletEvent(page, "chainChanged", "0xa");
       await review.locator(".review-submit").click();
       await expect(review.getByText(/Reconnect the reviewed wallet on Ethereum mainnet/)).toBeVisible();
@@ -578,8 +577,10 @@ for (const tightSlippage of [false, true]) test(
     await expect(review.locator(".review-quote")).toContainText(`${tightSlippage ? "0.5" : "1.5"}% slippage applied`);
     await expect(review.locator(".review-quote")).toContainText("0.003 XMR fixed deduction");
     await expect(review.getByRole("alert")).toHaveCount(tightSlippage ? 1 : 0);
-    await review.getByRole("checkbox").check();
-    await review.locator(".review-submit").click();
+    await expect(review.getByRole("checkbox")).toHaveCount(0);
+    const createIntent = review.getByRole("button", { name: /Create intent/ });
+    await expect(createIntent).toBeEnabled();
+    await createIntent.click();
     await expect.poll(() => page.evaluate(() => (window as unknown as { walletTransactions: unknown[] }).walletTransactions.length)).toBe(1);
     const [transaction] = await page.evaluate(() => (window as unknown as {
       walletTransactions: { to: Hex; data: Hex; value: Hex }[];
@@ -775,7 +776,7 @@ for (const phase of ["review", "signing"]) test(`rechecks the 1 XMR limit agains
   );
   if (phase === "signing") {
     await page.getByRole("button", { name: "Review swap", exact: true }).click();
-    await page.getByRole("dialog").getByRole("checkbox").check();
+    await expect(page.getByRole("dialog").getByRole("button", { name: /Create intent/ })).toBeEnabled();
   }
   ethPrice = "3000";
   await page.getByRole("button", { name: phase === "review" ? "Review swap" : /Create intent/, exact: phase === "review" }).click();

@@ -37,7 +37,6 @@ import type { PendingTransactionSubmission } from "../lib/pending-transactions";
 import { rpcRetryAt } from "../lib/rpc-rate-limit";
 import {
   ArrowRightIcon,
-  CheckIcon,
   EthereumIcon,
   GearIcon,
   MoneroIcon,
@@ -270,8 +269,6 @@ function ReviewDialog({
   submitting,
   transactionHash,
   submitError,
-  risksApproved,
-  onRisksApproved,
   onClose,
   onSubmit,
 }: {
@@ -280,8 +277,6 @@ function ReviewDialog({
   submitting: boolean;
   transactionHash: Hash | null;
   submitError: string | null;
-  risksApproved: boolean;
-  onRisksApproved: (checked: boolean) => void;
   onClose: () => void;
   onSubmit: () => void;
 }) {
@@ -334,12 +329,6 @@ function ReviewDialog({
           <div><dt>Wallet</dt><dd>{account.slice(0, 8)}…{account.slice(-6)}</dd></div>
         </dl>
 
-        <label className="approval-row">
-          <input type="checkbox" checked={risksApproved} onChange={(event) => onRisksApproved(event.target.checked)} disabled={submitting || Boolean(transactionHash)} />
-          <span className="custom-check"><CheckIcon /></span>
-          <span>I understand the recipient address is public on Ethereum and Chainjump is experimental.</span>
-        </label>
-
         {submitError ? <p className="form-message error" role="alert">{submitError}</p> : null}
         {transactionHash ? (
           <p className="form-message pending" role="status">
@@ -350,7 +339,7 @@ function ReviewDialog({
           </p>
         ) : null}
 
-        <button className="primary-button review-submit" type="button" disabled={submitting || (!transactionHash && !risksApproved)} onClick={onSubmit}>
+        <button className="primary-button review-submit" type="button" disabled={submitting} onClick={onSubmit}>
           {submitting
             ? (transactionHash ? "Confirming on Ethereum…" : "Confirm in wallet…")
             : transactionHash
@@ -393,7 +382,6 @@ export function IntentForm({
   const [reviewOpen, setReviewOpen] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [reviewSnapshot, setReviewSnapshot] = useState<ReviewSnapshot | null>(null);
-  const [risksApproved, setRisksApproved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const submissionInFlight = useRef(false);
   const pendingTransaction = useRef<TransactionTracker | null>(null);
@@ -506,7 +494,6 @@ export function IntentForm({
         throw new Error("The connected account does not have enough ETH for this escrow.");
       }
       setRecipientAddress(validatedAddress.address);
-      setRisksApproved(false);
       setSubmitError(null);
       setReviewSnapshot({
         account,
@@ -567,10 +554,6 @@ export function IntentForm({
       // A confirmation retry only reads the submitted transaction, even if its
       // quote has expired or the wallet has since disconnected or changed.
       if (!tracker) {
-        if (!risksApproved) {
-          finishConfirmationWait();
-          return;
-        }
         if (
           !account ||
           !provider ||
@@ -629,7 +612,6 @@ export function IntentForm({
           pendingTransaction.current = null;
           finishConfirmationWait();
           setTransactionHash(null);
-          setRisksApproved(false);
           try {
             requireIntentCreated(receipt, reviewSnapshot);
             setSubmitError(null);
@@ -654,7 +636,6 @@ export function IntentForm({
       }, CONFIRMATION_UI_TIMEOUT_MS);
     } catch (error) {
       setSubmitError(readableWalletError(error));
-      setRisksApproved(false);
       finishConfirmationWait();
     }
   }
@@ -807,8 +788,6 @@ export function IntentForm({
           submitting={submitting}
           transactionHash={transactionHash}
           submitError={submitError}
-          risksApproved={risksApproved}
-          onRisksApproved={setRisksApproved}
           onClose={() => {
             if (submissionInFlight.current) return;
             setReviewOpen(false);

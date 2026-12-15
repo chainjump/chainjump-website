@@ -1053,54 +1053,6 @@ summary:focus-visible {
   white-space: nowrap;
 }
 
-.approval-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 10px;
-  align-items: start;
-  margin-top: 10px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.45;
-  cursor: pointer;
-}
-
-.approval-row input {
-  position: absolute;
-  opacity: 0;
-}
-
-.custom-check {
-  display: grid;
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
-  place-items: center;
-  border: 1px solid var(--line-strong);
-  border-radius: 5px;
-  color: transparent;
-}
-
-.custom-check svg {
-  width: 13px;
-  height: 13px;
-}
-
-.approval-row input:checked + .custom-check {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: white;
-}
-
-.approval-row input:focus-visible + .custom-check {
-  outline: 3px solid rgba(22, 91, 66, 0.28);
-  outline-offset: 2px;
-}
-
 .review-submit {
   gap: 7px;
   width: 100%;
