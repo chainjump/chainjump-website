@@ -184,6 +184,8 @@ Centralised swappers will often steal your funds and ask for KYC. They advertise
 
 Atomic swaps and multisig-based exchanges require downloading heavy software binaries. They require users to perform complex cryptographic operations and partake in interactive steps with the other party. This requires a software download to handle the protocol: terrible user experience, and comes with additional risk of malware or backdoors. Do you trust that the developer's machine isn't compromised? Maybe, it has malware that embeds itself into every build. Maybe, a supply chain attack hit one of the dependencies. Maybe, the developer decided to give you a binary that exports all your keys. Most importantly: downloading custom software and learning to use it sucks. Chainjump solves this problem.
 
+(As an alternative, some protocols offer websites with JS to handle the client behaviors, instead of an app or special extension. This adds convenience, but removes trustlessness. Website must be trusted not to serve malicious JS. The option is (trustless, download required) or (not trustless, no download) for the existing protocols. For Chainjump: (trustless, no download).)
+
 ### Swap time
 
 Honest solvers will pay XMR to users in **1-2 minutes**: roughly the minimum amount of time to pay. Solvers can only get paid ETH after they send the XMR. They need to provide the payment proof to the smart contract. Solvers are incentivised to pay instantly due to the Monero 10 block lock. The longer the Monero is locked, or frozen while being dedicated to a current swap, the fewer future swaps they can complete, meaning they will make less money.
